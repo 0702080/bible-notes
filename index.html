@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="2026-12-03-pgnobuzz">
+<meta name="app-build" content="2026-12-03-pgturn">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -14869,14 +14869,32 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
     pgBuild();
     box._pgGo=function(d){   // ↔ 옆으로 밀어 쪽 넘기기: 넘길 쪽이 없으면 false (2026-11-11 사용자 요청)
       if(!pg||pg.hidden)return false; var b=pg.querySelectorAll(".srmpgb")[d>0?1:0]; if(!b||b.disabled)return false;
-      b.click(); var c=d>0?"pgslL":"pgslR"; bd.classList.remove("pgslL","pgslR"); void bd.offsetWidth; bd.classList.add(c); setTimeout(function(){bd.classList.remove(c)},400); return true;
+      b.click(); return true;   // 장면 넘김 애니메이션은 단추 누르기 쪽(pgTurn)에서 함께 (2026-12-03)
     };
     if(pg&&!pg._on){pg._on=1; pg.addEventListener("click",function(e){   // 단추로 쪽 넘기기 (2026-11-11 사용자 요청)
       var b=e.target.closest(".srmpgb"); if(!b||b.disabled)return; e.stopPropagation();
       var to=(pg._cur||1)-1+(+b.dataset.d), pinned=bd.classList.contains("srmpinned");
-      if(pinned){box.scrollTop=box.scrollHeight; bd.style.overflowY="auto"; var P=bd._P, ptp=parseFloat(getComputedStyle(bd).paddingTop)||0, tg=P&&P[to]!=null?Math.max(0,P[to]-(to>0?ptp:0)):to*bd.clientHeight;   /* 2쪽부터도 1쪽처럼 위 여백만큼 앞에서 시작 → 쪽 아래에 다음 줄 테두리가 비치지 않음 (2026-12-03) */ setTimeout(function(){bd.style.overflowY="auto"; bd.scrollTop=tg; pgSync()},40)}
+      var turn=pinned&&pgTurn(+b.dataset.d);
+      if(pinned){box.scrollTop=box.scrollHeight; bd.style.overflowY="auto"; var P=bd._P, ptp=parseFloat(getComputedStyle(bd).paddingTop)||0, tg=P&&P[to]!=null?Math.max(0,P[to]-(to>0?ptp:0)):to*bd.clientHeight;   /* 2쪽부터도 1쪽처럼 위 여백만큼 앞에서 시작 → 쪽 아래에 다음 줄 테두리가 비치지 않음 (2026-12-03) */ setTimeout(function(){bd.style.overflowY="auto"; bd.scrollTop=tg; pgSync(); if(turn)turn()},40)}
       else box.scrollTo({top:to*box.clientHeight,behavior:"smooth"});
     })}
+    // 📖 쪽 넘김 장면 애니메이션 (2026-12-03 사용자 요청): 지금 쪽을 복제해 그 자리에 겹쳐 두고, 새 쪽이 넘기는 쪽에서 미끄러져 들어오는 동안 예전 쪽은 반대로 밀려나며 흐려짐
+    function pgTurn(dir){
+      try{if(!bd.animate||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))return null}catch(e){return null}
+      var par=bd.parentNode; if(!par)return null;
+      [].forEach.call(par.querySelectorAll(":scope>.pgghost"),function(g){g.remove()});
+      var g=bd.cloneNode(true); g.classList.add("pgghost"); g.classList.remove("pgflash","pgslL","pgslR"); g.removeAttribute("id"); g.setAttribute("aria-hidden","true");
+      var ps=getComputedStyle(par), pos0=par.style.position; if(ps.position==="static")par.style.position="relative";
+      g.style.cssText+=";position:absolute;left:"+bd.offsetLeft+"px;top:"+bd.offsetTop+"px;width:"+bd.offsetWidth+"px;height:"+bd.offsetHeight+"px;max-height:none;margin:0;box-sizing:border-box;overflow:hidden;pointer-events:none;z-index:3";
+      var st=bd.scrollTop; par.appendChild(g); g.scrollTop=st;
+      return function(){
+        var D=380, E="cubic-bezier(.4,0,.2,1)", off=dir>0?1:-1;
+        var a=g.animate([{transform:"none",opacity:1},{transform:"translateX("+(-off*38)+"%) scale(.96)",opacity:0}],{duration:D,easing:E,fill:"forwards"});
+        bd.animate([{transform:"translateX("+(off*38)+"%) scale(.96)",opacity:0},{transform:"none",opacity:1}],{duration:D,easing:"cubic-bezier(.2,.8,.3,1)"});
+        var done=function(){if(g.parentNode)g.remove(); par.style.position=pos0};
+        a.onfinish=a.oncancel=done; setTimeout(done,D+250);
+      };
+    }
     function pgSync(){   // 📄 지금 쪽 / 전체 쪽: 메모 칸이 안에서 굴러가면 그 칸, 아니면 화면 높이로 셈
       if(!pg||!bd.isConnected)return;
       var sc=bd.classList.contains("srmpinned")?bd:box, ch=sc.clientHeight; if(ch<50){pg.hidden=true;return}
