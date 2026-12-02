@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="2026-12-02-praykeep2">
+<meta name="app-build" content="2026-12-02-praykeep3">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -8151,7 +8151,8 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
     root.querySelectorAll(".prdmode button").forEach(function(b){b.classList.toggle("on",b.dataset.m===m)})}   // ✏️ 고치기=꾹 누르면 글 고르기, ✋ 줄 옮기기=문장을 잡자마자 끌기·키보드 안 뜸 (2026-11-25 사용자 요청)
   function prdEdSave(){
     var t=prd&&prd.querySelector(".prded"), n=notes.get(prdEd.nid), x=n&&(n.prays||[]).find(function(y){return y.id===prdEd.pid});
-    if(t)t.value=prayEnd(t.value,x&&x.tk);   // 끝맺음 꼭 (2026-11-14)
+    var pkeep=t?((!t.value.trim()||prayTopOwn(t.value))?1:0):(x&&x.tk?1:0);   // 지금 적은 글로 판단 (2026-12-02 사용자 요청)
+    if(t)t.value=prayEnd(t.value,pkeep);   // 끝맺음 꼭 (2026-11-14)
     if(t&&x&&t.value!==x.t){x.t=t.value.slice(0,2000); x.tk=(!x.t.trim()||prayTopOwn(x.t))?1:0; scheduleSave(n.id); render(); toast("기도를 고쳤어요")}
     prdEd={nid:"",pid:""}; drawPrayRead();
   }
@@ -8937,7 +8938,8 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
     var t=e.target; if(!t.classList||!t.classList.contains("pt"))return;
     var card=t.closest(".note"), pi=t.closest(".pri"), n=card&&notes.get(card.dataset.id); if(!n||!pi)return;
     var pp=(n.prays||[]).find(function(x){return x.id===pi.dataset.pid}); if(!pp)return;
-    var v=prayEnd(t.value,pp.tk); if(v!==t.value){t.value=v; pp.t=v; scheduleSave(n.id)}
+    var fkeep=(!t.value.trim()||prayTopOwn(t.value))?1:0;   // 지금 적은 글로 판단 (2026-12-02 사용자 요청)
+    var v=prayEnd(t.value,fkeep); if(v!==t.value){t.value=v; pp.t=v; pp.tk=fkeep; scheduleSave(n.id)}
   });
   list.addEventListener("focusout",function(e){
     var card=e.target.closest&&e.target.closest(".note"); if(card)flushNow(card.dataset.id);
