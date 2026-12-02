@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="2026-12-02-praykeep">
+<meta name="app-build" content="2026-12-02-praykeep2">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -7964,7 +7964,7 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
       thv.textContent=x.th||""; thv.hidden=thEd; d.querySelector(".pth").hidden=!thEd||(!x.ans&&!hasTh);
       // 기본은 읽기, 두 번 누르면 고치기
       var ed=prEdit.has(x.id); d.classList.toggle("editing",ed);
-      var ptx=d.querySelector(".pt"); if(ed&&!x.t.trim()&&!ptx.value.trim()&&document.activeElement!==ptx)ptx.value=PRAY_TPL;   // 고치는 중인 빈 기도도 기도문 틀로 (적어야 저장)
+      var ptx=d.querySelector(".pt"); if(ed&&!x.tk&&!x.t.trim()&&!ptx.value.trim()&&document.activeElement!==ptx)ptx.value=PRAY_TPL;   // 고치는 중인 빈 기도도 기도문 틀로 (적어야 저장). 내가 지운 기도는 그대로 (2026-12-02 사용자 요청)
       ptenseSync(d,ed?ptx.value:x.t);   // 🕯/✨ 구함 ↔ 고백 (2026-11-27 사용자 요청)
       var pv=d.querySelector(".prvt"); pv.textContent=x.t.trim()?x.t:"(빈 기도) 두 번 눌러 적어 보세요"; pv.classList.toggle("empty",!x.t.trim());
       var pa=d.querySelector(".prva"); pa.hidden=!x.ans||!(x.an||"").trim(); pa.querySelector("p").textContent=x.an||"";
@@ -7990,7 +7990,8 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
     var d=card.querySelector('.pri[data-pid="'+pid+'"]'); if(!d)return;
     d.querySelectorAll("textarea").forEach(grow);
     var t=d.querySelector(".pt"), cp=t.value.length;
-    if(!t.value.trim()||t.value===PRAY_TPL){t.value=PRAY_TPL; cp=PRAY_HEAD.length}   // 빈 기도는 기도문 틀로
+    var pn0=notes.get(card.dataset.id), px0=pn0&&(pn0.prays||[]).filter(function(y){return y.id===pid})[0];
+    if((!px0||!px0.tk)&&(!t.value.trim()||t.value===PRAY_TPL)){t.value=PRAY_TPL; cp=PRAY_HEAD.length}   // 빈 기도는 기도문 틀로 (내가 지운 기도는 그대로 — 2026-12-02 사용자 요청)
     t.focus(); try{t.setSelectionRange(cp,cp)}catch(e){}
   }
   /* ---------- 기도 읽기 모드: 적은 기도를 큰 글씨로 차분히 읽기 (한 말씀 또는 모든 말씀) ---------- */
@@ -8151,7 +8152,7 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
   function prdEdSave(){
     var t=prd&&prd.querySelector(".prded"), n=notes.get(prdEd.nid), x=n&&(n.prays||[]).find(function(y){return y.id===prdEd.pid});
     if(t)t.value=prayEnd(t.value,x&&x.tk);   // 끝맺음 꼭 (2026-11-14)
-    if(t&&x&&t.value!==x.t){x.t=t.value.slice(0,2000); x.tk=prayTopOwn(x.t)?1:0; scheduleSave(n.id); render(); toast("기도를 고쳤어요")}
+    if(t&&x&&t.value!==x.t){x.t=t.value.slice(0,2000); x.tk=(!x.t.trim()||prayTopOwn(x.t))?1:0; scheduleSave(n.id); render(); toast("기도를 고쳤어요")}
     prdEd={nid:"",pid:""}; drawPrayRead();
   }
   function drawPrayRead(){
@@ -8878,7 +8879,7 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
     if(t.tagName==="TEXTAREA")grow(t);
     if(t.classList.contains("pt")||t.classList.contains("pan")){
       var pp=(n.prays||[]).find(function(x){return x.id===t.closest(".pri").dataset.pid}); if(!pp)return;
-      if(t.classList.contains("pt")){pp.t=t.value; pp.tk=prayTopOwn(t.value)?1:0}   // 맨 위 문구를 고쳐 썼으면 그대로 두라고 표시 (2026-12-02 사용자 요청)
+      if(t.classList.contains("pt")){pp.t=t.value; pp.tk=(!t.value.trim()||prayTopOwn(t.value))?1:0}   // 맨 위 문구를 고쳐 썼거나 아예 지웠으면 그대로 두라고 표시 (2026-12-02 사용자 요청)
       else pp.an=t.value;
     }
     else if(t.classList.contains("pth")){
