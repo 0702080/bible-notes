@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="2026-12-03-srmrows">
+<meta name="app-build" content="2026-12-03-srmpgtight">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -14855,7 +14855,7 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
           if(P){   // 📏 메모 칸 높이를 줄 칸에 딱 맞게 — 들어가지 않는 줄은 잘려 보이지 않게 다음 쪽으로, 남는 자투리는 쪽 단추 위 여백으로 (2026-12-03 사용자 요청: 쪽 맨 아래 줄이 짧게 잘림)
             var cH=tgt-diff, t0=bd.getBoundingClientRect().top+bd.clientTop-bd.scrollTop, pb=parseFloat(getComputedStyle(bd).paddingBottom)||0, best=0;
             bd.querySelectorAll(".srmline").forEach(function(ln){var bb=ln.getBoundingClientRect().bottom-t0+pb; if(bb<=cH+0.5&&bb>best)best=bb});
-            if(best>40){var cut=cH-best; bd.style.maxHeight=(best+diff)+"px"; if(pg)pg.style.setProperty("margin-top",(10+cut)+"px","important"); break}
+            if(best>40){var cut=cH-best; bd.style.maxHeight=(best+diff)+"px"; if(pg)pg.style.setProperty("margin-bottom",(12+cut)+"px","important"); break}   /* 자투리는 쪽 단추 아래로 — 메모 칸과 쪽 단추 사이는 10px 그대로 (2026-12-03 사용자 요청) */
           }
           bd.style.maxHeight=tgt+"px"}
       }
