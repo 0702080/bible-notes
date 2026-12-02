@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="2026-12-03-srmbotgap">
+<meta name="app-build" content="2026-12-03-noflick">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -14081,10 +14081,11 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
       rows.forEach(function(r,i){emit(r.segs,i)});
     });
     mr.textContent=""; if(mr.parentNode)mr.parentNode.removeChild(mr);
+    box._lw=box.clientWidth;
     if(box._after)box._after(box);   // 다시 나눈 뒤 찾은 낱말 표시 등 (2026-11-08)
   }
-  function lineRowsSet(box,lines,mk,sel,lazy){box._lines=lines; box._mk=mk; box._sel=sel; if(!lazy)lines.forEach(function(t,li){var e=mk(hlParse(t)); e.dataset.li=li+(box._li0||0); box.appendChild(e)}); box._pend=1; setTimeout(function(){if(box._pend)lineRows(box)},60)}   // 이미 나눴으면 다시 안 함 (2026-11-08)
-  window.addEventListener("resize",function(){clearTimeout(lineRows.t); lineRows.t=setTimeout(function(){document.querySelectorAll(".srmrlines,.saylines").forEach(lineRows)},150)});
+  function lineRowsSet(box,lines,mk,sel,lazy){box._lines=lines; box._mk=mk; box._sel=sel; if(!lazy)lines.forEach(function(t,li){var e=mk(hlParse(t)); e.dataset.li=li+(box._li0||0); box.appendChild(e)}); box._pend=1; var go=function(){if(box._pend&&box.isConnected)lineRows(box)}; (window.queueMicrotask||function(f){Promise.resolve().then(f)})(go); setTimeout(go,60)}   // 이미 나눴으면 다시 안 함 (2026-11-08) · 화면에 그리기 전에(마이크로태스크) 바로 나눔 — 안 나눈 줄이 한 번 보였다가 바뀌며 카드가 깜빡이던 것 (2026-12-03 사용자 요청)
+  window.addEventListener("resize",function(){clearTimeout(lineRows.t); lineRows.t=setTimeout(function(){document.querySelectorAll(".srmrlines,.saylines").forEach(function(b){var w=b.clientWidth; if(b._lw===w&&!b._pend)return; lineRows(b)})},150)});   // 폭이 그대로면 다시 안 나눔 — 휴대폰은 굴릴 때 주소창이 숨었다 나오며 resize가 와서 카드가 깜빡였음 (2026-12-03 사용자 요청)
   function srmFit(t){taAuto(t); if(t.classList.contains("srmli"))srmLView(t)}
   // ✨ 고치기에서도 강조 기호([[분홍:…]], **…**) 대신 색 글자로 보이게: 커서가 없는 줄은 색 글자 겹침(.srmlview), 고치는 줄만 기호 (2026-11-13 사용자 요청)
   function srmLView(t){
@@ -18582,6 +18583,7 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
     var pre=null;
     try{if(say&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){pre={}; [].forEach.call(say.querySelectorAll(".saycard[data-id]"),function(c){pre[c.dataset.id]={f:c.classList.contains("sayfolded"),h:c.getBoundingClientRect().height,el:c}})}}catch(e){pre=null}
     var r=drawSayRaw.apply(this,arguments);
+    if(say)[].forEach.call(say.querySelectorAll(".saylines"),function(b){if(b._pend&&b.isConnected)lineRows(b)});   // 줄 칸은 그린 그 자리에서 바로 나눔 (깜빡임 없앰, 2026-12-03)
     if(pre&&say)try{
       [].forEach.call(say.querySelectorAll(".saycard[data-id]"),function(c){
         var p0=pre[c.dataset.id]; if(!p0||p0.f===c.classList.contains("sayfolded")||!c.animate)return;
