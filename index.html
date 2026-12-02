@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="2026-12-03-etgrip">
+<meta name="app-build" content="2026-12-03-etgrip2">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -9246,8 +9246,11 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
         document.addEventListener("mousemove",mm); document.addEventListener("mouseup",mu)});
       gp.addEventListener("click",function(e){e.stopPropagation()});
     }
-    function start(y){if(!cur)return; gd={y:y,h:cur.getBoundingClientRect().height,ta:cur}; gp.classList.add("on"); buzz(10)}
-    function move(y){if(!gd)return; var t=gd.ta, v=Math.round(Math.max(48,Math.min(innerHeight*0.9,gd.h+(y-gd.y))));
+    function start(y){if(!cur)return; var t=cur, lo=48;
+      if(getComputedStyle(t).overflowY==="hidden"){var mh=t.style.minHeight, hh=t.style.height; t.style.minHeight="0"; t.style.height="auto"; lo=Math.max(lo,t.scrollHeight+(t.offsetHeight-t.clientHeight)); t.style.minHeight=mh; t.style.height=hh}   // 글이 늘 다 보이는 칸(말씀 고치기 등)은 글 높이 아래로는 안 줄임
+      gd={y:y,h:t.getBoundingClientRect().height,ta:t,lo:lo}; gp.classList.add("on"); buzz(10)}
+    /* 이미 화면보다 긴 칸(긴 말씀 고치기 칸)도 아래로 끌어 늘어나게 — 예전엔 화면 90%로 막혀 끌어도 안 움직였음 (2026-12-03 사용자 요청) */
+    function move(y){if(!gd)return; var t=gd.ta, v=Math.round(Math.max(gd.lo,Math.min(Math.max(innerHeight*0.9,gd.h+innerHeight),gd.h+(y-gd.y))));
       t.style.maxHeight="none"; t.style.minHeight=v+"px"; t.style.height=v+"px"; gd.v=v}
     function end(){if(!gd)return; var t=gd.ta, v=gd.v; gd=null; if(gp)gp.classList.remove("on");
       if(v){H[key(t)]=v; try{localStorage.setItem(KEY,JSON.stringify(H))}catch(e){}
