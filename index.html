@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="2026-12-02-veditgap2">
+<meta name="app-build" content="2026-12-02-praykeep">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -6439,7 +6439,7 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
       serms:Array.isArray(n.serms)?n.serms.filter(function(x){return x&&x.id}).slice(0,100).map(function(x){return {id:String(x.id),t:String(x.t||"").slice(0,4000),at:+x.at||Date.now()}}):[],
       vids:Array.isArray(n.vids)?n.vids.filter(function(x){return x&&x.id&&/^https?:\/\//i.test(String(x.url||""))}).map(function(x){return {id:String(x.id),url:String(x.url),title:String(x.title||"")}}):[],
       acts:Array.isArray(n.acts)?n.acts.filter(function(x){return x&&x.id}).map(function(x){return {id:String(x.id),t:String(x.t||""),done:!!x.done,doneAt:x.done?(+x.doneAt||0):0,goal:[7,21,40].indexOf(+x.goal)>=0?+x.goal:21,stamps:Array.isArray(x.stamps)?x.stamps.map(String).filter(function(d,i,a){return /^\d{4}-\d{2}-\d{2}$/.test(d)&&a.indexOf(d)===i}).sort().slice(0,40):[],logs:Array.isArray(x.logs)?x.logs.filter(function(l){return l&&String(l.t||"").trim()}).slice(-500).map(function(l){return {id:String(l.id||("l"+(+l.at||0))),at:+l.at||Date.now(),t:String(l.t).slice(0,8000)}}):[]}}):[],
-      prays:Array.isArray(n.prays)?n.prays.filter(function(x){return x&&x.id}).slice(0,300).map(function(x){var tt=String(x.t||"").slice(0,2000); if(tt.indexOf("하나님 아버지\n")===0)tt="전능하신 나의 아버지 하나님"+tt.slice(7);   /* 예전 기도문 첫 줄을 새 첫 줄로 (2026-10-30) */ tt=prayTop(tt);   /* 기도문 맨 위 고정 문구 (2026-11-20, 2026-11-25 세 줄 더함) */ return {id:String(x.id),t:tt,at:+x.at||Date.now(),ans:+x.ans||0,an:String(x.an||"").slice(0,1000),th:String(x.th||"").slice(0,4000),sh:x.sh?1:0,ti:String(x.ti||"").slice(0,80)}}):[],
+      prays:Array.isArray(n.prays)?n.prays.filter(function(x){return x&&x.id}).slice(0,300).map(function(x){var tt=String(x.t||"").slice(0,2000); if(tt.indexOf("하나님 아버지\n")===0)tt="전능하신 나의 아버지 하나님"+tt.slice(7);   /* 예전 기도문 첫 줄을 새 첫 줄로 (2026-10-30) */ tt=prayTop(tt,x.tk);   /* 기도문 맨 위 고정 문구 (2026-11-20, 2026-11-25 세 줄 더함) — 고쳐 쓴 기도는 그대로 (2026-12-02) */ return {id:String(x.id),t:tt,at:+x.at||Date.now(),ans:+x.ans||0,an:String(x.an||"").slice(0,1000),th:String(x.th||"").slice(0,4000),sh:x.sh?1:0,tk:x.tk?1:0,ti:String(x.ti||"").slice(0,80)}}):[],
       loci:Array.isArray(n.loci)?n.loci.slice(0,12).map(function(x){return String(x||"").slice(0,20)}):[],   // 🏠 장소로 외우기의 장소 이름
       fruits:Array.isArray(n.fruits)?n.fruits.filter(function(x){return x&&x.id&&String(x.t||"").trim()}).slice(-300).map(function(x){return {id:String(x.id),at:+x.at||Date.now(),t:String(x.t).slice(0,300)}}):[],   // 🍇 이 말씀이 내 삶에서 일한 순간
       mcnt:Math.max(0,Math.min(99999,Math.floor(+n.mcnt||0))),   // 이 말씀을 암송 코치로 끝까지 연습한 누적 횟수
@@ -7935,7 +7935,7 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
     var list=n.prays.slice().sort(function(a,b){return b.at-a.at});   // 최근 것 위. 응답돼도 자리가 바뀌지 않게 (2026-11-06 사용자 요청: 감사 기도 쓰고 앞면으로 오면 자리가 바뀌어 헷갈림)
     if(!list.length&&!box.querySelector(".pempty")){box.innerHTML='<p class="pempty">이 말씀을 붙들고 드리는 기도를 적어 보세요. 응답되면 🙌 응답을 눌러 기록해요.</p>';return}
     var em=box.querySelector(".pempty"); if(em&&list.length)em.remove();
-    var pfx=false; n.prays.forEach(function(x){if(String(x.t||"").indexOf("하나님 아버지\n")===0){x.t="전능하신 나의 아버지 하나님"+x.t.slice(7);pfx=true} var t2=prayTop(x.t); if(t2!==x.t){x.t=t2;pfx=true} if(x.t.replace(/\s+/g,"")===(PRAY_TOP+"전능하신 나의 아버지 하나님"+PRAY_TAIL).replace(/\s+/g,"")){x.t=PRAY_TPL;pfx=true}});   // 아직 적지 않은 예전 틀이면 새 틀로 (2026-11-21)   // 예전 기도문 첫 줄 → 새 첫 줄 (다른 기기·클라우드에서 온 것도, 2026-10-30)
+    var pfx=false; n.prays.forEach(function(x){if(String(x.t||"").indexOf("하나님 아버지\n")===0){x.t="전능하신 나의 아버지 하나님"+x.t.slice(7);pfx=true} var t2=prayTop(x.t,x.tk); if(t2!==x.t){x.t=t2;pfx=true} if(x.t.replace(/\s+/g,"")===(PRAY_TOP+"전능하신 나의 아버지 하나님"+PRAY_TAIL).replace(/\s+/g,"")){x.t=PRAY_TPL;pfx=true}});   // 아직 적지 않은 예전 틀이면 새 틀로 (2026-11-21)   // 예전 기도문 첫 줄 → 새 첫 줄 (다른 기기·클라우드에서 온 것도, 2026-10-30)
     if(pfx)setTimeout(function(){scheduleSave(n.id)},0);
     list.forEach(function(x,i){
       var d=have.get(x.id); have.delete(x.id);
@@ -8150,8 +8150,8 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
     root.querySelectorAll(".prdmode button").forEach(function(b){b.classList.toggle("on",b.dataset.m===m)})}   // ✏️ 고치기=꾹 누르면 글 고르기, ✋ 줄 옮기기=문장을 잡자마자 끌기·키보드 안 뜸 (2026-11-25 사용자 요청)
   function prdEdSave(){
     var t=prd&&prd.querySelector(".prded"), n=notes.get(prdEd.nid), x=n&&(n.prays||[]).find(function(y){return y.id===prdEd.pid});
-    if(t)t.value=prayEnd(t.value);   // 끝맺음 꼭 (2026-11-14)
-    if(t&&x&&t.value!==x.t){x.t=t.value.slice(0,2000); scheduleSave(n.id); render(); toast("기도를 고쳤어요")}
+    if(t)t.value=prayEnd(t.value,x&&x.tk);   // 끝맺음 꼭 (2026-11-14)
+    if(t&&x&&t.value!==x.t){x.t=t.value.slice(0,2000); x.tk=prayTopOwn(x.t)?1:0; scheduleSave(n.id); render(); toast("기도를 고쳤어요")}
     prdEd={nid:"",pid:""}; drawPrayRead();
   }
   function drawPrayRead(){
@@ -8878,7 +8878,8 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
     if(t.tagName==="TEXTAREA")grow(t);
     if(t.classList.contains("pt")||t.classList.contains("pan")){
       var pp=(n.prays||[]).find(function(x){return x.id===t.closest(".pri").dataset.pid}); if(!pp)return;
-      if(t.classList.contains("pt"))pp.t=t.value; else pp.an=t.value;
+      if(t.classList.contains("pt")){pp.t=t.value; pp.tk=prayTopOwn(t.value)?1:0}   // 맨 위 문구를 고쳐 썼으면 그대로 두라고 표시 (2026-12-02 사용자 요청)
+      else pp.an=t.value;
     }
     else if(t.classList.contains("pth")){
       var pq=(n.prays||[]).find(function(x){return x.id===t.closest(".pri").dataset.pid}); if(!pq)return; pq.th=t.value;
@@ -8935,7 +8936,7 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
     var t=e.target; if(!t.classList||!t.classList.contains("pt"))return;
     var card=t.closest(".note"), pi=t.closest(".pri"), n=card&&notes.get(card.dataset.id); if(!n||!pi)return;
     var pp=(n.prays||[]).find(function(x){return x.id===pi.dataset.pid}); if(!pp)return;
-    var v=prayEnd(t.value); if(v!==t.value){t.value=v; pp.t=v; scheduleSave(n.id)}
+    var v=prayEnd(t.value,pp.tk); if(v!==t.value){t.value=v; pp.t=v; scheduleSave(n.id)}
   });
   list.addEventListener("focusout",function(e){
     var card=e.target.closest&&e.target.closest(".note"); if(card)flushNow(card.dataset.id);
@@ -16210,7 +16211,16 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
     document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".ptense"); if(b&&b.closest(".prays")){e.stopPropagation(); if(Date.now()-tAt>600)go(b)}},true);
   })();
   function prayTopLine(s){s=String(s||"").trim(); if(!s)return false; return PRAY_TOP.split("\n").some(function(x){return x.trim()===s})}
-  function prayTop(v){
+  /* 맨 위 문구를 내가 고쳐 썼는지 — 고쳐 썼으면 앱이 다시 끼워 넣지 않음 (2026-12-02 사용자 요청) */
+  function prayTopOwn(v){
+    var f=prayNz(String(v||"")); if(!f)return false;
+    if(f.indexOf(prayNz(PRAY_TOP))===0)return false;
+    if(f.indexOf(prayNz(PRAY_TOP1))===0)return false;
+    if(PRAY_TOP1C&&f.indexOf(prayNz(PRAY_TOP1C))===0)return false;
+    return true;
+  }
+  function prayTop(v,keep){
+    if(keep)return String(v||"");   // 내가 고쳐 쓴 기도문은 그대로 둠
     v=String(v||""); if(!v.trim())return v;
     var f=prayNz(v);
     if(f.indexOf(prayNz(PRAY_TOP))===0)return v;            // 이미 여섯 줄 다 있음
@@ -16244,8 +16254,8 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
     var st=c-3, out=BJ_TAIL;
     t.value=v.slice(0,st)+out+v.slice(c); var nc=st+out.length; try{t.setSelectionRange(nc,nc)}catch(_){}
   },true);
-  function prayEnd(v){   // 적은 기도문 끝에 끝맺음이 없으면 붙임 (예전 끝맺음은 새 것으로 바꿈)
-    v=prayTop(v); var nz=function(x){return x.replace(/\s+/g,"")};
+  function prayEnd(v,keep){   // 적은 기도문 끝에 끝맺음이 없으면 붙임 (예전 끝맺음은 새 것으로 바꿈)
+    v=prayTop(v,keep); var nz=function(x){return x.replace(/\s+/g,"")};
     if(!v.trim()||nz(v)===nz(PRAY_HEAD))return v;
     if(nz(v).slice(-nz(BJ_TAIL).length)===nz(BJ_TAIL))return v;   // ㅂㅈ 끝맺음으로 끝났으면 그대로
     if(nz(v).slice(-nz(PRAY_TAIL).length)===nz(PRAY_TAIL))return v;
