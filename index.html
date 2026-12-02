@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="2026-12-02-srmshotpg">
+<meta name="app-build" content="2026-12-03-srmrows">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -5448,6 +5448,13 @@ body:not(.boardon) .fwrap::before{content:"";position:absolute;left:-16px;right:
 /* 💬 한 마디·짧은 말씀: 위로 굴린 카드가 떠 있는 윗줄 위·뒤로 비치지 않게 — 검은 띠 없이 흐려지며 사라짐 (2026-11-11 사용자 요청) */
 .saysheet>.dlbody.saysc{-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent calc(var(--smk,58px) - 8px),#000 calc(var(--smk,58px) + 8px));mask-image:linear-gradient(to bottom,transparent 0,transparent calc(var(--smk,58px) - 8px),#000 calc(var(--smk,58px) + 8px))}
 .srmrv .srmrlines.srmfit>.srmline{flex:0 0 var(--rh)!important;height:var(--rh)!important;min-height:0!important;box-sizing:border-box;align-items:center;overflow:hidden}
+/* 🎤 설교 메모 읽기 (2026-12-03 사용자 요청): ① 맨 위 줄 위 6px 여백도 줄 바탕색으로 메워 첫 줄만 따로 떠 보이는 띠 없앰(줄 둥근 모서리도 0) ② 넘어간 줄(.lncont)도 다른 줄과 같은 간격(줄+틈 4px)으로 → 쪽 높이가 줄 칸에 딱 맞아 쪽 맨 아래 줄이 잘려 짧게 보이지 않음 */
+.srmrv .srmrlines .srmline{border-radius:0!important}
+.srmrv .srmrlines .srmline:first-child{box-shadow:0 -6px 0 0 var(--pgc),0 4px 0 0 var(--pgc)!important}
+.srmrv .srmrlines .srmline:last-child{box-shadow:0 6px 0 0 var(--pgc)!important}
+.srmrv .srmrlines .srmline:only-child{box-shadow:0 -6px 0 0 var(--pgc),0 6px 0 0 var(--pgc)!important}
+.srmrv .srmrlines .srmline.lncont{margin-top:-4px!important;padding-top:4px}
+.srmrv .srmrlines.srmfit>.srmline.lncont{height:calc(var(--rh) + 4px)!important;flex-basis:calc(var(--rh) + 4px)!important}
 .srmcard .srmcbtns{display:none!important}   /* 목록 카드: 펼치기·영상·삭제 단추 없음 (2026-11-11 사용자 요청) */
 .saycard .sayfoldb svg{display:block;margin:auto}
 .saycard .sayfoldb{display:inline-grid!important;place-items:center}
@@ -14844,7 +14851,13 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
         if(false&&P){   // (2026-11-26 끔: 줄 칸 높이를 늘이거나 줄이면 고치기 화면과 줄 위치가 달라짐 — 읽기·고치기 100% 같게) 예전: 줄 칸 높이를 1~6px 늘이거나 줄여 메모 칸을 빈틈없이 채움 (2026-11-11 사용자 요청)
           var n0=Math.max(1,Math.floor((C+gap+0.5)/P)), n1=n0+1, n=((n1*P-gap-C)/n1<=6)?n1:n0, rh=(C+gap)/n-gap;
           bd.style.setProperty("--rh",rh.toFixed(2)+"px"); bd.classList.add("srmfit"); bd.style.maxHeight=(C+diff)+"px"}
-        else bd.style.maxHeight=(mh+off)+"px";
+        else{var tgt=mh+off;
+          if(P){   // 📏 메모 칸 높이를 줄 칸에 딱 맞게 — 들어가지 않는 줄은 잘려 보이지 않게 다음 쪽으로, 남는 자투리는 쪽 단추 위 여백으로 (2026-12-03 사용자 요청: 쪽 맨 아래 줄이 짧게 잘림)
+            var cH=tgt-diff, t0=bd.getBoundingClientRect().top+bd.clientTop-bd.scrollTop, pb=parseFloat(getComputedStyle(bd).paddingBottom)||0, best=0;
+            bd.querySelectorAll(".srmline").forEach(function(ln){var bb=ln.getBoundingClientRect().bottom-t0+pb; if(bb<=cH+0.5&&bb>best)best=bb});
+            if(best>40){var cut=cH-best; bd.style.maxHeight=(best+diff)+"px"; if(pg)pg.style.setProperty("margin-top",(10+cut)+"px","important"); break}
+          }
+          bd.style.maxHeight=tgt+"px"}
       }
       pgTint(); pgSync();
       box.scrollTop=st0; box.style.scrollBehavior=sb0;
