@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="2026-12-02-praykeep3">
+<meta name="app-build" content="2026-12-02-ickeep">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -15557,12 +15557,14 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
   }
   function icHeadOf(m){var t=String(m||"").replace(/\r/g,"").trim(); return t.indexOf(PRAY_TOP1C)===0?IC_HEADC:IC_HEAD}
   function icHead(m){var r=icHeadOff(m); return icHeadOf(m)+"\n\n"+r}
+  /* 맨 위 문구가 그대로 붙어 있는 글인지 — 내가 고치거나 지웠으면 앱이 다시 붙이지 않음 (2026-12-02 사용자 요청) */
+  function icTopKept(t){t=String(t||"").replace(/\r/g,"").trim(); return t.indexOf(IC_HEAD)===0||t.indexOf(IC_HEADC)===0}
   function icData(){
     var o=null; try{o=JSON.parse(localStorage.getItem(IC_KEY)||"null")}catch(e){}
     if(!o||!Array.isArray(o.items))o={items:[],per:3,del:{}};
     if(!o.del||typeof o.del!=="object")o.del={};
     o.per=Math.max(1,Math.min(10,+o.per||3));
-    o.items=o.items.filter(function(x){return x&&x.id&&String(x.name||"").trim()}).map(function(x){return {id:String(x.id),name:String(x.name).trim().slice(0,100),memo:(function(m){m=String(m||"");return m.trim()?icHead(m).trim():""})(x.memo).slice(0,8000),nid:String(x.nid||""),at:+x.at||Date.now(),u:+x.u||+x.at||0,
+    o.items=o.items.filter(function(x){return x&&x.id&&String(x.name||"").trim()}).map(function(x){return {id:String(x.id),name:String(x.name).trim().slice(0,100),memo:(function(m){m=String(m||"");return m.trim()?(x.tk?m.replace(/\r/g,"").trim():icHead(m).trim()):""})(x.memo).slice(0,8000),tk:x.tk?1:0,nid:String(x.nid||""),at:+x.at||Date.now(),u:+x.u||+x.at||0,
       log:Array.isArray(x.log)?x.log.filter(function(d,i,a){return /^\d{4}-\d{2}-\d{2}$/.test(d)&&a.indexOf(d)===i}).sort().slice(-400):[],ans:+x.ans||0,no:+x.no||0,an:String(x.an||"").slice(0,1000),th:String(x.th||"").slice(0,4000),ord:(x.ord==null||!isFinite(+x.ord))?null:+x.ord,rest:x.rest?1:0,pinDay:/^\d{4}-\d{2}-\d{2}$/.test(x.pinDay||"")?x.pinDay:undefined,skipDay:/^\d{4}-\d{2}-\d{2}$/.test(x.skipDay||"")?x.skipDay:undefined}});
     return o;
   }
@@ -15885,7 +15887,7 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
       '<select class="field icfv" aria-label="붙들 말씀">'+icNoteOpts(x?x.nid:"")+'</select>'+
       (x&&x.ans?'<textarea class="field icfa" rows="2" maxlength="1000" placeholder="어떻게 응답하셨는지" aria-label="응답"></textarea>':'')+
       '<div class="icfbtn">'+(x?'<button type="button" class="icdel">지우기</button>':'<span></span>')+'<button type="button" class="icftense"></button><span><button type="button" class="iccancel">취소</button><button type="button" class="icok">'+(x?"저장":"＋ 명단에 넣기")+'</button></span></div>';
-    if(x){f.querySelector(".icfn").value=x.name; f.querySelector(".icfm").value=icHead(x.memo); f.querySelector(".icfm").rows=1; var fa=f.querySelector(".icfa"); if(fa)fa.value=x.an}
+    if(x){f.querySelector(".icfn").value=x.name; f.querySelector(".icfm").value=x.tk?x.memo:icHead(x.memo); f.querySelector(".icfm").rows=1; var fa=f.querySelector(".icfa"); if(fa)fa.value=x.an}
     else f.querySelector(".icfm").value=IC_HEAD+"\n\n";   // 🙏 기도문 맨 위 고정 문구 (2026-11-20 사용자 요청)
     icFTense(f);
     (function(){var tb=f.querySelector(".icftense"), fm=f.querySelector(".icfm"); if(!tb||!fm)return; var rw=document.createElement("div"); rw.className="icftrow"; rw.appendChild(tb); fm.parentNode.insertBefore(rw,fm)})();   /* 🕯/✨ 단추는 제목 칸과 기도문 칸 사이 왼쪽 (2026-11-26 사용자 요청) */
@@ -15972,15 +15974,17 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
     var nm=f.querySelector(".icfn").value.trim(), hd0=icHeadOf(f.querySelector(".icfm").value), memo=icHeadOff(f.querySelector(".icfm").value), nid=f.querySelector(".icfv").value, fa=f.querySelector(".icfa");
     if(x){
       if(!nm)nm=x.name;   // 제목을 비우고 나가면 원래 제목 그대로
-      memo=memo?hd0+"\n\n"+memo:"";
+      var icRaw=String(f.querySelector(".icfm").value||"").replace(/\r/g,"").trim(), icOwn=(icRaw&&!icTopKept(icRaw))?1:0;   // 맨 위 문구를 고쳤거나 지웠으면 그대로 둠 (2026-12-02 사용자 요청)
+      memo=icOwn?icRaw:(memo?hd0+"\n\n"+memo:"");
       var an=fa?fa.value.trim():x.an;
-      if(x.name===nm&&x.memo===memo&&(x.nid||"")===nid&&x.an===an)return false;
-      x.name=nm; x.memo=memo; x.nid=nid; x.an=an; icTouch(x); icSave(o); toast("저장했어요"); return true;
+      if(x.name===nm&&x.memo===memo&&(x.nid||"")===nid&&x.an===an&&(x.tk?1:0)===icOwn)return false;
+      x.name=nm; x.memo=memo; x.tk=icOwn; x.nid=nid; x.an=an; icTouch(x); icSave(o); toast("저장했어요"); return true;
     }
     if(!nm&&!memo)return false;   // 새 칸이 비어 있으면 그냥 닫음
-    if(!nm)nm=memo.split("\n")[0].slice(0,40);
-    memo=memo?hd0+"\n\n"+memo:"";   // 제목 없이 기도 제목만 적었으면 첫 줄을 제목으로
-    o.items.push({id:qid(),name:nm,memo:memo,nid:nid,at:Date.now(),u:Date.now(),log:[],ans:0,an:"",pinDay:dkey(Date.now())}); icSave(o); toast("오늘의 기도에 넣었어요"); return true;   // 새로 쓴 기도는 그날 '오늘 기도제목'에 바로 (2026-11-20 사용자 요청)
+    var icRaw2=String(f.querySelector(".icfm").value||"").replace(/\r/g,"").trim(), icOwn2=(icRaw2&&!icTopKept(icRaw2))?1:0;
+    if(!nm)nm=(icOwn2?icRaw2:memo).split("\n")[0].slice(0,40);
+    memo=icOwn2?icRaw2:(memo?hd0+"\n\n"+memo:"");   // 제목 없이 기도 제목만 적었으면 첫 줄을 제목으로
+    o.items.push({id:qid(),name:nm,memo:memo,tk:icOwn2,nid:nid,at:Date.now(),u:Date.now(),log:[],ans:0,an:"",pinDay:dkey(Date.now())}); icSave(o); toast("오늘의 기도에 넣었어요"); return true;   // 새로 쓴 기도는 그날 '오늘 기도제목'에 바로 (2026-11-20 사용자 요청)
   }
   function icClick(e){
     var b=e.target.closest("button"); if(!b||!icv.contains(b)||b.classList.contains("icclose"))return;
