@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="2026-12-03-srmpgtight">
+<meta name="app-build" content="2026-12-03-srmbotgap">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -14854,7 +14854,7 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
         else{var tgt=mh+off;
           if(P){   // 📏 메모 칸 높이를 줄 칸에 딱 맞게 — 들어가지 않는 줄은 잘려 보이지 않게 다음 쪽으로, 남는 자투리는 쪽 단추 위 여백으로 (2026-12-03 사용자 요청: 쪽 맨 아래 줄이 짧게 잘림)
             var cH=tgt-diff, t0=bd.getBoundingClientRect().top+bd.clientTop-bd.scrollTop, pb=parseFloat(getComputedStyle(bd).paddingBottom)||0, best=0;
-            bd.querySelectorAll(".srmline").forEach(function(ln){var bb=ln.getBoundingClientRect().bottom-t0+pb; if(bb<=cH+0.5&&bb>best)best=bb});
+            bd.querySelectorAll(".srmline").forEach(function(ln){var bb=ln.getBoundingClientRect().bottom-t0; if(bb+pb<=cH+0.5&&bb>best)best=bb});   /* 쪽 맨 아래 줄 바로 밑에서 메모 칸이 끝남 — 아래 여백 없앰 (2026-12-03 사용자 요청) */
             if(best>40){var cut=cH-best; bd.style.maxHeight=(best+diff)+"px"; if(pg)pg.style.setProperty("margin-bottom",(12+cut)+"px","important"); break}   /* 자투리는 쪽 단추 아래로 — 메모 칸과 쪽 단추 사이는 10px 그대로 (2026-12-03 사용자 요청) */
           }
           bd.style.maxHeight=tgt+"px"}
@@ -14873,7 +14873,7 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
     if(pg&&!pg._on){pg._on=1; pg.addEventListener("click",function(e){   // 단추로 쪽 넘기기 (2026-11-11 사용자 요청)
       var b=e.target.closest(".srmpgb"); if(!b||b.disabled)return; e.stopPropagation();
       var to=(pg._cur||1)-1+(+b.dataset.d), pinned=bd.classList.contains("srmpinned");
-      if(pinned){box.scrollTop=box.scrollHeight; bd.style.overflowY="auto"; var P=bd._P, tg=P&&P[to]!=null?P[to]:to*bd.clientHeight; setTimeout(function(){bd.style.overflowY="auto"; bd.scrollTop=tg; pgSync()},40)}
+      if(pinned){box.scrollTop=box.scrollHeight; bd.style.overflowY="auto"; var P=bd._P, ptp=parseFloat(getComputedStyle(bd).paddingTop)||0, tg=P&&P[to]!=null?Math.max(0,P[to]-(to>0?ptp:0)):to*bd.clientHeight;   /* 2쪽부터도 1쪽처럼 위 여백만큼 앞에서 시작 → 쪽 아래에 다음 줄 테두리가 비치지 않음 (2026-12-03) */ setTimeout(function(){bd.style.overflowY="auto"; bd.scrollTop=tg; pgSync()},40)}
       else box.scrollTo({top:to*box.clientHeight,behavior:"smooth"});
     })}
     function pgSync(){   // 📄 지금 쪽 / 전체 쪽: 메모 칸이 안에서 굴러가면 그 칸, 아니면 화면 높이로 셈
@@ -14891,7 +14891,7 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
     }
     if(!bd._pgOn){bd._pgOn=1; bd.addEventListener("scroll",pgSync,{passive:true})}
     // 📄 밀면 쪽 경계에 붙는 쪽 넘기기는 없앰 — 보통 굴림으로 (2026-11-08 사용자 요청)
-    function pgIdx(top){var P=bd._P||[0], i=0; while(i+1<P.length&&P[i+1]<=top+4)i++; return i}
+    function pgIdx(top){var P=bd._P||[0], i=0; while(i+1<P.length&&P[i+1]<=top+8)i++; return i}
     function pgTint(){   // 쪽 나누기: 메모 칸 높이에 다 들어가는 줄까지 한 쪽, 다음 쪽은 늘 줄 맨 위에서 시작 (2026-11-08 사용자 요청: 쪽 위끝을 줄에 정확히) + 홀수·짝수 쪽 바탕 번갈아
       if(!bd.isConnected)return;
       var pinned=bd.classList.contains("srmpinned"), sc=pinned?bd:box, ch=sc.clientHeight; if(ch<50)return;
