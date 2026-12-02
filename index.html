@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="2026-12-02-srmtop">
+<meta name="app-build" content="2026-12-02-srmshotpg">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -14906,7 +14906,10 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
   // 📷 설교 메모를 휴대폰 화면 크기 그림 여러 장으로 (2026-11-08 사용자 요청)
   function srmShots(x){
     var W=Math.min(window.innerWidth,520), H=window.innerHeight, sc=Math.min(3,Math.max(2,window.devicePixelRatio||2));
-    var ff=getComputedStyle(document.body).fontFamily, pad=22, rowH=40, side=pad-8, top=72, bot=60;   // 아래는 화면처럼 ◀ 1 / 73 2 ▶ (2026-11-11 사용자 요청)   // 날짜·설교자 줄과 아래 '설교 메모' 글은 빼고, 메모 칸 아래 여백 = 양옆 여백 (2026-11-11 사용자 요청)
+    // 📄 읽기 화면에서 누르면 화면에 보이는 줄 나눔·쪽 나눔 그대로 그림을 만듦 → 쪽 수와 그림 장 수가 같음 (2026-12-02 사용자 요청)
+    var rv=srmRead&&srm&&srm.querySelector(".srmrv .srmrlines"), dom=rv&&rv.querySelector(".srmline")&&rv.getBoundingClientRect().width>40?rv:null, fsz=16, lx=0;
+    if(dom){var dli=dom.querySelector(".srmrli"), dcs=dli&&getComputedStyle(dli); if(dcs&&parseFloat(dcs.fontSize)>8)fsz=parseFloat(dcs.fontSize); lx=dcs?parseFloat(dcs.paddingLeft)||14:14; W=Math.round(dom.getBoundingClientRect().width)+28}
+    var ff=dom&&dcs?dcs.fontFamily:getComputedStyle(document.body).fontFamily, pad=22, rowH=40, side=pad-8, top=72, bot=60;   // 아래는 화면처럼 ◀ 1 / 73 2 ▶ (2026-11-11 사용자 요청)   // 날짜·설교자 줄과 아래 '설교 메모' 글은 빼고, 메모 칸 아래 여백 = 양옆 여백 (2026-11-11 사용자 요청)
     var lines=String(x.body||"").replace(/\s+$/,"").split("\n"), maxW=W-pad*2-8;
     var cv=document.createElement("canvas"), cx=cv.getContext("2d");
     function fnt(b,sz){return (b?"800 ":"400 ")+sz+"px "+ff}
@@ -14918,15 +14921,28 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
       toks.forEach(function(k){if(!row.length&&k.t===" ")return; if(rw+k.w>maxW&&row.length){rows.push(row); row=[]; rw=0; if(k.t===" ")return} row.push(k); rw+=k.w});
       if(row.length)rows.push(row);
     });
-    var per=Math.max(4,Math.floor((H-top-bot)/rowH)), pages=Math.max(1,Math.ceil(rows.length/per)), files=[];
+    var per=Math.max(4,Math.floor((H-top-bot)/rowH)), groups=[];
+    if(dom){   // 화면 줄(.srmline) 하나 = 그림 줄 하나, 화면 쪽(srmPinInit의 _P) 하나 = 그림 한 장
+      var pinned=dom.classList.contains("srmpinned"), sbx=srm.querySelector(".srmbox"), scr=pinned?dom:sbx, ch=scr.clientHeight||H, t0=scr.getBoundingClientRect().top-scr.scrollTop, PP=pinned&&dom._P, gk={}, ord=[];
+      dom.querySelectorAll(".srmline").forEach(function(ln){
+        var t=ln.getBoundingClientRect().top-t0, pi=0;
+        if(PP){while(pi+1<PP.length&&PP[pi+1]<=t+4)pi++} else pi=Math.floor((t+2)/Math.max(50,ch));
+        var r=[]; (ln._segs||[{t:(ln.textContent||"").replace(/^⠿/,""),b:false,c:null}]).forEach(function(g){if(!g.t)return; cx.font=fnt(g.b,fsz); r.push({t:g.t,b:g.b,c:g.c,w:cx.measureText(g.t).width})});
+        if(!gk[pi]){gk[pi]=[]; ord.push(pi)} gk[pi].push(r);
+      });
+      ord.sort(function(a,b){return a-b}).forEach(function(k){groups.push(gk[k])});
+    }
+    if(!groups.length)for(var q=0;q<Math.max(1,rows.length);q+=per)groups.push(rows.slice(q,q+per));
+    var pages=groups.length, files=[];
     var COL={"금":"#E3BE72","분홍":"#F48FB6","하늘":"#6ECBF4","초록":"#6FD09A","보라":"#C9A8FF","주황":"#F4A45E"};
     var title=(x.title||"").trim()||"설교 메모", meta=srmDateLabel(x.d)+(x.who?" · "+x.who:"");
     for(var p=0;p<pages;p++){
-      var c=document.createElement("canvas"); c.width=Math.round(W*sc); c.height=Math.round(H*sc); var g=c.getContext("2d"); g.scale(sc,sc);
-      var gr=g.createLinearGradient(0,0,0,H); gr.addColorStop(0,"#241C10"); gr.addColorStop(1,"#15120C"); g.fillStyle=gr; g.fillRect(0,0,W,H);
+      var pr=groups[p], Hp=Math.max(H,top-12+pr.length*rowH+12+28+17+18);   // 한 쪽 줄이 많으면 그림을 조금 길게 — 줄을 다음 장으로 넘기지 않음
+      var c=document.createElement("canvas"); c.width=Math.round(W*sc); c.height=Math.round(Hp*sc); var g=c.getContext("2d"); g.scale(sc,sc);
+      var gr=g.createLinearGradient(0,0,0,Hp); gr.addColorStop(0,"#241C10"); gr.addColorStop(1,"#15120C"); g.fillStyle=gr; g.fillRect(0,0,W,Hp);
       g.textBaseline="middle";
       g.fillStyle="#E3BE72"; g.font=fnt(true,19); var tt=title; while(g.measureText(tt).width>W-pad*2-60&&tt.length>2)tt=tt.slice(0,-2)+"…"; g.fillText(tt,pad,34);
-      var bx=side, by=top-12, bw=W-bx*2, nr=Math.min(per,rows.length-p*per), bh=nr*rowH+12;
+      var bx=side, by=top-12, bw=W-bx*2, nr=pr.length, bh=nr*rowH+12;
       (function(){   // 칸 바로 아래 가운데: ◀ 앞쪽 · 쪽 / 전체 · 다음쪽 ▶ (앱 화면과 같은 모양)
         var cy=by+bh+28, pill=function(cxp,label,on){g.font=fnt(true,14); var tw=g.measureText(label).width, w2=Math.max(54,tw+24), x0=cxp-w2/2;
           g.save(); g.globalAlpha=on?1:.35; var gg=g.createLinearGradient(0,cy-17,0,cy+17); gg.addColorStop(0,"#4A4954"); gg.addColorStop(1,"#22212A"); g.fillStyle=gg; g.strokeStyle="#55535F";
@@ -14937,10 +14953,10 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
       })();
       g.fillStyle="rgba(227,190,114,.08)"; g.strokeStyle="rgba(227,190,114,.35)"; g.lineWidth=1;
       if(g.roundRect){g.beginPath(); g.roundRect(bx,by,bw,bh,12); g.fill(); g.stroke()} else {g.fillRect(bx,by,bw,bh); g.strokeRect(bx,by,bw,bh)}
-      rows.slice(p*per,(p+1)*per).forEach(function(r,i){
+      pr.forEach(function(r,i){
         var y=top-6+i*rowH+rowH/2;
         if(i>0){g.save(); g.strokeStyle="rgba(227,190,114,.16)"; g.setLineDash([3,3]); g.beginPath(); g.moveTo(bx+1,y-rowH/2); g.lineTo(bx+bw-1,y-rowH/2); g.stroke(); g.restore()}
-        var xx=pad+4; r.forEach(function(k){g.font=fnt(k.b,16); g.fillStyle=k.c?COL[k.c]:"#F3E9D2"; g.fillText(k.t,xx,y); xx+=k.w});
+        var xx=dom?bx+lx:pad+4; r.forEach(function(k){g.font=fnt(k.b,fsz); g.fillStyle=k.c?COL[k.c]:"#F3E9D2"; g.fillText(k.t,xx,y); xx+=k.w});
       });
       files.push(srmPngFile(c,"설교메모-"+(x.d||"")+"-"+(p+1)+".png"));   // toBlob(비동기)을 쓰면 누른 손길이 끊겨 휴대폰 공유 창이 막힘 → 바로 만듦 (2026-11-08)
     }
@@ -15384,7 +15400,7 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
     var lines=x.body.replace(/\s+$/,"").split("\n");
     if(!x.body.trim()){el(bd,"div","srmrempty","아직 적은 메모가 없어요.")}
     else{var lead=0; while(lead<lines.length-1&&!lines[lead].trim())lead++; if(lead){lines=lines.slice(lead); bd._li0=lead}   /* 맨 위 빈 줄은 읽기에서 안 보이게 — 메모 칸 위 여백 없앰 (2026-12-02 사용자 요청) */
-      if(srmCatOf(x)==="b")bd._hang=1; lineRowsSet(bd,lines,function(t){var ln=document.createElement("div"); ln.className="srmline"; var g=document.createElement("span"); g.className="srmrgrip"; g.textContent="⠿"; ln.appendChild(g); var d=document.createElement("div"); d.className="srmrli"; hlFill(d,t); ln.appendChild(d); return ln},".srmrli",1)}
+      if(srmCatOf(x)==="b")bd._hang=1; lineRowsSet(bd,lines,function(t){var ln=document.createElement("div"); ln.className="srmline"; ln._segs=t; var g=document.createElement("span"); g.className="srmrgrip"; g.textContent="⠿"; ln.appendChild(g); var d=document.createElement("div"); d.className="srmrli"; hlFill(d,t); ln.appendChild(d); return ln},".srmrli",1)}
     v.insertBefore(pgno,bd.nextSibling);
     // 💡 나의 적용은 읽기 아래에 안 보이고 카드 뒷면(옆으로 밀기) 맨 위에 (2026-11-11 사용자 요청)
     // ✍️ 기도·에세이 단추는 없앰 — 메모를 옆으로 밀어 엶 (2026-11-08 사용자 요청)
