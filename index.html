@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="2026-12-02-ickeep">
+<meta name="app-build" content="2026-12-02-srmtop">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -14038,7 +14038,7 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
     box.textContent=""; var probe=mk([{t:"가"}]); box.appendChild(probe);
     var sp=probe.querySelector(sel), cs=getComputedStyle(sp), pl0=parseFloat(cs.paddingLeft)||0, w=sp.clientWidth-pl0-(parseFloat(cs.paddingRight)||0);
     var font={fontFamily:cs.fontFamily,fontSize:cs.fontSize,fontWeight:cs.fontWeight,fontStyle:cs.fontStyle,letterSpacing:cs.letterSpacing,wordSpacing:cs.wordSpacing,lineHeight:cs.lineHeight,fontKerning:cs.fontKerning,fontVariantLigatures:cs.fontVariantLigatures};   // 글꼴은 칸을 지우기 전에 읽어 둠 (지우면 값이 비어 버림)
-    box.textContent=""; if(w<=20){lines.forEach(function(t,li){var e=mk(hlParse(t)); e.dataset.li=li; box.appendChild(e)}); if((box._retry=(box._retry||0)+1)<20){box._pend=1; setTimeout(function(){if(box._pend)lineRows(box)},150)} return}   // 아직 폭이 안 잡혔으면(창이 막 바뀌는 중) 조금 뒤 다시 나눔 — 저장 직후 줄 칸이 안 나뉘던 것
+    box.textContent=""; if(w<=20){lines.forEach(function(t,li){var e=mk(hlParse(t)); e.dataset.li=li+(box._li0||0); box.appendChild(e)}); if((box._retry=(box._retry||0)+1)<20){box._pend=1; setTimeout(function(){if(box._pend)lineRows(box)},150)} return}   // 아직 폭이 안 잡혔으면(창이 막 바뀌는 중) 조금 뒤 다시 나눔 — 저장 직후 줄 칸이 안 나뉘던 것
     if(!lnMir){lnMir=document.createElement("div"); lnMir.setAttribute("aria-hidden","true"); lnMir.style.cssText="position:absolute;left:-10000px;top:0;visibility:hidden;pointer-events:none;contain:layout style;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;line-break:auto;box-sizing:border-box;border:0;margin:0;padding:0;text-indent:0"}
     document.body.appendChild(lnMir); var mr=lnMir;
     for(var k in font)mr.style[k]=font[k];
@@ -14050,7 +14050,7 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
       var emit=function(m2,nrow){
         while(m2.length&&/^ *$/.test(m2[m2.length-1].t))m2.pop();   // 줄 끝에 걸린 띄어쓰기는 안 보이므로 뺌 (글 칸에서도 안 보임)
         if(m2.length)m2[m2.length-1].t=m2[m2.length-1].t.replace(/ +$/,"");
-        var e=mk(m2); e.dataset.li=li; var q=e.querySelector(sel);
+        var e=mk(m2); e.dataset.li=li+(box._li0||0); var q=e.querySelector(sel);
         if(q){q.style.whiteSpace="pre"; if(pw&&(nrow>0||!hg.first))q.style.paddingLeft=(pl0+pw)+"px"}
         if(nrow>0){e.classList.add("lncont"); if(box.lastElementChild)box.lastElementChild.classList.add("lnhascont")}   // 글 칸 안에서 넘어간 줄: 줄 사이 틈 없이 붙음 (고치기와 같은 높이)
         box.appendChild(e);
@@ -14076,7 +14076,7 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
     mr.textContent=""; if(mr.parentNode)mr.parentNode.removeChild(mr);
     if(box._after)box._after(box);   // 다시 나눈 뒤 찾은 낱말 표시 등 (2026-11-08)
   }
-  function lineRowsSet(box,lines,mk,sel,lazy){box._lines=lines; box._mk=mk; box._sel=sel; if(!lazy)lines.forEach(function(t,li){var e=mk(hlParse(t)); e.dataset.li=li; box.appendChild(e)}); box._pend=1; setTimeout(function(){if(box._pend)lineRows(box)},60)}   // 이미 나눴으면 다시 안 함 (2026-11-08)
+  function lineRowsSet(box,lines,mk,sel,lazy){box._lines=lines; box._mk=mk; box._sel=sel; if(!lazy)lines.forEach(function(t,li){var e=mk(hlParse(t)); e.dataset.li=li+(box._li0||0); box.appendChild(e)}); box._pend=1; setTimeout(function(){if(box._pend)lineRows(box)},60)}   // 이미 나눴으면 다시 안 함 (2026-11-08)
   window.addEventListener("resize",function(){clearTimeout(lineRows.t); lineRows.t=setTimeout(function(){document.querySelectorAll(".srmrlines,.saylines").forEach(lineRows)},150)});
   function srmFit(t){taAuto(t); if(t.classList.contains("srmli"))srmLView(t)}
   // ✨ 고치기에서도 강조 기호([[분홍:…]], **…**) 대신 색 글자로 보이게: 커서가 없는 줄은 색 글자 겹침(.srmlview), 고치는 줄만 기호 (2026-11-13 사용자 요청)
@@ -15383,7 +15383,8 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
     var pgno=document.createElement("div"); pgno.className="srmpgno"; pgno.hidden=true;   // 📄 지금 쪽 / 전체 쪽 — 메모 칸 바로 아래 (2026-11-08 사용자 요청)
     var lines=x.body.replace(/\s+$/,"").split("\n");
     if(!x.body.trim()){el(bd,"div","srmrempty","아직 적은 메모가 없어요.")}
-    else{if(srmCatOf(x)==="b")bd._hang=1; lineRowsSet(bd,lines,function(t){var ln=document.createElement("div"); ln.className="srmline"; var g=document.createElement("span"); g.className="srmrgrip"; g.textContent="⠿"; ln.appendChild(g); var d=document.createElement("div"); d.className="srmrli"; hlFill(d,t); ln.appendChild(d); return ln},".srmrli",1)}
+    else{var lead=0; while(lead<lines.length-1&&!lines[lead].trim())lead++; if(lead){lines=lines.slice(lead); bd._li0=lead}   /* 맨 위 빈 줄은 읽기에서 안 보이게 — 메모 칸 위 여백 없앰 (2026-12-02 사용자 요청) */
+      if(srmCatOf(x)==="b")bd._hang=1; lineRowsSet(bd,lines,function(t){var ln=document.createElement("div"); ln.className="srmline"; var g=document.createElement("span"); g.className="srmrgrip"; g.textContent="⠿"; ln.appendChild(g); var d=document.createElement("div"); d.className="srmrli"; hlFill(d,t); ln.appendChild(d); return ln},".srmrli",1)}
     v.insertBefore(pgno,bd.nextSibling);
     // 💡 나의 적용은 읽기 아래에 안 보이고 카드 뒷면(옆으로 밀기) 맨 위에 (2026-11-11 사용자 요청)
     // ✍️ 기도·에세이 단추는 없앰 — 메모를 옆으로 밀어 엶 (2026-11-08 사용자 요청)
