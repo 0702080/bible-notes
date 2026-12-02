@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="2026-12-03-pgturn">
+<meta name="app-build" content="2026-12-03-etgrip">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -6009,6 +6009,8 @@ body .icform .tagripbar i{background:rgba(201,168,255,.75)!important}   /* 왼�
 textarea.tagrip{border-bottom-width:0!important}
 /* 카드 말씀 고치기 칸은 틀보다 12px 넓게 그려져서, 크기 조절 줄도 폭 제한 없이 칸에 맞춤 (오른쪽 끝이 짧던 것, 2026-11-18 사용자 요청) */
 .editbox .tagripbar{max-width:none!important;flex:none}
+/* 말씀 고치기 칸의 손잡이 줄은 칸의 금빛 틀(outline)과 같은 색·불투명 바탕으로 틀 아래 선을 덮어 한 틀로 (2026-12-03 사용자 요청) */
+.note.vediting .editbox .etext.tagrip+.tagripbar{--tgc:color-mix(in srgb,var(--orange) 50%,#34333A)!important;border:1px solid var(--tgc)!important;border-top:0!important;border-radius:0 0 12px 12px!important;background:#141318!important}
 .icv .icthtip{display:none!important}   /* 감사 기도 쪽 안내 글(두 번 누르면 고치기 · 옆으로 밀면 기도문) 지움 (2026-11-18 사용자 요청) */
 .icv .icp .icthmark{display:none!important}   /* 카드 아래 줄 '🙏 감사' 표시 지움 — 카드 밖으로 튀어나옴 (2026-11-18 사용자 요청) */
 /* ⬆ 맨 위로: 첫 화면을 많이 내렸을 때 오른쪽 아래 동그라미 (2026-11-19 사용자 요청) */
@@ -9214,6 +9216,8 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
       for(var i=0;i<SKIP.length;i++)if(t.classList.contains(SKIP[i]))return false;
       var pd=getComputedStyle(t.parentElement||document.body); if((pd.display==="flex"||pd.display==="inline-flex")&&pd.flexDirection.indexOf("row")===0)return false;   // 옆으로 늘어선 줄 안의 칸은 뺌
       return t.offsetHeight>=36}
+    /* 말씀 고치기 칸(.etext)은 테두리 대신 5px 떨어진 outline 틀이라, 손잡이 줄을 그 틀 폭에 맞추고 틀 아래 선을 덮어 한 틀로 (2026-12-03 사용자 요청: 손잡이 줄이 틀보다 좁고 틀 아래 선과 겹침) */
+    function outx(t){if(!t.classList.contains("etext"))return {s:0,b:0}; var c=getComputedStyle(t); if(c.outlineStyle==="none")return {s:0,b:0}; var off=Math.max(0,parseFloat(c.outlineOffset)||0), ow=parseFloat(c.outlineWidth)||0; return {s:off+ow,b:0}}   // 위는 칸 바로 아래에 붙여 틈 없이, 불투명 띠가 틀 아래 선을 덮음
     function apply(t){var v=+H[key(t)]||0; if(v>=48){t.style.minHeight=v+"px"; t.style.maxHeight="none"}}
     function detach(){clearTimeout(offT); if(gp&&gp.parentNode)gp.remove(); if(cur)cur.classList.remove("tagrip"); gp=null; cur=null; gd=null}
     function attach(t){
@@ -9228,10 +9232,10 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
       var mb=parseFloat(cs.marginBottom)||0;
       t.classList.add("tagrip");
       t.insertAdjacentElement("afterend",gp);
-      var xw=t.closest(".icform")?1:0; gp.style.width=(t.offsetWidth+xw)+"px"; gp.style.marginTop=(-mb-(bw?0:0))+"px"; gp.style.marginBottom=mb+"px";
-      var tr=t.getBoundingClientRect(), gr=gp.getBoundingClientRect(); if(Math.abs(tr.left-gr.left)>0.5)gp.style.marginLeft=(tr.left-gr.left)+"px"; var gap=gr.top-tr.bottom; if(Math.abs(gap)>0.5)gp.style.marginTop=((parseFloat(gp.style.marginTop)||0)-gap)+"px";   // 감싼 칸의 gap·여백만큼 붙여 칸 바로 아래에
+      var ox=outx(t), xw=t.closest(".icform")?1:0; gp.style.width=(t.offsetWidth+xw+2*ox.s)+"px"; gp.style.marginTop=(-mb-(bw?0:0))+"px"; gp.style.marginBottom=mb+"px";
+      var tr=t.getBoundingClientRect(), gr=gp.getBoundingClientRect(); if(Math.abs(tr.left-ox.s-gr.left)>0.5)gp.style.marginLeft=(tr.left-ox.s-gr.left)+"px"; var gap=gr.top-(tr.bottom+ox.b); if(Math.abs(gap)>0.5)gp.style.marginTop=((parseFloat(gp.style.marginTop)||0)-gap)+"px";   // 감싼 칸의 gap·여백만큼 붙여 칸 바로 아래에
       // 칸 폭·자리가 나중에 바뀌어도(고치기 칸이 넓어지는 등) 손잡이 줄을 칸에 딱 맞춤 (2026-11-18 사용자 요청: 오른쪽 끝이 안 맞음)
-      var fit=function(){if(!gp||cur!==t)return; if(!t.isConnected||t.offsetParent===null){if(!gd)detach(); return}   /* 칸이 숨겨지면(두 번 눌러 읽기로 등) 손잡이 띠도 떼어 냄 — 휴대폰은 숨은 칸에서 focusout이 안 와서 읽는 글 아래 띠만 남던 것 (2026-11-19 사용자 요청) */ var w=t.offsetWidth+(t.closest(".icform")?1:0);   /* 기도제목 칸은 1px 모자라 보여 더함 (2026-11-19 사용자 요청) */ if(w&&gp.style.width!==w+"px")gp.style.width=w+"px"; var a=t.getBoundingClientRect(), b=gp.getBoundingClientRect(); if(a.width&&Math.abs(a.left-b.left)>0.5)gp.style.marginLeft=((parseFloat(gp.style.marginLeft)||0)+(a.left-b.left))+"px"};
+      var fit=function(){if(!gp||cur!==t)return; if(!t.isConnected||t.offsetParent===null){if(!gd)detach(); return}   /* 칸이 숨겨지면(두 번 눌러 읽기로 등) 손잡이 띠도 떼어 냄 — 휴대폰은 숨은 칸에서 focusout이 안 와서 읽는 글 아래 띠만 남던 것 (2026-11-19 사용자 요청) */ var o2=outx(t), w=t.offsetWidth+(t.closest(".icform")?1:0)+2*o2.s;   /* 기도제목 칸은 1px 모자라 보여 더함 (2026-11-19 사용자 요청) */ if(w&&gp.style.width!==w+"px")gp.style.width=w+"px"; var a=t.getBoundingClientRect(), b=gp.getBoundingClientRect(); if(a.width&&Math.abs(a.left-o2.s-b.left)>0.5)gp.style.marginLeft=((parseFloat(gp.style.marginLeft)||0)+(a.left-o2.s-b.left))+"px"};
       if(window.ResizeObserver){var gro=new ResizeObserver(function(){if(cur!==t||!gp){gro.disconnect();return} fit()}); gro.observe(t); if(t.parentElement)gro.observe(t.parentElement)}
       [60,250,600].forEach(function(ms){setTimeout(fit,ms)});
       gp.addEventListener("touchstart",function(e){e.preventDefault(); e.stopPropagation(); start(e.touches[0].clientY)},{passive:false});
