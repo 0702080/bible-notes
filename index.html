@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-2026-12-03-vgut">
+<meta name="app-build" content="nb-2026-12-03-prdvg">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -6292,6 +6292,18 @@ body .prd .prdedb .prdedok{font-weight:700}
 .saylines.sayvplain{border:0!important;background:none!important;margin:2px 0 6px!important;padding:0!important}
 .saylines.sayvplain .sayln{background:none!important;border-top:0!important;box-shadow:none!important}
 .saylines.sayvplain .saylt{padding-left:6px}
+
+/* 🔢 기도 읽기 말씀 절 번호 칸 (2026-12-03 사용자 요청) */
+.prdverse.vgut{white-space:normal}
+.prdverse.vgut .vgr{display:grid;grid-template-columns:var(--vgw) minmax(0,1fr)}
+.prdverse.vgut .vgr.vgfree{display:block}
+.prdverse.vgut .vgr.vgfree .vgn{display:none}
+.prdverse.vgut .vgbl{height:.9em}
+.prdverse.vgut .vgn{color:rgba(235,228,214,.42);font-weight:400}
+.prdverse.vgut .vgt{white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word}
+.prdsec.fold .prdword .prdverse.vgut{display:block}
+.prdsec.fold .prdword .prdverse.vgut .vgr:not(:first-child){display:none}
+.prdsec.fold .prdword .prdverse.vgut .vgr:first-child .vgt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body><div id="appbg" aria-hidden="true"></div>
@@ -8336,7 +8348,7 @@ body .prd .prdedb .prdedok{font-weight:700}
       var n=g.n, ps=g.ps;
       var sec=document.createElement("section"); sec.className="prdsec";
       sec.innerHTML='<div class="prdword"><div class="prdhd"><b class="prdref"></b><button type="button" class="prdgo">카드로 가기</button></div><p class="prdverse"></p></div>';
-      sec.querySelector(".prdref").textContent=n.ref; sec.querySelector(".prdverse").textContent=n.text; sec.querySelector(".prdgo").dataset.id=n.id;
+      sec.querySelector(".prdref").textContent=n.ref; vGutFill(sec.querySelector(".prdverse"),n.text); sec.querySelector(".prdgo").dataset.id=n.id;
       if(prdNote)sec.querySelector(".prdgo").remove();
       var hd0=sec.querySelector(".prdhd"); hd0.insertBefore(prdFoldBtn(sec,n.id,ps.length),hd0.querySelector(".prdgo"));
       ps.forEach(function(x,pi){
@@ -25068,7 +25080,24 @@ body .prd .prdedb .prdedok{font-weight:700}
     var dl=document.createElement("button"); dl.type="button"; dl.className="caldl"; dl.textContent="🌙 이 날 하루 돌아보기"; ls.appendChild(dl);
   }
   try{$("calBtn").addEventListener("click",function(){try{$("topMenu").open=false}catch(e){} openCal()})}catch(e){}
-  /* ---------- start ---------- */
+  /* 🔢 절 번호 칸 (2026-12-03 사용자 요청: 기도 읽기 말씀도 말씀 카드처럼) — 'N. ' 번호는 왼쪽 흐린 칸에, 글은 한 세로줄에서 시작, 다음 번호·빈 줄까지 이어지는 줄도 같은 자리 */
+  function vGutFill(el,txt){
+    txt=String(txt||""); var re=/^\s*(\d{1,3})\.?\s+(?=\S)/, lines=txt.replace(/\s+$/,"").split("\n");
+    if(!lines.some(function(l){return re.test(l)})){el.textContent=txt; return}
+    var md=1; lines.forEach(function(l){var m=l.match(re); if(m)md=Math.max(md,m[1].length)});
+    el.textContent=""; el.classList.add("vgut"); el.style.setProperty("--vgw",(Math.max(2,md)*0.62+0.7)+"em");
+    var inV=false;
+    lines.forEach(function(l){
+      var r=document.createElement("div");
+      if(!l.trim()){r.className="vgr vgbl"; inV=false; el.appendChild(r); return}
+      var m=l.match(re), n=document.createElement("span"); n.className="vgn"; r.className="vgr";
+      var t=document.createElement("span"); t.className="vgt";
+      if(m){n.textContent=m[1]; t.textContent=l.slice(m[0].length); inV=true}
+      else{t.textContent=inV?l.replace(/^\s+/,""):l; if(!inV)r.classList.add("vgfree")}
+      r.appendChild(n); r.appendChild(t); el.appendChild(r);
+    });
+  }
+/* ---------- start ---------- */
   syncSortBtn();
   render();
   var api=(window.claude&&typeof window.claude.use==="function")?window.claude:null;
