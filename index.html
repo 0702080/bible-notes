@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-2026-12-03-prdvg">
+<meta name="app-build" content="nb-2026-12-03-prdwrap">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -6297,6 +6297,7 @@ body .prd .prdedb .prdedok{font-weight:700}
 .prdverse.vgut{white-space:normal}
 .prdverse.vgut .vgr{display:grid;grid-template-columns:var(--vgw) minmax(0,1fr)}
 .prdverse.vgut .vgr.vgfree{display:block}
+.prdverse.vgut.vgnone .vgr{display:block}.prdverse.vgut.vgnone .vgn{display:none}
 .prdverse.vgut .vgr.vgfree .vgn{display:none}
 .prdverse.vgut .vgbl{height:.9em}
 .prdverse.vgut .vgn{color:rgba(235,228,214,.42);font-weight:400}
@@ -8348,7 +8349,7 @@ body .prd .prdedb .prdedok{font-weight:700}
       var n=g.n, ps=g.ps;
       var sec=document.createElement("section"); sec.className="prdsec";
       sec.innerHTML='<div class="prdword"><div class="prdhd"><b class="prdref"></b><button type="button" class="prdgo">카드로 가기</button></div><p class="prdverse"></p></div>';
-      sec.querySelector(".prdref").textContent=n.ref; vGutFill(sec.querySelector(".prdverse"),n.text); sec.querySelector(".prdgo").dataset.id=n.id;
+      sec.querySelector(".prdref").textContent=n.ref; vGutFill(sec.querySelector(".prdverse"),n.text,n.id); sec.querySelector(".prdgo").dataset.id=n.id;
       if(prdNote)sec.querySelector(".prdgo").remove();
       var hd0=sec.querySelector(".prdhd"); hd0.insertBefore(prdFoldBtn(sec,n.id,ps.length),hd0.querySelector(".prdgo"));
       ps.forEach(function(x,pi){
@@ -25081,21 +25082,42 @@ body .prd .prdedb .prdedok{font-weight:700}
   }
   try{$("calBtn").addEventListener("click",function(){try{$("topMenu").open=false}catch(e){} openCal()})}catch(e){}
   /* 🔢 절 번호 칸 (2026-12-03 사용자 요청: 기도 읽기 말씀도 말씀 카드처럼) — 'N. ' 번호는 왼쪽 흐린 칸에, 글은 한 세로줄에서 시작, 다음 번호·빈 줄까지 이어지는 줄도 같은 자리 */
-  function vGutFill(el,txt){
+  // 말씀 카드 화면에서 한 줄(문장)이 어디서 꺾이는지 재서 같은 자리에서 나눔 (2026-12-03 사용자 요청: 기도 읽기도 말씀 카드와 문장 배열 그대로)
+  function vCardWrap(id,num){
+    var v=(id&&document.querySelector('#list .note[data-id="'+id+'"] .verse'))||document.querySelector('#list .note .verse');
+    if(!v||!v.clientWidth)return null;
+    var cs=getComputedStyle(v), fs=parseFloat(cs.fontSize)||18, w=v.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0)-(num?2.1*fs:0);
+    if(w<80)return null;
+    var m=document.createElement("div");
+    m.style.cssText="position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;width:"+w+"px;font-family:"+cs.fontFamily+";font-size:"+cs.fontSize+";font-weight:"+cs.fontWeight+";letter-spacing:"+cs.letterSpacing+";word-spacing:"+cs.wordSpacing+";line-height:"+cs.lineHeight;
+    document.body.appendChild(m);
+    return {split:function(t){
+      if(!t)return [t]; m.textContent=t; var tn=m.firstChild, rg=document.createRange(), out=[], st=0, top=null;
+      for(var i=0;i<t.length;i++){rg.setStart(tn,i);rg.setEnd(tn,i+1); var rs=rg.getClientRects(); if(!rs.length)continue; var y=rs[rs.length-1].top;
+        if(top===null)top=y; else if(y>top+2&&!/\s/.test(t[i])){out.push(t.slice(st,i)); st=i; top=y}}
+      out.push(t.slice(st)); return out.map(function(x){return x.replace(/\s+$/,"")}).filter(function(x,i){return x||!i});
+    },done:function(){m.remove()}};
+  }
+  function vGutFill(el,txt,id){
     txt=String(txt||""); var re=/^\s*(\d{1,3})\.?\s+(?=\S)/, lines=txt.replace(/\s+$/,"").split("\n");
-    if(!lines.some(function(l){return re.test(l)})){el.textContent=txt; return}
+    var num=lines.some(function(l){return re.test(l)}), cw=vCardWrap(id,num);
+    if(!num&&!cw){el.textContent=txt; return}
     var md=1; lines.forEach(function(l){var m=l.match(re); if(m)md=Math.max(md,m[1].length)});
-    el.textContent=""; el.classList.add("vgut"); el.style.setProperty("--vgw",(Math.max(2,md)*0.62+0.7)+"em");
+    el.textContent=""; el.classList.add("vgut"); if(!num)el.classList.add("vgnone"); el.style.setProperty("--vgw",(Math.max(2,md)*0.62+0.7)+"em");
     var inV=false;
     lines.forEach(function(l){
-      var r=document.createElement("div");
-      if(!l.trim()){r.className="vgr vgbl"; inV=false; el.appendChild(r); return}
-      var m=l.match(re), n=document.createElement("span"); n.className="vgn"; r.className="vgr";
-      var t=document.createElement("span"); t.className="vgt";
-      if(m){n.textContent=m[1]; t.textContent=l.slice(m[0].length); inV=true}
-      else{t.textContent=inV?l.replace(/^\s+/,""):l; if(!inV)r.classList.add("vgfree")}
-      r.appendChild(n); r.appendChild(t); el.appendChild(r);
+      if(!l.trim()){var b=document.createElement("div"); b.className="vgr vgbl"; inV=false; el.appendChild(b); return}
+      var m=l.match(re), body, free=false, no="";
+      if(m){no=m[1]; body=l.slice(m[0].length); inV=true}
+      else{body=(inV||num)?l.replace(/^\s+/,""):l; if(!inV&&!num)free=true}
+      var segs=cw?cw.split(body):[body];
+      segs.forEach(function(sg,k){
+        var r=document.createElement("div"), n=document.createElement("span"), t=document.createElement("span");
+        r.className="vgr"+(free?" vgfree":"")+(k?" vgcut":""); n.className="vgn"; t.className="vgt";
+        if(!k&&no)n.textContent=no; t.textContent=sg; r.appendChild(n); r.appendChild(t); el.appendChild(r);
+      });
     });
+    if(cw)cw.done();
   }
 /* ---------- start ---------- */
   syncSortBtn();
