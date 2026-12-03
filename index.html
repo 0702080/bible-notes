@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="2026-12-03-pthbar">
+<meta name="app-build" content="nb-2026-12-03-calcaret">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -24707,7 +24707,10 @@ body .prd .prdedb .prdedok{font-weight:700}
   function calEditTitle(r,x){
     var tx=r.querySelector(".calitx"); if(!tx||r.querySelector(".calitin"))return;
     var inp=document.createElement("input"); inp.className="calitin"; inp.value=tx.textContent; inp.maxLength=80; inp.setAttribute("enterkeyhint","done");
-    tx.hidden=true; r.insertBefore(inp,tx); r.classList.add("calediting"); setTimeout(function(){inp.focus(); try{inp.select()}catch(e){}},0);
+    tx.hidden=true; r.insertBefore(inp,tx); r.classList.add("calediting"); /* ✏️ 누른 그 손길 안에서 바로 커서·키보드 — 커서는 제목 끝에 (2026-12-03 사용자 요청: 예전엔 0초 뒤 focus+전체 고르기라 커서가 안 나오거나 다시 눌러야 했음) */
+    var toEnd=function(){try{var n=inp.value.length; inp.setSelectionRange(n,n)}catch(e){}};
+    try{inp.focus({preventScroll:true})}catch(e){inp.focus()} toEnd();
+    setTimeout(function(){if(!inp.isConnected)return; if(document.activeElement!==inp){try{inp.focus({preventScroll:true})}catch(e){inp.focus()}} toEnd()},60);
     var done=false; function fin(save){if(done)return; done=true; var v=inp.value.trim();
       if(save){var def=x.ed?x.ed.def:x.def; if(v===def)v=""; if(x.ed)x.ed.set(v); else calTtlSet(x.ky,v); tx.textContent=v||def||tx.textContent; x.txt=tx.textContent}
       inp.remove(); tx.hidden=false; r.classList.remove("calediting")}
