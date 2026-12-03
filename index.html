@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="2026-12-03-colpick2">
+<meta name="app-build" content="2026-12-03-icpinch">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -15823,15 +15823,27 @@ body .prd .prdedb .prdedok{font-weight:700}
             try{f0.focus({preventScroll:true}); f0.setSelectionRange(f0.value.length,f0.value.length)}catch(err){}
           }
           return}
-        clearTimeout(icTap.timer);
+        clearTimeout(icTap.timer); var chev=!!e.target.closest(".icchev");
         icTap={id:id,timer:setTimeout(function(){icTap={id:"",timer:0};
           if(window.getSelection&&String(window.getSelection()).length)return;   // 글을 고르는 중이면 그대로
           var was=!!icOpen[id], y0=c.getBoundingClientRect().top;
+          if(was&&!chev)return;   // 펼친 카드는 한 번 눌러도 안 접힘 — 두 손가락 오므리기나 ⌃ 단추로 접음 (2026-12-03 사용자 요청)
           icOpen={}; if(!was)icOpen[id]=1;   // 한 번에 하나만 펼침 — 다른 기도를 열면 앞의 것은 접힘 (2026-11-20 사용자 요청)
           icDraw();
           var nc=icv.querySelector('.icp[data-id="'+id+'"]'), bd=icv.querySelector(".icbody"); if(nc&&bd){var dy=nc.getBoundingClientRect().top-y0; if(Math.abs(dy)>0.5)bd.scrollTop+=dy}   // 누른 카드는 화면 같은 자리에
         },300)};
       });
+      /* 🤏 두 손가락으로 오므리면 펼친 기도를 접고 목록으로 (2026-12-03 사용자 요청) — 오므리는 만큼 카드가 살짝 작아지고 흐려지며 따라옴 */
+      (function(){var pz=null;
+        function dist(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)}
+        icv.addEventListener("touchstart",function(e){if(e.touches.length!==2){return} if(icEdit){pz=null;return} var oid=Object.keys(icOpen)[0]; if(!oid){pz=null;return} var c=icv.querySelector('.icp[data-id="'+oid+'"]'); if(!c){pz=null;return} pz={id:oid,c:c,d0:dist(e.touches)||1,k:1}; clearTimeout(icTap.timer); icTap={id:"",timer:0}},{passive:true});
+        icv.addEventListener("touchmove",function(e){if(!pz||e.touches.length!==2)return; if(e.cancelable)e.preventDefault(); var k=Math.min(1,dist(e.touches)/pz.d0); pz.k=k; var sc=.9+.1*Math.max(0,(k-.4)/.6); pz.c.style.transition="none"; pz.c.style.transform="scale("+sc.toFixed(3)+")"; pz.c.style.opacity=(.55+.45*Math.max(0,(k-.4)/.6)).toFixed(2)},{passive:false});
+        function end(){if(!pz)return; var p=pz; pz=null; icSwAt=Date.now();
+          if(p.k<.62){p.c.style.transform=""; p.c.style.opacity=""; icFoldList(p.id)}
+          else{p.c.style.transition="transform .2s,opacity .2s"; p.c.style.transform=""; p.c.style.opacity=""; setTimeout(function(){p.c.style.transition=""},220)}}
+        icv.addEventListener("touchend",function(e){if(pz&&e.touches.length<2)end()},{passive:true});
+        icv.addEventListener("touchcancel",end,{passive:true});
+      })();
       icv.addEventListener("change",function(e){if(e.target.classList.contains("icper")){var o=icData();o.per=+e.target.value||3;o.perSet=1;icSave(o);icDraw()}});
       document.addEventListener("keydown",function(e){if(e.key==="Escape"&&icv&&!icv.hidden)closeIntercede()});
     }
