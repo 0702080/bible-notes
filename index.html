@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-2026-12-03-mono">
+<meta name="app-build" content="nb-2026-12-03-epage">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -6263,6 +6263,16 @@ body .prd .prdedb .prdedok{font-weight:700}
 
 /* 📋 응답 감사 기도 칸도 크기 조절 줄 안에 (2026-12-03 사용자 요청) */
 .prays textarea.pth.tagrip+.tagripbar{height:46px!important;margin-left:-14px!important;margin-right:-14px!important;width:calc(100% + 28px)!important;max-width:none!important}   /* 칸과 같은 폭 */
+
+/* 📄 고치기도 읽기처럼 쪽 (2026-12-03 사용자 요청) */
+.srmform .srmlines.srmepinned{overscroll-behavior:contain}
+.srmform .srmlines .srmline{--pgc:transparent}
+.srmform .srmlines.srmepinned .srmline.srmpg2{background:rgba(0,0,0,.18)}
+.srmform .srmepg{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 12px;font-size:13px;font-weight:700;color:color-mix(in srgb,var(--gold) 80%,#fff);letter-spacing:.5px}
+.srmform .srmepg[hidden]{display:none}
+.srmsheet.srmepaged:not(.srmreading):not(.srmresping) .srmfoot{display:none!important}   /* 쪽이 생기면 💡 나의 적용(뒷면에도 있음) 칸은 숨겨 읽기와 같은 높이 */
+.srmform .srmepg .srmpgb{height:32px}
+.srmform .srmepg.pgpop .srmpgt{animation:srmPgPop .45s cubic-bezier(.3,1.6,.5,1)}
 </style>
 </head>
 <body><div id="appbg" aria-hidden="true"></div>
@@ -14277,6 +14287,94 @@ body .prd .prdedb .prdedok{font-weight:700}
       try{var lw=0; new ResizeObserver(function(){var w=ls.clientWidth; if(w&&w!==lw){lw=w; requestAnimationFrame(ls._refit)}}).observe(ls)}catch(e){}
     }
     setTimeout(function(){ls._refit()},450);
+    srmEditPager(f);
+  }
+  /* 📄 고치기도 읽기처럼 쪽으로 나눔 (2026-12-03 사용자 요청): 메모 줄 칸(.srmlines)을 읽기 한 쪽 높이(srm._pgH, 없으면 화면에서 잼)로 잘라
+     줄 경계로 쪽을 나누고, 아래에 읽기와 같은 '◀ N · 지금/전체 · N ▶' 단추(.srmpgno.srmepg). 바깥 화면이 끝까지 굴러간 뒤(또는 줄을 고치는 중)에만 안이 굴러감 */
+  function srmEditPager(f){
+    var ls=f&&f.querySelector(".srmlines"), box=srm&&srm.querySelector(".srmbox"); if(!ls||!box)return;
+    var pg=f.querySelector(".srmepg");
+    if(!pg){pg=document.createElement("div"); pg.className="srmpgno srmepg"; pg.hidden=true;
+      pg.innerHTML='<button type="button" class="srmpgb" data-d="-1" aria-label="앞 쪽">◀</button><span class="srmpgt">1 / 1</span><button type="button" class="srmpgb" data-d="1" aria-label="다음 쪽">▶</button>';
+      ls.parentNode.insertBefore(pg,ls.nextSibling)}
+    if(ls._epg){ls._epg.size(); return}
+    var P=[0], lastH=0, T=0;
+    function one(){return srm.classList.contains("srmone")||!ls.offsetParent}
+    function pgH(){   // 💡 나의 적용 칸(.srmfoot)은 쪽이 생기면 숨기므로(뒷면에 있음) 그 높이까지 셈 — 숨김·보임이 오가며 흔들리지 않게
+      var ft=srm.querySelector(".srmfoot"), fh=(ft&&!srm.classList.contains("srmepaged")&&ft.offsetParent)?ft.offsetHeight:0;
+      var bar=(pg.offsetHeight||34)+22, cap=box.clientHeight+fh-bar-8, h=srm._pgH||0;
+      return Math.max(160,h?Math.min(h,cap):cap);
+    }
+    function size(){
+      if(!ls.isConnected)return; if(one()){ls.style.maxHeight=""; ls.style.overflowY=""; pg.hidden=true; ls.classList.remove("srmepinned"); srm.classList.remove("srmepaged"); return}
+      var st=ls.scrollTop; ls.style.maxHeight=""; ls.style.overflowY="";
+      var H=pgH(), pb=parseFloat(getComputedStyle(ls).paddingBottom)||0;
+      if(ls.scrollHeight<=H+2){ls.classList.remove("srmepinned"); srm.classList.remove("srmepaged"); P=[0]; tint(); pg.hidden=true; ls.style.minHeight=""; return}
+      srm.classList.add("srmepaged");
+      // 다 들어가는 줄 칸 아래끝까지만 → 쪽 맨 아래 줄이 잘려 보이지 않게
+      var t0=ls.getBoundingClientRect().top+ls.clientTop, best=0;
+      ls.querySelectorAll(".srmline").forEach(function(ln){var b=ln.getBoundingClientRect().bottom-t0; if(b+pb<=H+0.5&&b>best)best=b});
+      var M=srm._pgMap, useM=!dirty&&M&&M.id===srmEdit&&M.h>160&&M.h<=H+2;
+      ls.style.maxHeight=Math.round(useM?M.h:(best>40?best+pb:H))+"px"; ls.style.minHeight="0"; ls.classList.add("srmepinned");
+      ls.scrollTop=st; build(); sync();
+    }
+    var dirty=false;
+    function build(){
+      var ch=ls.clientHeight, top0=ls.getBoundingClientRect().top+ls.clientTop-ls.scrollTop, start=0; P=[0];
+      var M=srm._pgMap, rws=ls.querySelectorAll(".srmline");
+      if(!dirty&&M&&M.id===srmEdit&&ls.classList.contains("srmepinned")&&M.m.every(function(q){return q&&rws[q.li]})){   // 읽기에서 나눈 쪽 그대로 (글을 고치기 전까지)
+        var ok=true, Q=M.m.map(function(q){var t=rws[q.li].getBoundingClientRect().top-top0+q.k*40; return Math.round(q.li===0&&q.k===0?0:t)});
+        for(var i=1;i<Q.length;i++)if(Q[i]<=Q[i-1]||Q[i]-Q[i-1]>ch+3)ok=false;
+        if(ok){P=Q; tint(); return}
+      }
+      if(ls.classList.contains("srmepinned"))ls.querySelectorAll(".srmline").forEach(function(ln){var r=ln.getBoundingClientRect(), t=r.top-top0, b=r.bottom-top0; if(b>start+ch+3&&t>start+1){start=Math.round(t); P.push(start)}});
+      tint();
+    }
+    function idx(top){var i=0; while(i+1<P.length&&P[i+1]<=top+8)i++; return i}
+    function tint(){var top0=ls.getBoundingClientRect().top+ls.clientTop-ls.scrollTop; ls.querySelectorAll(".srmline").forEach(function(ln){ln.classList.toggle("srmpg2",P.length>1&&idx(ln.getBoundingClientRect().top-top0)%2===1)})}
+    function pgSync(){
+      if(!ls.classList.contains("srmepinned")){pg.hidden=true; return}
+      var tot=P.length, end=ls.scrollTop>=ls.scrollHeight-ls.clientHeight-2, cur=end?tot:idx(ls.scrollTop)+1;
+      pg.hidden=tot<2; pg.querySelector(".srmpgt").textContent=cur+" / "+tot;
+      var b=pg.querySelectorAll(".srmpgb"); b[0].disabled=cur<=1; b[1].disabled=cur>=tot; b[0].textContent=cur>1?"◀ "+(cur-1):"◀"; b[1].textContent=cur<tot?(cur+1)+" ▶":"▶";
+      if(pg._cur&&pg._cur!==cur){pg.classList.remove("pgpop"); void pg.offsetWidth; pg.classList.add("pgpop")}
+      pg._cur=cur;
+    }
+    function sync(){
+      pgSync(); if(!ls.classList.contains("srmepinned"))return;
+      var atEnd=box.scrollTop>=box.scrollHeight-box.clientHeight-2, foc=document.activeElement&&ls.contains(document.activeElement);
+      ls.style.overflowY=(atEnd||foc)?"auto":"hidden";
+    }
+    function turn(dir){   // 읽기와 같은 쪽 넘김 장면
+      try{if(!ls.animate||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))return}catch(e){return}
+      var par=ls.parentNode, g=ls.cloneNode(true); g.classList.add("pgghost"); g.setAttribute("aria-hidden","true");
+      [].forEach.call(g.querySelectorAll("textarea"),function(t){t.removeAttribute("name"); t.tabIndex=-1});
+      var pos0=par.style.position; if(getComputedStyle(par).position==="static")par.style.position="relative";
+      g.style.cssText+=";position:absolute;left:"+ls.offsetLeft+"px;top:"+ls.offsetTop+"px;width:"+ls.offsetWidth+"px;height:"+ls.offsetHeight+"px;max-height:none;margin:0;box-sizing:border-box;overflow:hidden;pointer-events:none;z-index:3";
+      var st=ls.scrollTop; par.appendChild(g); g.scrollTop=st;
+      return function(){var D=380, off=dir>0?1:-1;
+        var a=g.animate([{transform:"none",opacity:1},{transform:"translateX("+(-off*38)+"%) scale(.96)",opacity:0}],{duration:D,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
+        ls.animate([{transform:"translateX("+(off*38)+"%) scale(.96)",opacity:0},{transform:"none",opacity:1}],{duration:D,easing:"cubic-bezier(.2,.8,.3,1)"});
+        var done=function(){if(g.parentNode)g.remove(); par.style.position=pos0}; a.onfinish=a.oncancel=done; setTimeout(done,D+250)};
+    }
+    function go(d){
+      var to=(pg._cur||1)-1+d; if(to<0||to>=P.length)return false;
+      var fin=turn(d), ptp=parseFloat(getComputedStyle(ls).paddingTop)||0;
+      box.style.scrollBehavior="auto"; box.scrollTop=box.scrollHeight; ls.style.overflowY="auto";
+      ls.scrollTop=Math.max(0,P[to]-(to>0?ptp:0)); if(fin)fin(); sync(); return true;
+    }
+    pg.addEventListener("click",function(e){var b=e.target.closest(".srmpgb"); if(!b||b.disabled)return; e.stopPropagation(); go(+b.dataset.d)});
+    ls.addEventListener("scroll",pgSync,{passive:true});
+    if(!box._epgOn){box._epgOn=1; box.addEventListener("scroll",function(){if(box._epgSync)box._epgSync()},{passive:true})}
+    box._epgSync=function(){if(ls.isConnected)sync()};
+    ls.addEventListener("focusin",sync); ls.addEventListener("focusout",function(){setTimeout(sync,50)});
+    ls.addEventListener("input",function(){dirty=true});
+    var later=function(){clearTimeout(T); T=setTimeout(function(){if(ls.isConnected&&!document.body.classList.contains("lnpicking"))size()},260)};
+    ls.addEventListener("input",later);
+    try{new MutationObserver(later).observe(ls,{childList:true})}catch(e){}
+    try{var bh=0, ro=new ResizeObserver(function(){if(!ls.isConnected){ro.disconnect(); return} var h=box.clientHeight; if(Math.abs(h-bh)>30){bh=h; later()}}); ro.observe(box)}catch(e){}
+    ls._epg={size:size,go:go};
+    requestAnimationFrame(function(){requestAnimationFrame(size)}); setTimeout(size,500);
   }
   /* ↕ 줄 칸에서 글자를 고르면 그 줄 바로 아래(강조 단추가 있으면 그 아래)에 '↕ 여러 줄 고르기'가 떠서, 누르면 한 칸 모드로 바꾸고 고른 자리·화면 위치를 그대로 이어 줌 — 맨 위 단추까지 올라가지 않아도 되게 (2026-11-14 사용자 요청) */
   var mselBtn=null, mselCur=null, mselAll=[], mselAt=0, mselHideT=0, tpHint=0;
@@ -14612,7 +14710,7 @@ body .prd .prdedb .prdedok{font-weight:700}
         if(Date.now()-sw.t>900||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*2)return;
         try{var sl=window.getSelection(); if(sl&&String(sl).length)return}catch(err){}   // 글자를 고르던 중이면 넘기지 않음
         var ae=document.activeElement; if(ae&&srm.contains(ae)&&ae.blur)ae.blur();
-        if(srmRead&&!srmResp){var pbx=srm.querySelector(".srmbox"); if(pbx&&pbx._pgGo&&pbx._pgGo(dx<0?1:-1))return}   // 📖 읽기: 밀면 쪽 넘김 (끝 쪽에서 더 밀면 예전처럼 뒷면·목록)
+        if(srmRead&&!srmResp){var pbx=srm.querySelector(".srmbox"); if(pbx&&pbx._pgGo&&pbx._pgGo(dx<0?1:-1))return} else if(!srmRead&&!srmResp){var els=srm.querySelector(".srmform .srmlines"); if(els&&els._epg&&!srm.classList.contains("srmone")&&els._epg.go(dx<0?1:-1))return}   // ✏️ 고치기도 밀면 쪽 넘김 (2026-12-03)   // 📖 읽기: 밀면 쪽 넘김 (끝 쪽에서 더 밀면 예전처럼 뒷면·목록)
         if(dx<0){if(srmResp)return; if(!srmRead)srmCommit(); srmResp=true; srmRespEd=false; srmDraw(); srmSlide("l"); buzz(10)}
         else if(srmResp){srmRespFlush(); srmResp=false; srmDraw(); srmSlide("r"); buzz(10)}
         else{srmCommit(); srmEdit=""; srmDraw(); srmSlide("r"); buzz(10)}
@@ -15002,7 +15100,7 @@ body .prd .prdedb .prdedok{font-weight:700}
           }
           bd.style.maxHeight=tgt+"px"}
       }
-      pgTint(); pgSync();
+      pgTint(); pgSync(); if(srm&&bd.clientHeight>160)srm._pgH=bd.clientHeight;   // 고치기 쪽 높이도 이것과 같게 (2026-12-03)
       box.scrollTop=st0; box.style.scrollBehavior=sb0;
     }
     box._fixPin=fixPin;
@@ -15061,6 +15159,8 @@ body .prd .prdedb .prdedok{font-weight:700}
       if(pinned){
         rows.forEach(function(r){if(r.b>start+ch+3&&r.t>start+1){start=Math.round(r.t); P.push(start)}});   // 소수점 줄 높이로 마지막 줄이 다음 쪽으로 넘어가던 것 고침 (2026-11-11)
         bd._P=P; rows.forEach(function(r){r.el.classList.toggle("srmpg2",pgIdx(r.t)%2===1)});
+        // ✏️ 고치기 쪽도 같은 자리에서 나뉘게: 쪽마다 시작 줄(원래 줄 번호 li)과 그 문장 안 몇째 화면 줄인지 기억 (2026-12-03)
+        try{srm._pgMap={id:srmEdit,h:bd.clientHeight,m:P.map(function(st){var r=rows.find(function(q){return Math.abs(q.t-st)<2}); if(!r)return null; var li=r.el.dataset.li, k=0, pv=r.el.previousElementSibling; while(pv&&pv.dataset&&pv.dataset.li===li){k++; pv=pv.previousElementSibling} return {li:+li,k:k}})}}catch(e){}
       }else{bd._P=null; rows.forEach(function(r){r.el.classList.toggle("srmpg2",Math.floor((r.t+2)/ch)%2===1)})}
     }
     function sync(){
