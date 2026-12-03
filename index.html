@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-2026-12-03-monoico">
+<meta name="app-build" content="nb-2026-12-03-mtdrag">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -870,7 +870,7 @@ html,body,button,input,textarea,select{font-family:"Binggrae","Noto Sans KR","Ap
 /* 📐 휴대폰 말씀 담기 창은 늘 같은 크기·모양 (2026-11-26 사용자 요청: 키보드가 올라왔을 때 모양 그대로) — 화면 맨 위에 붙고, 말씀 칸은 118px로 고정, 바로 아래 '추가', 그 아래 성경 구절 */
 @media (max-width:899px){
   #addSheet.mtfix .sheetpanel{top:0;bottom:auto;border-radius:0 0 20px 20px}
-  #addSheet.mtfix #mText{height:118px!important;min-height:118px!important;max-height:118px!important;resize:none;overflow-y:auto}
+  #addSheet.mtfix #mText{height:118px;min-height:118px;max-height:118px;resize:none;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}   /* 처음엔 118px, 아래 손잡이 줄을 위아래로 끌면 크기가 바뀜 — 창을 다시 열면 118px (2026-12-03 사용자 요청: 위아래로 끌어도 안 됨) */
   #addSheet.mtfix .sheethint{display:none}
   #addSheet.mtfix #manual{display:flex;flex-direction:column}
   #addSheet.mtfix #manual>*{order:5}
@@ -8946,6 +8946,7 @@ body .prd .prdedb .prdedok{font-weight:700}
   function openSheet(){
     $("addSheet").hidden=false; $("fab").hidden=true; document.body.style.overflow="hidden";
     $("addSheet").classList.toggle("mtfix",!(window.matchMedia&&matchMedia("(min-width:900px)").matches));   // 📐 휴대폰은 늘 같은 크기 (2026-11-26)
+    if($("addSheet").classList.contains("mtfix")){var mt0=$("mText"); mt0.style.height=""; mt0.style.minHeight=""; mt0.style.maxHeight=""; mt0._userH=0}   // 끌어서 바꾼 크기는 창을 열 때마다 118px로 (2026-12-03)
     setTimeout(function(){ if(!$("searchArea").hidden)$("q").focus(); else $("mText").focus(); },80);   // 말씀 칸에 먼저 커서 (2026-11-19 사용자 요청)
   }
   function closeSheet(){
@@ -9364,7 +9365,7 @@ body .prd .prdedb .prdedok{font-weight:700}
       return t.offsetHeight>=36}
     /* 말씀 고치기 칸(.etext)은 테두리 대신 5px 떨어진 outline 틀이라, 손잡이 줄을 그 틀 폭에 맞추고 틀 아래 선을 덮어 한 틀로 (2026-12-03 사용자 요청: 손잡이 줄이 틀보다 좁고 틀 아래 선과 겹침) */
     function outx(t){if(!t.classList.contains("etext"))return {s:0,b:0}; var c=getComputedStyle(t); if(c.outlineStyle==="none")return {s:0,b:0}; var off=Math.max(0,parseFloat(c.outlineOffset)||0), ow=parseFloat(c.outlineWidth)||0; return {s:off+ow,b:0}}   // 위는 칸 바로 아래에 붙여 틈 없이, 불투명 띠가 틀 아래 선을 덮음
-    function apply(t){var v=+H[key(t)]||0; if(v>=48){t.style.minHeight=v+"px"; t.style.maxHeight="none"}}
+    function apply(t){if(t.id==="mText"&&t.closest("#addSheet.mtfix"))return; var v=+H[key(t)]||0; if(v>=48){t.style.minHeight=v+"px"; t.style.maxHeight="none"}}
     function detach(){clearTimeout(offT); if(gp&&gp.parentNode)gp.remove(); if(cur)cur.classList.remove("tagrip"); gp=null; cur=null; gd=null}
     function attach(t){
       if(cur===t&&gp&&gp.isConnected)return; detach(); cur=t; apply(t);
