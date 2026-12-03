@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261204b">
+<meta name="app-build" content="nb-20261204c">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -6143,6 +6143,11 @@ body .icv .icform.icinline .field.icfm{font-size:14.5px!important;line-height:23
 .icv .icp .icmemo{overflow-wrap:break-word}
 body .icv .icform.icinline .tagripbar{max-width:none!important}
 
+/* 🔍 찾는 중 접힌 카드의 찾은 낱말은 깜빡임, 칸 안을 굴린 카드는 위끝도 흐리게 (2026-12-04 사용자 요청) */
+@keyframes vmkBlink{0%,100%{opacity:1}50%{opacity:.3}}
+body.finding #list>.note:not(.open) .verse mark{animation:vmkBlink 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){body.finding #list>.note:not(.open) .verse mark{animation:none}}
+#list>.note:not(.open) .verse.vclampsc{-webkit-mask-image:linear-gradient(180deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)!important;mask-image:linear-gradient(180deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)!important}
 /* 📜 긴 말씀(어림 8줄 넘음, .vlong)은 접힌 카드에서 6줄쯤만 보이고 아래는 흐리게 — 눌러 펼치면 전부 (2026-12-04 사용자 요청) */
 #list>.note.vlong:not(.lpray):not(.open):not(.vediting) .verse{max-height:190px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 44px),transparent)}
 /* 📜 '모든 칸' 목록의 접힌 카드는 긴 말씀(축복기도 등)을 5줄까지만 보이고 아래는 흐리게 — 눌러 펼치면 전부, 📁 칸을 골라 열면(낭독용) 전부 (2026-11-26 사용자 요청) */
@@ -8612,7 +8617,22 @@ body .prd .prdedb .prdedok{font-weight:700}
       '<div class="deeprow" hidden><button type="button" class="ghost v deepq" data-kind="why">왜 더 묻기</button><button type="button" class="ghost v deepq how" data-kind="how">적용·결론으로</button></div>';
     return d;
   }
+  /* 🔍 찾을 때 접힌 카드(긴 말씀이 잘린 카드)에서 찾은 낱말이 잘린 곳에 있으면 그 자리가 보이게 말씀 칸 안을 굴림 (2026-12-04 사용자 요청) */
+  var clampT=0;
+  function clampSched(){ if(clampT)return; clampT=requestAnimationFrame(function(){clampT=0; clampShow()}) }
+  function clampShow(){
+    var q=!!filterText;
+    document.querySelectorAll("#list>.note .verse").forEach(function(v){
+      var m=q&&!v.closest(".note.open")&&v.scrollHeight>v.clientHeight+4?v.querySelector("mark"):null;
+      if(!m){ if(v.scrollTop)v.scrollTop=0; v.classList.remove("vclampsc"); return }
+      var vr=v.getBoundingClientRect(), mr=m.getBoundingClientRect(), top=mr.top-vr.top+v.scrollTop, h=v.clientHeight;
+      if(top+mr.height<=h-44){ v.scrollTop=0; v.classList.remove("vclampsc"); return }
+      var st=Math.max(0,Math.min(v.scrollHeight-h,top-h/2+mr.height/2)); v.scrollTop=st;
+      v.classList.toggle("vclampsc",st>2);
+    });
+  }
   function updateCard(el,n){
+    if(filterText)clampSched();
     el.classList.toggle("lpray",/축복\s*기도|시종\s*기도/.test((n.ref||"")+" "+(n.col||"")));
     (function(){var ln=0; String(n.text||"").split("\n").forEach(function(l){l=l.trim(); ln+=l?Math.max(1,Math.ceil(l.length/17)):.7}); el.classList.toggle("vlong",ln>8)})();   // 긴 말씀은 접힌 카드에서 6줄쯤만 (2026-12-04 사용자 요청)
     if(typeof flipIds!=="undefined"&&flipIds.has(n.id))fillBack(el,n);
@@ -8834,6 +8854,7 @@ body .prd .prdedb .prdedok{font-weight:700}
     if(drag||actDrag)return;
     parseQuery();
     if(findOpenId&&(!openIds.has(findOpenId)||String(filterText||"").trim())){findOpenId=null; document.body.classList.remove("findhide")}
+    clampSched();
     document.body.classList.toggle("finding",!!filterText);   // 찾는 중엔 '오늘' 카드를 숨김 (2026-11-07 사용자 요청)
     renderTopicBar(); renderColBar(); renderReviewBar(); renderTodayMini(); refreshXrefs(); renderSoloBar();
     var list=$("list"), order=sorted(), shown=0;
