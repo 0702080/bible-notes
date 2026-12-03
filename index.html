@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="2026-12-03-etgrip7">
+<meta name="app-build" content="2026-12-03-praytop1">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -16288,9 +16288,9 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
   /* 맨 위 문구를 내가 고쳐 썼는지 — 고쳐 썼으면 앱이 다시 끼워 넣지 않음 (2026-12-02 사용자 요청) */
   function prayTopOwn(v){
     var f=prayNz(String(v||"")); if(!f)return false;
-    if(f.indexOf(prayNz(PRAY_TOP))===0)return false;
-    if(f.indexOf(prayNz(PRAY_TOP1))===0)return false;
-    if(PRAY_TOP1C&&f.indexOf(prayNz(PRAY_TOP1C))===0)return false;
+    /* 맨 위 여섯 줄이 (구함·고백 어느 모양이든) 그대로일 때만 앱 문구로 봄 — 세 줄만 같고 아래 세 줄을 고치거나 지웠으면 내가 고친 것 (2026-12-03 사용자 요청: 고쳐도 원래 문구로 덮임) */
+    var H=[PRAY_TOP1+PRAY_TOP2,PRAY_TOP1C+PRAY_TOP2C,PRAY_TOP1+PRAY_TOP2C,PRAY_TOP1C+PRAY_TOP2];
+    for(var i=0;i<H.length;i++)if(f.indexOf(prayNz(H[i]))===0)return false;
     return true;
   }
   function prayTop(v,keep){
@@ -16298,6 +16298,7 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
     v=String(v||""); if(!v.trim())return v;
     var f=prayNz(v);
     if(f.indexOf(prayNz(PRAY_TOP))===0)return v;            // 이미 여섯 줄 다 있음
+    if(f.indexOf(prayNz(PRAY_TOP1+PRAY_TOP2C))===0||f.indexOf(prayNz(PRAY_TOP1C+PRAY_TOP2))===0)return v;   // 구함·고백이 섞인 여섯 줄도 그대로
     if(PRAY_TOP1C&&f.indexOf(prayNz(PRAY_TOP1C))===0){     // ✨ 믿음의 고백 모양 (2026-11-27) — 고백 세 줄만 있으면 그 아래 고백 세 줄을
       if(f.indexOf(prayNz(PRAY_TOP1C+PRAY_TOP2C))===0)return v;
       var LC=v.replace(/\r/g,"").split("\n"), oc=[], sc=0, dc=false;
