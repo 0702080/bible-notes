@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="2026-12-03-ptbar">
+<meta name="app-build" content="2026-12-03-cbnote">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -6244,6 +6244,14 @@ body .prd .prdedb .prdedok{font-weight:700}
 .cpybtn.inbar{width:34px!important;height:34px!important;border-radius:17px!important}
 .cpybtn.inbar svg{width:17px;height:17px}
 .prays>.pri.editing>.ptense.inbar{height:34px!important;padding:0 10px!important;font-size:12px!important;border-radius:17px!important}
+
+/* ✍️ 말씀 카드 뒷면 기도·묵상 (2026-12-03 사용자 요청) */
+.cbnote{display:flex;flex-direction:column;gap:8px;margin:4px 0 6px;cursor:auto}
+.cbnh b{font-size:13px;font-weight:700;color:var(--gold)}
+.cbnv{white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;font-size:16px;line-height:1.75;color:var(--ink);padding:12px 14px;border:1px solid color-mix(in srgb,var(--gold) 35%,#34333A);border-radius:12px;background:rgba(0,0,0,.22);cursor:text;user-select:text;-webkit-user-select:text}
+.cbnta{box-sizing:border-box;width:100%;min-height:110px;resize:none;font:inherit;font-size:16px;line-height:1.75;color:var(--ink);padding:12px 14px;border:1px solid color-mix(in srgb,var(--gold) 55%,#34333A);border-radius:12px;background:rgba(0,0,0,.3);outline:none;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word}
+.cbnadd{align-self:flex-start;height:34px;padding:0 16px;border-radius:17px;border:1px solid #9C7A32;color:var(--gold);font-size:13.5px;font-weight:700;background:radial-gradient(120% 70% at 50% 0%,rgba(255,236,190,.2),rgba(255,236,190,0) 60%),linear-gradient(180deg,#4A3F2C,#231C12)!important;box-shadow:inset 0 1px 0 rgba(255,240,200,.3),0 4px 0 #120E08,0 6px 10px rgba(0,0,0,.4)!important;transition:transform .08s,box-shadow .08s}
+.cbnadd:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,240,200,.2),0 1px 0 #120E08!important}
 </style>
 </head>
 <body><div id="appbg" aria-hidden="true"></div>
@@ -6479,6 +6487,7 @@ body .prd .prdedb .prdedok{font-weight:700}
       marks:(n.marks&&typeof n.marks.src==="string"&&Array.isArray(n.marks.idx))?{src:n.marks.src,idx:n.marks.idx.map(Number).filter(function(x){return x>=0&&x<2000}),rng:Array.isArray(n.marks.rng)?n.marks.rng.filter(function(r){return Array.isArray(r)&&r.length===2}).slice(0,200).map(function(r){return [+r[0]||0,+r[1]||0]}):[]}:null,
       parse:(n.parse&&typeof n.parse.src==="string"&&Array.isArray(n.parse.labels))?{src:n.parse.src,labels:n.parse.labels.map(function(x){return String(x)}),v:+n.parse.v||1}:null,
       after:typeof n.after==="string"?n.after.slice(0,200):"",
+      bk:typeof n.bk==="string"?n.bk.slice(0,20000):"", bkAt:+n.bkAt||0,   /* 카드 뒷면 기도·묵상 (2026-12-03 사용자 요청) */
       ladder:(n.ladder&&Array.isArray(n.ladder.steps)&&typeof n.ladder.src==="string")?{src:n.ladder.src,steps:n.ladder.steps.filter(function(x){return x&&x.a}).slice(0,12).map(function(x){return {q:String(x.q||"").slice(0,40),a:String(x.a).slice(0,120)}})}:null,
       hooks:Array.isArray(n.hooks)?n.hooks.filter(function(h){return h&&h.w}).slice(0,12).map(function(h){return {w:String(h.w).slice(0,40),h:String(h.h||"").slice(0,160)}}):[],
       artReq:typeof n.artReq==="string"?n.artReq.slice(0,200):"",
@@ -9636,6 +9645,7 @@ body .prd .prdedb .prdedok{font-weight:700}
   var flipIds=new Set();
   function fillBack(card,n){
     var bk=card.querySelector(".cback"); if(!bk){bk=document.createElement("div"); bk.className="cback"; card.appendChild(bk)}
+    var ae=document.activeElement; if(ae&&ae.classList&&ae.classList.contains("cbnta")&&bk.contains(ae))return;   // 적는 중엔 다시 그리지 않음
     bk.textContent="";
     var hd=document.createElement("div"); hd.className="cbhd"; hd.innerHTML='<b></b><span>'+"누르면 앞면"+'</span>'; hd.querySelector("b").textContent=(n.ref||"구절 미입력")+" · 뒷면"; bk.appendChild(hd);
     var byRef={}; notes.forEach(function(x){if(x.id!==n.id&&x.ref)byRef[linkKey(x.ref)]=x});
@@ -9646,6 +9656,7 @@ body .prd .prdedb .prdedok{font-weight:700}
       if(memo&&String(memo).replace(/\s+/g,"")!==String(txt||"").replace(/\s+/g,"")){var m=document.createElement("small"); m.textContent=memo; b.appendChild(m)}
       return b;
     }
+    cbNoteBox(bk,n);   /* ✍️ 뒷면 기도·묵상 적기 (2026-12-03 사용자 요청) */
     var links=n.links||[];
     var s1=document.createElement("div"); s1.className="cbsec"; s1.textContent="🔗 연결한 말씀 "+links.length; bk.appendChild(s1);
     links.forEach(function(l){var x=byRef[linkKey(l.ref)]; bk.appendChild(item(l.ref,x?x.text:"",l.memo,x?x.id:""))});
@@ -9656,6 +9667,25 @@ body .prd .prdedb .prdedok{font-weight:700}
       same.slice(0,12).forEach(function(x){bk.appendChild(item(x.ref||"구절 미입력",x.text,"",x.id))});
       if(!same.length){var e2=document.createElement("p"); e2.className="cbempty"; e2.textContent="같은 주제를 붙인 다른 말씀이 아직 없어요."; bk.appendChild(e2)}
     }
+  }
+  function cbNoteBox(bk,n){
+    var w=document.createElement("div"); w.className="cbnote";
+    var h=document.createElement("div"); h.className="cbnh"; h.innerHTML='<b>✍️ 기도·묵상</b>'; w.appendChild(h);
+    function edit(caretEnd){
+      w.querySelectorAll(".cbnv,.cbnadd").forEach(function(x){x.remove()});
+      var t=document.createElement("textarea"); t.className="cbnta"; t.value=n.bk||""; t.placeholder="이 말씀으로 드리는 기도나 묵상을 적어 보세요"; t.rows=4; w.appendChild(t);
+      var fitT=function(){if(typeof taAuto==="function")taAuto(t,function(){return Math.max(110,t.scrollHeight+2)}); else{t.style.height="auto"; t.style.height=Math.max(110,t.scrollHeight+2)+"px"}};
+      var tm=0;
+      function save(){var v=t.value; if(v===(n.bk||""))return; n.bk=v; n.bkAt=Math.max(Date.now(),(+n.bkAt||0)+1); scheduleSave(n.id)}
+      t.addEventListener("input",function(){fitT(); clearTimeout(tm); tm=setTimeout(save,500)});
+      t.addEventListener("blur",function(){clearTimeout(tm); save(); setTimeout(function(){if(document.activeElement===t||!w.isConnected)return; t.remove(); view()},250)});
+      requestAnimationFrame(function(){fitT(); try{t.focus({preventScroll:true}); if(caretEnd!==false){var L=t.value.length; t.setSelectionRange(L,L)}}catch(e){}});
+    }
+    function view(){
+      if(n.bk&&n.bk.trim()){var v=document.createElement("div"); v.className="cbnv"; v.textContent=n.bk; w.appendChild(v)}
+      else{var a=document.createElement("button"); a.type="button"; a.className="cbnadd"; a.textContent="＋ 기도·묵상 적기"; w.appendChild(a)}
+    }
+    w._edit=edit; view(); bk.appendChild(w);
   }
   // 뒷면 말씀을 누르면 스크롤 없이 바로 그 카드로: 누른 말씀이 앞으로 튀어나오며 화면이 잠깐 덮이고, 그 카드가 커지며 나타남 (2026-10-29 사용자 요청)
   var cbjBusy=false;
@@ -9707,6 +9737,7 @@ body .prd .prdedb .prdedok{font-weight:700}
       var fl=e.target.closest&&e.target.closest(".bcflip");
       if(fl){e.stopPropagation(); e.preventDefault(); flipCard(fl.closest(".bcard")); return}
       var card=e.target.closest&&e.target.closest(".bcard.flipped"); if(!card)return;
+      var cn=e.target.closest(".cbnote"); if(cn){e.stopPropagation(); if(e.target.closest(".cbnv,.cbnadd")&&cn._edit)cn._edit(); return}
       e.stopPropagation(); e.preventDefault();
       var g=e.target.closest(".cbit[data-go]"); if(!g){flipCard(card);return}   // 뒷면 빈 곳을 누르면 앞면 (2026-10-29 사용자 요청)
       var to=document.querySelector('#board .bcard[data-id="'+g.dataset.go+'"]'); if(!to){toast("지금 칸반에 안 보이는 말씀이에요");return}
@@ -9714,6 +9745,7 @@ body .prd .prdedb .prdedok{font-weight:700}
     },true);
     L.addEventListener("click",function(e){   // 뒷면에서는 펼치기 대신: 말씀을 누르면 그 카드로
       var card=e.target.closest&&e.target.closest(".note.flipped"); if(!card)return;
+      var cn=e.target.closest(".cbnote"); if(cn){e.stopPropagation(); if(e.target.closest(".cbnv,.cbnadd")&&cn._edit)cn._edit(); return}   // ✍️ 뒷면 기도·묵상: 누르면 적기
       e.stopPropagation(); e.preventDefault();
       var g=e.target.closest(".cbit[data-go]"); if(!g){flipCard(card);return}   // 뒷면 빈 곳을 누르면 앞면 (2026-10-29 사용자 요청)
       var to=cards.get(g.dataset.go); if(!to||!to.isConnected){toast("지금 목록에 안 보이는 말씀이에요");return}
@@ -22366,6 +22398,7 @@ body .prd .prdedb .prdedok{font-weight:700}
     if(older.mem&&newer.mem&&Array.isArray(older.mem.s)){m.mem={s:(newer.mem.s||[0,0,0,0]).map(function(t,i){return t||older.mem.s[i]||0})}}
     if((older.drill||[]).length){var seen={};m.drill=(newer.drill||[]).concat(older.drill).filter(function(d){var k=d.at+"|"+d.b;if(seen[k])return false;seen[k]=1;return true}).sort(function(a,b){return a.at-b.at}).slice(-300)}
     m.topics=(newer.topics||[]).concat((older.topics||[]).filter(function(t){return (newer.topics||[]).indexOf(t)<0}));
+    if((+older.bkAt||0)>(+newer.bkAt||0)){m.bk=older.bk||""; m.bkAt=+older.bkAt}   // 카드 뒷면 글은 늦게 고친 쪽
     m.mcnt=Math.max(+older.mcnt||0,+newer.mcnt||0);
     m.lcnt=Math.max(+older.lcnt||0,+newer.lcnt||0);
     var sd={}; [older.subDel,newer.subDel].forEach(function(o){if(o)Object.keys(o).forEach(function(k){if(!(sd[k]>=+o[k]))sd[k]=+o[k]})});
