@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="2026-12-03-etgrip2">
+<meta name="app-build" content="2026-12-03-etgrip3">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -9248,14 +9248,18 @@ body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
     }
     function start(y){if(!cur)return; var t=cur, lo=48;
       if(getComputedStyle(t).overflowY==="hidden"){var mh=t.style.minHeight, hh=t.style.height; t.style.minHeight="0"; t.style.height="auto"; lo=Math.max(lo,t.scrollHeight+(t.offsetHeight-t.clientHeight)); t.style.minHeight=mh; t.style.height=hh}   // 글이 늘 다 보이는 칸(말씀 고치기 등)은 글 높이 아래로는 안 줄임
-      gd={y:y,h:t.getBoundingClientRect().height,ta:t,lo:lo}; gp.classList.add("on"); buzz(10)}
+      gd={y:y,h:t.getBoundingClientRect().height,ta:t,lo:lo,keep:keepScroll(t)}; gp.classList.add("on"); buzz(10)}
+    /* 끄는 동안·놓은 뒤 화면이 굴러가지 않게: 화면과 감싼 굴림 칸 자리를 기억해 두었다가 되돌림 — 놓을 때 커서 따라가기가 화면을 굴려 손잡이 줄이 손가락에서 멀리 달아나 '끌어도 안 된다'고 느끼던 것 (2026-12-03 사용자 요청) */
+    function keepScroll(t){var k=[[null,window.scrollY]]; for(var e=t.parentElement;e;e=e.parentElement){if(e.scrollTop)k.push([e,e.scrollTop])} return k}
+    function backScroll(k){if(!k)return; k.forEach(function(p){if(p[0]){if(p[0].scrollTop!==p[1])p[0].scrollTop=p[1]} else if(window.scrollY!==p[1])window.scrollTo(window.scrollX,p[1])})}
     /* 이미 화면보다 긴 칸(긴 말씀 고치기 칸)도 아래로 끌어 늘어나게 — 예전엔 화면 90%로 막혀 끌어도 안 움직였음 (2026-12-03 사용자 요청) */
     function move(y){if(!gd)return; var t=gd.ta, v=Math.round(Math.max(gd.lo,Math.min(Math.max(innerHeight*0.9,gd.h+innerHeight),gd.h+(y-gd.y))));
-      t.style.maxHeight="none"; t.style.minHeight=v+"px"; t.style.height=v+"px"; gd.v=v}
-    function end(){if(!gd)return; var t=gd.ta, v=gd.v; gd=null; if(gp)gp.classList.remove("on");
+      t.style.maxHeight="none"; t.style.minHeight=v+"px"; t.style.height=v+"px"; gd.v=v; backScroll(gd.keep)}
+    function end(){if(!gd)return; var t=gd.ta, v=gd.v, k=gd.keep; gd=null; if(gp)gp.classList.remove("on");
       if(v){H[key(t)]=v; try{localStorage.setItem(KEY,JSON.stringify(H))}catch(e){}
         t.dispatchEvent(new Event("input",{bubbles:true}))}   // 칸마다의 높이 맞춤이 다시 돌게 (글은 그대로)
-      try{t.focus({preventScroll:true})}catch(e){}}
+      try{t.focus({preventScroll:true})}catch(e){}
+      backScroll(k); requestAnimationFrame(function(){backScroll(k)}); [60,200,450].forEach(function(ms){setTimeout(function(){backScroll(k)},ms)})}
     function stick(){return cur&&cur.classList.contains("tagstick")&&cur.isConnected&&cur.offsetParent!==null}   // 늘 붙어 있는 손잡이(말씀 담기 말씀 칸, 2026-11-18 사용자 요청)
     document.addEventListener("focusin",function(e){var t=e.target; if(ok(t))attach(t); else if(cur&&t!==cur&&!gd&&!stick())detach()});
     document.addEventListener("focusout",function(e){if(e.target!==cur)return; clearTimeout(offT); offT=setTimeout(function(){if(cur&&document.activeElement!==cur&&!gd&&!stick())detach()},320)});
