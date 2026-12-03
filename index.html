@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="2026-12-03-prdok28">
+<meta name="app-build" content="2026-12-03-icdbl">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -15718,8 +15718,13 @@ body .prd .prdedb .prdedok{font-weight:700}
       // 기도제목 고치는 칸(제목·기도문)을 두 번 누르면 저장하고 읽기로 (2026-11-19 사용자 요청)
       (function(){var lt=0,lx=0,ly=0;
         function go(el){var f=el.closest(".icform.icinline"); if(!f)return; var ok=f.querySelector(".icok"); if(!ok)return; try{var sl=window.getSelection(); if(sl)sl.removeAllRanges()}catch(err){} if(document.activeElement&&document.activeElement.blur)document.activeElement.blur(); ok.click()}
-        icv.addEventListener("touchend",function(e){var el=e.target; if(!el.closest||!el.closest(".icform.icinline .icfm,.icform.icinline .icfn")||e.changedTouches.length!==1)return; var t=e.changedTouches[0], now=Date.now();
-          if(now-lt<450&&Math.abs(t.clientX-lx)<60&&Math.abs(t.clientY-ly)<80){lt=0; if(e.cancelable)e.preventDefault(); go(el)} else {lt=now; lx=t.clientX; ly=t.clientY}},{passive:false});
+        /* 짧게(0.35초)·거의 안 움직이고(10px)·화면이 안 굴러간 누름만 셈 — 기도문을 위아래로 굴리다 읽기로 바뀌던 것 (2026-12-03 사용자 요청: 더블터치했을 때만 읽기 모드) */
+        var ts=null, scY=0, scAt=0; icv.addEventListener("scroll",function(){scAt=Date.now()},true);
+        icv.addEventListener("touchstart",function(e){var el=e.target; if(!el.closest||!el.closest(".icform.icinline .icfm,.icform.icinline .icfn")||e.touches.length!==1){ts=null;lt=0;return} var c=e.touches[0]; ts={x:c.clientX,y:c.clientY,t:Date.now(),sc:scAt}},{passive:true});
+        icv.addEventListener("touchmove",function(e){if(!ts)return; var c=e.touches[0]; if(Math.abs(c.clientX-ts.x)>10||Math.abs(c.clientY-ts.y)>10){ts.mv=1; lt=0}},{passive:true});
+        icv.addEventListener("touchend",function(e){var el=e.target; if(!el.closest||!el.closest(".icform.icinline .icfm,.icform.icinline .icfn")||e.changedTouches.length!==1)return; var t=e.changedTouches[0], now=Date.now(), s0=ts; ts=null;
+          if(!s0||s0.mv||now-s0.t>350||Math.abs(t.clientX-s0.x)>10||Math.abs(t.clientY-s0.y)>10||scAt>s0.t-120){lt=0;return}   // 굴리기·끌기·길게 누르기는 두 번 누르기로 안 셈
+          if(now-lt<420&&Math.abs(t.clientX-lx)<40&&Math.abs(t.clientY-ly)<40){lt=0; if(e.cancelable)e.preventDefault(); go(el)} else {lt=now; lx=t.clientX; ly=t.clientY}},{passive:false});
         icv.addEventListener("dblclick",function(e){if(e.target.closest&&e.target.closest(".icform.icinline .icfm,.icform.icinline .icfn"))go(e.target)});
       })();
       var sw=null, icThxTap={id:"",t:0};
