@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="2026-12-03-etgrip3">
+<meta name="app-build" content="2026-12-03-etgrip4">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -29,13 +29,14 @@ function taAuto(t,calc){
     fetch(location.href.split("#")[0],{cache:"reload",headers:{"Accept":"text/html"}}).then(function(r){return r.text()}).then(function(t){
       var m=t.match(/name="app-build" content="([^"]+)"/); if(!m||m[1]===mine)return;
       var k="bible-reloaded-"+m[1]; try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}
-      var a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;   // 글을 쓰는 중이면 다음에
+      var a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){try{sessionStorage.removeItem(k)}catch(e){} last=0; return}   // 글을 쓰는 중이면 다음에 — 칸에서 나오면 다시 확인 (2026-12-03: 고치기 중이라 새 버전이 안 들어오던 것)
       location.reload();
     }).catch(function(){});
   }
   check();
   // 탭을 열어 둔 채 다른 일을 하다 돌아와도 새 버전이면 한 번 새로고침
   document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")check()});
+  document.addEventListener("focusout",function(){setTimeout(function(){var a=document.activeElement; if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))check()},400)});
 }catch(e){}})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
