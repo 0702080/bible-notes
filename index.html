@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-2026-12-03-calcaret">
+<meta name="app-build" content="nb-2026-12-03-cream">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -6304,6 +6304,7 @@ body .prd .prdedb .prdedok{font-weight:700}
         <button type="button" id="openProgBtn">✅ 실천 진도표</button>
         <button type="button" id="openTongdokBtn">📖 성경 통독표</button>
         <button type="button" id="appBgBtn">🖼️ 앱 배경 바꾸기</button>
+        <button type="button" id="themeBtn">🎨 밝은 크림 테마</button>
         <button type="button" id="openGraphBtn"><svg class="grico" viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"><path d="M12 4 4.5 18.5h15Z"/><path d="M12 4v9M4.5 18.5 12 13l7.5 5.5"/></g><g fill="currentColor"><circle cx="12" cy="4" r="2.6"/><circle cx="4.5" cy="18.5" r="2.6"/><circle cx="19.5" cy="18.5" r="2.6"/><circle cx="12" cy="13" r="2.2"/></g></svg> 말씀 연결 지도</button>
         <button type="button" id="sermonBtn">🎤 설교 메모</button>
         <button type="button" id="bibleTextBtn">📖 성경 본문</button>
@@ -25019,6 +25020,72 @@ var rdTimerOpen=(function(){
     if(st.id!==n.id||el.hidden){pause(); st.id=n.id; var e0=est(n); st.dur=+M[n.id]||Math.max(30,Math.ceil(e0/30)*30); st.left=st.dur; st.buzzed=false;
       el.querySelector(".rtsub").textContent=(String(n.ref||"").trim()||"낭독")+" · 읽기 어림 "+fmt(e0)}
     el.hidden=false; hdr(true); draw()};
+})();
+</script>
+<script>
+/* ---------- 🎨 밝은 크림 테마 (2026-12-03 사용자 요청: 성경 읽기 앱처럼 크림·노랑 바탕, 모든 창) ----------
+   어두운 테마 CSS를 그대로 두고, 켜면 모든 스타일 규칙의 색을 쓰임새(바탕·글자·테두리·그림자·변수)에 따라
+   밝은 크림 쪽으로 바꿔 씀 — 그림·이모지는 그대로. 끄면 새로고침해 원래대로. 저장 bible-theme ("cream"/없음, 이 기기만) */
+(function(){
+  var KEY="bible-theme", on=false; try{on=localStorage.getItem(KEY)==="cream"}catch(e){}
+  function hsl(r,g,b){r/=255;g/=255;b/=255;var M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,h=0,s=0,d=M-m;
+    if(d){s=l>.5?d/(2-M-m):d/(M+m);h=M===r?(g-b)/d+(g<b?6:0):M===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]}
+  function rgb(h,s,l){h=((h%360)+360)%360/360;function f(t){t<0&&(t+=1);t>1&&(t-=1);return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p}
+    if(!s)return[l*255,l*255,l*255];var q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;return[f(h+1/3)*255,f(h)*255,f(h-1/3)*255]}
+  function parse(t){t=t.trim();var m;
+    if(t[0]==="#"){var x=t.slice(1);if(x.length===3||x.length===4)x=x.split("").map(function(c){return c+c}).join("");if(!/^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(x))return null;
+      return{r:parseInt(x.substr(0,2),16),g:parseInt(x.substr(2,2),16),b:parseInt(x.substr(4,2),16),a:x.length===8?parseInt(x.substr(6,2),16)/255:1}}
+    if(/^white$/i.test(t))return{r:255,g:255,b:255,a:1}; if(/^black$/i.test(t))return{r:0,g:0,b:0,a:1};
+    if((m=t.match(/^rgba?\(([^)]*)\)$/i))){var n=m[1].replace(/\//," ").split(/[\s,]+/).filter(Boolean);if(n.length<3)return null;
+      var a=n[3]!=null?(/%$/.test(n[3])?parseFloat(n[3])/100:parseFloat(n[3])):1;return{r:+n[0],g:+n[1],b:+n[2],a:isNaN(a)?1:a}}
+    return null}
+  function fmt(c){var r=Math.round(Math.max(0,Math.min(255,c.r))),g=Math.round(Math.max(0,Math.min(255,c.g))),b=Math.round(Math.max(0,Math.min(255,c.b)));
+    if(c.a>=.999)return"#"+[r,g,b].map(function(v){return("0"+v.toString(16)).slice(-2)}).join("");return"rgba("+r+","+g+","+b+","+(+c.a.toFixed(3))+")"}
+  function mk(h,s,l,a){var v=rgb(h,s,l);return{r:v[0],g:v[1],b:v[2],a:a}}
+  function surf(c,H){if(c.a<.5){return H[2]<.3?{r:120,g:90,b:45,a:c.a*.25}:c}
+    if(H[2]>=.45)return c; var L=Math.min(.975,.86+H[2]*.36);
+    return H[1]<.22?mk(44,Math.min(.8,.5+H[2]*1.3),L,c.a):mk(H[0],Math.min(.6,H[1]),L,c.a)}
+  function ink(c,H){if(H[2]<=.5)return c; var L=.17+(1-H[2])*.55;
+    return H[1]<.2?mk(30,.2,Math.min(.3,L),c.a):mk(H[0],Math.min(1,H[1]*1.05),Math.min(.42,L),c.a)}
+  function bord(c,H){if(c.a<.5)return H[2]>.7?{r:110,g:80,b:40,a:Math.min(.35,c.a*1.6)}:c;
+    if(H[2]<.5)return H[1]<.22?mk(40,.32,.78+H[2]*.2,c.a):mk(H[0],Math.min(.45,H[1]),.72+H[2]*.2,c.a);
+    return(H[1]>.3&&H[2]>.6)?mk(H[0],H[1],.55,c.a):c}
+  function shad(c,H){if(c.a>=.5)return H[2]<.35?mk(38,.28,.66,c.a):c; return H[2]<.3?{r:c.r,g:c.g,b:c.b,a:c.a*.6}:c}
+  function vari(c,H){if(c.a<.5)return H[2]<.3?surf(c,H):c; if(H[2]<.35)return surf(c,H); if(H[2]>.6&&H[1]<.2)return ink(c,H); return c}
+  var F={surf:surf,ink:ink,bord:bord,shad:shad,vari:vari};
+  function role(p){if(p.slice(0,2)==="--")return"vari";
+    if(/^(color|fill|stroke|caret-color|-webkit-text-fill-color|-webkit-text-stroke-color|text-decoration-color|text-emphasis-color|accent-color)$/.test(p))return"ink";
+    if(/^background/.test(p))return"surf"; if(/^(border|outline|column-rule)/.test(p))return"bord"; if(/shadow/.test(p))return"shad"; return""}
+  var TOK=/#[0-9a-fA-F]{3,8}\b|rgba?\([^()]*\)|(?<![-\w])(?:white|black)(?![-\w])/g;
+  function conv(p,v){var r=role(p); if(!r||!v)return v; var fn=F[r];
+    var nv=v.replace(TOK,function(t){var c=parse(t); if(!c)return t; return fmt(fn(c,hsl(c.r,c.g,c.b)))});
+    if(r==="ink"&&/var\(/.test(nv)&&!/^\s*(inherit|initial|unset|currentcolor|transparent|none)\s*$/i.test(nv))nv="color-mix(in srgb,"+nv+" 55%,#2A2218)";
+    return nv}
+  var SH=["background","border","border-top","border-right","border-bottom","border-left","border-color","outline","column-rule","text-decoration"];
+  function doStyle(st){var i,p,v,nv,list=[];for(i=0;i<st.length;i++)list.push(st[i]);
+    list.forEach(function(p){var v=st.getPropertyValue(p); if(!v)return; var nv=conv(p,v); if(nv!==v)st.setProperty(p,nv,st.getPropertyPriority(p))});
+    SH.forEach(function(p){var v=st.getPropertyValue(p); if(!v||v.indexOf("var(")<0)return; var nv=conv(p,v); if(nv!==v)st.setProperty(p,nv,st.getPropertyPriority(p))})}
+  function doRules(rs){if(!rs)return; for(var i=0;i<rs.length;i++){var r=rs[i]; if(r.style)try{doStyle(r.style)}catch(e){} if(r.cssRules)doRules(r.cssRules)}}
+  function doSheet(sh){if(sh._thx)return; var rs; try{rs=sh.cssRules}catch(e){return} if(!rs)return; sh._thx=1; doRules(rs)}
+  var extra='html.thcream{color-scheme:light}html.thcream body{background-image:linear-gradient(rgba(150,120,70,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(150,120,70,.07) 1px,transparent 1px)!important;background-size:28px 28px!important;background-color:#EDE4D0!important}'
+    +'html.thcream #appbg,html.thcream #abgTop{display:none!important}'
+    +'html.thcream img,html.thcream video,html.thcream canvas{filter:none}';
+  function apply(){
+    document.documentElement.classList.add("thcream");
+    for(var i=0;i<document.styleSheets.length;i++)doSheet(document.styleSheets[i]);
+    if(!document.getElementById("thcreamx")){var st=document.createElement("style"); st.id="thcreamx"; st.textContent=extra; document.head.appendChild(st); st.sheet._thx=1}
+    var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute("content","#EDE4D0");
+    /* 나중에 붙는 <style>도 */
+    new MutationObserver(function(ms){ms.forEach(function(x){x.addedNodes.forEach(function(n){if(n.tagName==="STYLE"&&n.sheet)doSheet(n.sheet)})})}).observe(document.head,{childList:true});
+  }
+  function label(){var b=document.getElementById("themeBtn"); if(b)b.textContent=on?"🌙 어두운 테마로":"🎨 밝은 크림 테마";
+    document.querySelectorAll('.qk[data-for="themeBtn"]').forEach(function(q){q.title=q.setAttribute("aria-label",on?"어두운 테마로":"밝은 크림 테마")||(on?"어두운 테마로":"밝은 크림 테마")})}
+  if(on){try{apply()}catch(e){}}
+  label();
+  var b=document.getElementById("themeBtn");
+  if(b)b.addEventListener("click",function(){var m=document.getElementById("topMenu"); if(m)m.open=false;
+    on=!on; try{if(on)localStorage.setItem(KEY,"cream");else localStorage.removeItem(KEY)}catch(e){}
+    if(on){apply(); label()} else location.reload()});
 })();
 </script>
 </body></html>
