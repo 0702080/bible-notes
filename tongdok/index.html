@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>성경 통독표</title>
-<meta name="app-build" content="td-2026-12-03-nohint">
+<meta name="app-build" content="td-2026-12-03-ovpulse">
 <script>
 /* 새 버전 확인: 브라우저가 예전 파일(최대 10분)을 쓰고 있으면 새 파일을 받아 한 번 새로고침 (2026-10-24, 고친 것이 바로 보이게) */
 (function(){try{
@@ -766,6 +766,11 @@ body{background:transparent}
 .tlv .tl-c .tl-s{display:inline-block!important;flex:none;margin:0 0 0 auto!important;padding:3px 6px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap;color:color-mix(in srgb,var(--c) 62%,#2E1E0C);background:color-mix(in srgb,var(--c) 17%,transparent)}
 .tlv .tl-yr{padding-bottom:12px!important}
 .tlv .tl-yr:not(.tl-yr0){padding-top:6px!important}
+
+/* ✨ 전체 진행표: 읽는 중인 책은 원형 진도 고리가 부드럽게 깜빡임 (2026-12-03 사용자 요청) */
+.ovc[data-g][data-st="part"]::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from -90deg,color-mix(in srgb,var(--gd,var(--gc)) 75%,var(--gc)) calc(var(--f,0) * 360deg),transparent 0);opacity:0;animation:ovcPulse 2.4s ease-in-out infinite}
+@keyframes ovcPulse{0%,100%{opacity:0}50%{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.ovc[data-g][data-st="part"]::before{animation:none}}
 </style>
 </head>
 <body>
