@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-2026-12-03-prdwrap">
+<meta name="app-build" content="nb-2026-12-03-cpyinbar">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -6241,6 +6241,7 @@ body .prd .prdedb .prdedok{font-weight:700}
 
 /* 📋·🕯 구함을 기도문 아래 크기 조절 줄 오른쪽 안에 (2026-12-03 사용자 요청) */
 .prays>.pri.editing>textarea.pt.tagrip+.tagripbar{height:46px!important}
+.tagripbar.hascpy{height:46px!important}   /* 📋가 들어가도록 (2026-12-03) */
 .cpybtn.inbar{width:34px!important;height:34px!important;border-radius:17px!important}
 .cpybtn.inbar svg{width:17px;height:17px}
 .prays>.pri.editing>.ptense.inbar{height:34px!important;padding:0 10px!important;font-size:12px!important;border-radius:17px!important}
@@ -9514,7 +9515,7 @@ body .prd .prdedb .prdedok{font-weight:700}
     var ta=null;
     function skip(t){return !t||t.tagName!=="TEXTAREA"||t.disabled||(t.classList.contains("sayt")&&!!t.closest(".saygr"))||t.classList.contains("srmresp")||t.classList.contains("sayeta")||t.classList.contains("srmli")||t.classList.contains("ccdta")||!!t.closest(".qa")}
     function place(){
-      if(!ta||!ta.isConnected||!ta.value.trim()){cb.hidden=true;return}
+      if(!ta||!ta.isConnected||!ta.value.trim()){cb.hidden=true; if(cb._gb){cb._gb.classList.remove("hascpy"); cb._gb=null} return}
       var r=ta.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight||!r.width){cb.hidden=true;return}
       var vt=Math.max(0,r.top), vb=Math.min(innerHeight,r.bottom);
       for(var pe=ta.parentElement;pe&&pe!==document.body;pe=pe.parentElement){
@@ -9523,10 +9524,11 @@ body .prd .prdedb .prdedok{font-weight:700}
       }
       if(vb-vt<48){cb.hidden=true;return}
       cb.hidden=false;
-      var gb=ta.nextElementSibling, inBar=false;   /* 말씀 카드 기도문: 📋를 아래 크기 조절 줄 오른쪽에 (2026-12-03 사용자 요청) */
-      if(gb&&gb.classList.contains("tagripbar")&&(ta.classList.contains("pt")||ta.classList.contains("pth"))&&ta.closest(".prays")){var br=gb.getBoundingClientRect(); if(br.height&&br.top>=0&&br.bottom<=innerHeight){inBar=true; cb.classList.add("inbar"); cb.style.left=(br.right-10-34)+"px"; cb.style.top=(br.top+(br.height-34)/2-2)+"px"}}
+      var gb=ta.nextElementSibling, inBar=false;   /* 📋를 아래 크기 조절 줄 오른쪽에 — 말씀 카드 기도문(2026-12-03), 모든 글 칸으로 넓힘(2026-12-03 사용자 요청) */
+      if(cb._gb&&cb._gb!==gb){cb._gb.classList.remove("hascpy"); cb._gb=null}
+      if(gb&&gb.classList.contains("tagripbar")){if(!gb.classList.contains("hascpy")){gb.classList.add("hascpy"); cb._gb=gb} var br=gb.getBoundingClientRect(); if(br.height&&br.top>=0&&br.bottom<=innerHeight){inBar=true; cb.classList.add("inbar"); cb.style.left=(br.right-10-34)+"px"; cb.style.top=(br.top+(br.height-34)/2-2)+"px"}}
       if(inBar){if(window.__cpyMoved)window.__cpyMoved(); return}
-      cb.classList.remove("inbar");
+      cb.classList.remove("inbar"); if(cb._gb){cb._gb.classList.remove("hascpy"); cb._gb=null}
       var cs=getComputedStyle(ta), sbw=Math.max(0,ta.offsetWidth-ta.clientWidth-(parseFloat(cs.borderLeftWidth)||0)-(parseFloat(cs.borderRightWidth)||0));
       var mic=document.querySelector(".micbtn"), hasMic=mic&&!mic.hidden;
       cb.style.left=Math.max(4,Math.min(innerWidth-48,r.right-52-sbw)-(hasMic?48:0))+"px";   /* 칸 오른쪽 테두리와 틈 12px (6px의 2배, 2026-11-27 사용자 요청) */
