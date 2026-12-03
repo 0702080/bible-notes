@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-2026-12-03-nogrid">
+<meta name="app-build" content="nb-2026-12-03-monoico">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -25290,6 +25290,23 @@ var rdTimerOpen=(function(){
   if(b)b.addEventListener("click",function(){var m=document.getElementById("topMenu"); if(m)m.open=false;
     on=!on; try{if(on)localStorage.setItem(KEY,"cream");else localStorage.removeItem(KEY)}catch(e){}
     if(on){apply(); label()} else location.reload()});
+})();
+</script>
+<script>
+/* 🎨 어두운 테마: 맨 위 동그라미 아이콘을 한 가지 색으로 통일 (2026-12-03 사용자 요청) — 동그라미는 모두 같은 라벤더, 그림 글자(이모지)는 span.dkico로 감싸 짙은 남보라 한 빛깔, SVG는 같은 색. 크림 테마(thcream)는 자기 규칙을 씀 */
+(function(){
+  var C="#2E2A5C",BG="#B9B3E0",Q="body:not(.boardon) .toolbar :is(.qk,#colAddQuick,#addQuick,#dailyQuick,#ledgerQuick,#topMenu>summary)";
+  var css='html:not(.thcream) '+Q+'{--pb:'+BG+'!important;background:'+BG+' linear-gradient(180deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.08) 45%,rgba(0,0,0,.10) 55%,rgba(0,0,0,.28) 100%)!important;border:1px solid color-mix(in srgb,'+BG+' 70%,#000)!important;color:'+C+'!important}'
+   +'html:not(.thcream) '+Q+' svg{color:'+C+'!important}'
+   +'html:not(.thcream) '+Q+' .scnico :is(circle,path){fill:'+C+'!important;stroke:'+C+'!important}html:not(.thcream) '+Q+' .scnico path[fill="#fff"]{fill:'+BG+'!important;stroke:none!important;opacity:1}'
+   +'html:not(.thcream) .dkico{display:inline-block;filter:grayscale(1) contrast(1.3) brightness(.62) sepia(1) hue-rotate(210deg) saturate(2.6) brightness(.8)}';
+  var st=document.createElement("style"); st.id="dkmono"; st.textContent=css; document.head.appendChild(st);
+  var EMO=/(\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*)/u, SEL=".toolbar .qk,#colAddQuick,#addQuick,#dailyQuick,#ledgerQuick,#topMenu>summary";
+  function wrapIn(el){var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null),list=[],n; while((n=w.nextNode()))if(EMO.test(n.nodeValue)&&!(n.parentNode.classList&&(n.parentNode.classList.contains("dkico")||n.parentNode.classList.contains("thico"))))list.push(n);
+    list.forEach(function(t){var parts=t.nodeValue.split(EMO); if(parts.length<2)return; var f=document.createDocumentFragment();
+      parts.forEach(function(x,i){if(!x)return; if(i%2){var sp=document.createElement("span"); sp.className="dkico"; sp.textContent=x; f.appendChild(sp)} else f.appendChild(document.createTextNode(x))}); t.parentNode.replaceChild(f,t)})}
+  var pend=0; function mono(){pend=0; if(document.documentElement.classList.contains("thcream"))return; document.querySelectorAll(SEL).forEach(wrapIn)}
+  mono(); new MutationObserver(function(){if(!pend){pend=1; requestAnimationFrame(mono)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
 </body></html>
