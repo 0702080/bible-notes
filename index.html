@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-2026-12-04-gap07">
+<meta name="app-build" content="nb-20261204a">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -6145,6 +6145,14 @@ body .icv .icform.icinline .tagripbar{max-width:none!important}
 
 /* 📜 '모든 칸' 목록의 접힌 카드는 긴 말씀(축복기도 등)을 5줄까지만 보이고 아래는 흐리게 — 눌러 펼치면 전부, 📁 칸을 골라 열면(낭독용) 전부 (2026-11-26 사용자 요청) */
 body:not(.colsel) #list>.note.lpray:not(.open):not(.vediting) .verse.vlines{max-height:calc(31.5px * 5);overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 40px),transparent)}
+/* 🏷 #주제 줄·📁 칸 줄은 평소 숨김 — 찾기 칸 오른쪽 둥근 단추(#barsBtn)로 보이기/숨기기, 주제·칸을 고른 중이면 단추가 금빛 (2026-12-04 사용자 요청) */
+body:not(.boardon):not(.barsopen) #topicBar,body:not(.boardon):not(.barsopen) #colBar{display:none!important}
+.barsbtn{display:none}
+body:not(.boardon) .fwrap .barsbtn{display:flex;align-items:center;justify-content:center;position:absolute;right:6px;top:50%;transform:translateY(-50%);z-index:2;width:30px;height:30px;padding:0;border:1px solid #6E6A82;border-radius:50%;background:linear-gradient(180deg,#4A4758,#33313E);color:#D8D3EA;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 0 #1E1D24}
+body:not(.boardon) .fwrap .barsbtn:active{transform:translateY(calc(-50% + 2px));box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+body.barsopen:not(.boardon) .fwrap .barsbtn{background:linear-gradient(180deg,#9C8FE0,#6F62B8);color:#fff;border-color:#B7ACF0}
+body:not(.boardon) .fwrap .barsbtn.barsact{color:#2A1F08;background:linear-gradient(180deg,#FFD978,#E2A83A);border-color:#FFE7A6}
+body:not(.boardon) .fwrap .filter{padding-right:44px}
 body.rdtimeron .toolbar,body.rdtimeron #topicBar,body.rdtimeron #colBar,body.rdtimeron .fwrap,body.rdtimeron #fScopeRow{display:none!important}
 body.rdtimeron .topverse{display:none!important}
 body.rdtimeron #list>.note .verse{-webkit-user-select:none;user-select:none}
@@ -6376,7 +6384,7 @@ body .prd .prdedb .prdedok{font-weight:700}
   </div>
   <div class="topicbar" id="topicBar" role="toolbar" aria-label="주제"></div>
   <div class="colbar" id="colBar" role="toolbar" aria-label="칸" hidden></div>
-  <div class="fwrap"><button type="button" class="fx" id="filterX" aria-label="찾기 지우기" title="지우기" hidden>✕</button><input class="filter" id="filter" type="search" placeholder="🔍 말씀 찾기 (초성 예: ㄱㅅ)" aria-label="노트에서 찾기"></div>
+  <div class="fwrap"><button type="button" class="fx" id="filterX" aria-label="찾기 지우기" title="지우기" hidden>✕</button><button type="button" class="barsbtn" id="barsBtn" aria-label="주제·칸 줄 보기" title="주제·칸 줄 보기"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg></button><input class="filter" id="filter" type="search" placeholder="🔍 말씀 찾기 (초성 예: ㄱㅅ)" aria-label="노트에서 찾기"></div>
   <div class="fscrow" id="fScopeRow" hidden><button type="button" class="fsc" aria-pressed="false">📝 내 기록까지 찾기</button><button type="button" class="fsd" aria-pressed="false">🌙 하루 돌아보기도</button></div>
   <div class="reviewbar" id="reviewBar" hidden></div>
   <div class="recentfind" id="recentFind" hidden></div>
@@ -25324,5 +25332,18 @@ var rdTimerOpen=(function(){
   var pend=0; function mono(){pend=0; if(document.documentElement.classList.contains("thcream"))return; document.querySelectorAll(SEL).forEach(wrapIn)}
   mono(); new MutationObserver(function(){if(!pend){pend=1; requestAnimationFrame(mono)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
+</script>
+<script>
+/* 🏷 주제·칸 줄 보이기 단추 (2026-12-04 사용자 요청) */
+(function(){var b=document.getElementById("barsBtn"); if(!b)return;
+  function act(){var tb=document.getElementById("topicBar");
+    var on=document.body.classList.contains("colsel")||!!(tb&&tb.querySelector('.tchip.on:not([data-topic=""])'));
+    b.classList.toggle("barsact",on)}
+  b.addEventListener("click",function(e){e.preventDefault();
+    var o=document.body.classList.toggle("barsopen"); b.setAttribute("aria-pressed",String(o))});
+  b.addEventListener("mousedown",function(e){e.preventDefault()});
+  try{new MutationObserver(act).observe(document.body,{attributes:true,attributeFilter:["class"]});
+    var tb=document.getElementById("topicBar"); if(tb)new MutationObserver(act).observe(tb,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]})}catch(e){}
+  act()})();
 </script>
 </body></html>
