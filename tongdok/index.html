@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>성경 통독표</title>
-<meta name="app-build" content="td-2026-12-02-chevline">
+<meta name="app-build" content="td-2026-12-03-nohint">
 <script>
 /* 새 버전 확인: 브라우저가 예전 파일(최대 10분)을 쓰고 있으면 새 파일을 받아 한 번 새로고침 (2026-10-24, 고친 것이 바로 보이게) */
 (function(){try{
@@ -1895,13 +1895,14 @@ var CHEERS=[
 ];
 var toastTimer=null, cheerTurn=0;
 /* bi = 책 번호, c = 그 책 안의 장 번호 */
+function chipHint(){}   // 체크표 칸을 누를 때 뜨던 알림은 모두 없앰 (2026-12-03 사용자 요청)
 function hint(msg,sub){
   var el=$("toast"); $("toastMsg").textContent=msg; $("toastRef").textContent=sub||"";
   el.hidden=false; el.classList.remove("out"); clearTimeout(toastTimer);
   toastTimer=setTimeout(function(){el.classList.add("out");setTimeout(function(){el.hidden=true},320)},2200);
 }
 document.addEventListener("click",function(ev){
-  if(ev.target.closest(".fchips"))hint("친구 표는 보기만 할 수 있어요","내 체크는 바로 위 🙋 나 표에서 눌러 주세요");
+  if(ev.target.closest(".fchips"))chipHint("친구 표는 보기만 할 수 있어요","내 체크는 바로 위 🙋 나 표에서 눌러 주세요");
 });
 function cheer(bi,c){
   return;   // 장을 체크할 때 뜨던 격려 팝업 없앰 (2026-10-24 사용자 요청)
@@ -1995,8 +1996,8 @@ document.addEventListener("click",function(ev){
     for(var k=OFF[rb];k<OFF[rb]+BOOKS[rb][1];k++)me[k]=up?0:1;
     save(); saveRnd(); repaintBook(rb); renderSummary(); renderShelf();
     if(!pMode){lastOT=countRange(me,0,OT_TOTAL);lastNT=countRange(me,OT_TOTAL,TOTAL)}
-    if(up)hint("🎉 "+BOOKS[rb][0]+" "+R0[rb]+"번 "+(pMode?"필사했어요":"읽었어요"),(R0[rb]+1)+"회째는 칸 색이 바뀌어요. 다시 처음부터 체크해요");
-    else hint("되돌렸어요",BOOKS[rb][0]+" "+((+R0[rb]||0)+1)+"회째를 다 "+(pMode?"쓴":"읽은")+" 상태예요");
+    if(up)chipHint("🎉 "+BOOKS[rb][0]+" "+R0[rb]+"번 "+(pMode?"필사했어요":"읽었어요"),(R0[rb]+1)+"회째는 칸 색이 바뀌어요. 다시 처음부터 체크해요");
+    else chipHint("되돌렸어요",BOOKS[rb][0]+" "+((+R0[rb]||0)+1)+"회째를 다 "+(pMode?"쓴":"읽은")+" 상태예요");
     return;
   }
   if(act==="mode"){setMode(el.dataset.m,true);window.scrollTo({top:0,behavior:"smooth"});return}
@@ -2009,7 +2010,7 @@ document.addEventListener("click",function(ev){
       me[idx]=1; logRead(1,pMode); dayMark(idx,true,pMode); save(); saveRnd(); repaintBook(bi2); renderSummary(); renderShelf();
       if(!pMode){lastOT=countRange(me,0,OT_TOTAL);lastNT=countRange(me,OT_TOTAL,TOTAL)}
       var sp=document.querySelector('.chip[data-i="'+idx+'"]'); if(sp)sparkle(sp); tick();
-      hint("🔁 "+BOOKS[bi2][0]+" "+(R1[bi2]+1)+"회째 시작","잘못 눌렀으면 같은 칸을 한 번 더 누르면 돌아가요");
+      chipHint("🔁 "+BOOKS[bi2][0]+" "+(R1[bi2]+1)+"회째 시작","잘못 눌렀으면 같은 칸을 한 번 더 누르면 돌아가요");
       return;
     }
     /* 새 회차에서 하나뿐인 칸을 다시 누르면 → 앞 회차(다 채운 상태)로 되돌림 */
@@ -2018,7 +2019,7 @@ document.addEventListener("click",function(ev){
       for(var k2=OFF[bi2];k2<OFF[bi2]+BOOKS[bi2][1];k2++)me[k2]=1;
       save(); saveRnd(); repaintBook(bi2); renderSummary(); renderShelf();
       if(!pMode){lastOT=countRange(me,0,OT_TOTAL);lastNT=countRange(me,OT_TOTAL,TOTAL)}
-      hint("되돌렸어요",BOOKS[bi2][0]+" "+((+R1[bi2]||0)+1)+"회째를 다 "+(pMode?"쓴":"읽은")+" 상태예요");
+      chipHint("되돌렸어요",BOOKS[bi2][0]+" "+((+R1[bi2]||0)+1)+"회째를 다 "+(pMode?"쓴":"읽은")+" 상태예요");
       return;
     }
     var before=everCount(), wasFull=bookDone(bi2)===BOOKS[bi2][1];
@@ -2040,7 +2041,7 @@ document.addEventListener("click",function(ev){
       if(!pMode)checkMilestones(before,after,(!wasFull&&nowFull)?[bi2]:[]);
       // 축복 카드가 떴으면 띠까지 겹치지 않게 한다
       maybeCheer(bi2, idx-OFF[bi2]+1);
-      if(!wasFull&&nowFull)hint("✓ "+BOOKS[bi2][0]+" 다 "+(pMode?"썼어요":"읽었어요"),"아무 칸이나 또 누르면 "+(rndOf(bi2)+2)+"회째가 시작돼요");
+      if(!wasFull&&nowFull)chipHint("✓ "+BOOKS[bi2][0]+" 다 "+(pMode?"썼어요":"읽었어요"),"아무 칸이나 또 누르면 "+(rndOf(bi2)+2)+"회째가 시작돼요");
     }else if(!pMode){
       lastOT=countRange(me,0,OT_TOTAL);lastNT=countRange(me,OT_TOTAL,TOTAL);
     }
@@ -2092,7 +2093,7 @@ document.addEventListener("click",function(ev){
     if(pMode){}
     else if(d.fill){var fin=Object.keys(d.books).map(Number).filter(function(bi){return !d.full[bi]&&bookDone(bi)===BOOKS[bi][1]});checkMilestones(d.before,after,fin)}
     else{lastOT=countRange(me,0,OT_TOTAL);lastNT=countRange(me,OT_TOTAL,TOTAL)}
-    hint(d.fill?"✓ "+d.n+"장을 한꺼번에 체크했어요":d.n+"장 체크를 풀었어요","꾹 눌러 끌면 여러 장을 한 번에 바꿀 수 있어요");
+    chipHint(d.fill?"✓ "+d.n+"장을 한꺼번에 체크했어요":d.n+"장 체크를 풀었어요","꾹 눌러 끌면 여러 장을 한 번에 바꿀 수 있어요");
   }
   // 터치
   document.addEventListener("touchstart",function(e){
