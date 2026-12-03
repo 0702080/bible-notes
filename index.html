@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-2026-12-04-prdgap">
+<meta name="app-build" content="nb-2026-12-04-gap07">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -1425,6 +1425,9 @@ body.reorder .note .pinbtn{display:none!important}
 /* 빈 줄은 편집기에 적은 그대로 한 줄 높이만큼 띄운다 (2026-10-15 사용자 요청) */
 .verse .vl:empty::before{content:"\200b"}
 .verse.vnum .vl.vb+.vl,.verse.vnum .vl:empty+.vl{margin-top:0}
+/* 빈 줄·절 사이 높이를 한 줄의 70%로 조금 줄임 (2026-12-04 사용자 요청) */
+.verse.vnum .vl:not(.cont){margin-top:.7lh}.verse.vnum .vl:not(.cont):first-child{margin-top:0}
+.verse.vnum .vl.vb,.verse.vlines .vl.vb{height:.7lh;overflow:hidden}
 .note.open .verse{margin:10px 0 20px}
 .note.open .focusrow{margin-bottom:18px;row-gap:8px}
 .ctlegend{display:flex;flex-wrap:wrap;gap:6px 10px;margin:-4px 0 10px;font-size:11.5px;color:var(--faint);line-height:1.6}
@@ -6301,8 +6304,8 @@ body .prd .prdedb .prdedok{font-weight:700}
 .prdverse.vgut .vgr.vgfree{display:block}
 .prdverse.vgut.vgnone .vgr{display:block}.prdverse.vgut.vgnone .vgn{display:none}
 .prdverse.vgut .vgr.vgfree .vgn{display:none}
-.prdverse.vgut .vgbl{height:1lh}
-.prdverse.vgut .vgr.vgnum{margin-top:1lh}.prdverse.vgut .vgr.vgnum:first-child,.prdverse.vgut .vgbl+.vgr.vgnum{margin-top:0}   /* 말씀 카드처럼 절 사이·빈 줄은 한 줄 띄움 (2026-12-04 사용자 요청) */
+.prdverse.vgut .vgbl{height:.7lh}
+.prdverse.vgut .vgr.vgnum{margin-top:.7lh}.prdverse.vgut .vgr.vgnum:first-child,.prdverse.vgut .vgbl+.vgr.vgnum{margin-top:0}   /* 말씀 카드처럼 절 사이·빈 줄은 한 줄 띄움 (2026-12-04 사용자 요청) */
 .prdverse.vgut .vgn{color:rgba(235,228,214,.42);font-weight:400}
 .prdverse.vgut .vgt{white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word}
 .prdsec.fold .prdword .prdverse.vgut{display:block}
