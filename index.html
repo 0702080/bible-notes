@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="2026-12-03-icpinch">
+<meta name="app-build" content="2026-12-03-ptbar">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -6238,6 +6238,12 @@ body .prd .prdedb .prdedok{font-weight:700}
 .colpick .cpkfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .colpick .cpkfoot button{height:32px;padding:0 14px;border-radius:16px;border:1px solid rgba(255,255,255,.14)!important;background:linear-gradient(180deg,#4A4858,#2A2834)!important;color:#E6E2F0!important;font-size:13px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 3px 0 #16151B!important}
 .colpick .cpkfoot .cpkout{color:#F0A6C4!important}
+
+/* 📋·🕯 구함을 기도문 아래 크기 조절 줄 오른쪽 안에 (2026-12-03 사용자 요청) */
+.prays>.pri.editing>textarea.pt.tagrip+.tagripbar{height:46px!important}
+.cpybtn.inbar{width:34px!important;height:34px!important;border-radius:17px!important}
+.cpybtn.inbar svg{width:17px;height:17px}
+.prays>.pri.editing>.ptense.inbar{height:34px!important;padding:0 10px!important;font-size:12px!important;border-radius:17px!important}
 </style>
 </head>
 <body><div id="appbg" aria-hidden="true"></div>
@@ -9311,7 +9317,7 @@ body .prd .prdedb .prdedok{font-weight:700}
     function backScroll(k){if(!k)return; k.forEach(function(p){if(p[0]){if(p[0].scrollTop!==p[1])p[0].scrollTop=p[1]} else if(window.scrollY!==p[1])window.scrollTo(window.scrollX,p[1])})}
     /* 이미 화면보다 긴 칸(긴 말씀 고치기 칸)도 아래로 끌어 늘어나게 — 예전엔 화면 90%로 막혀 끌어도 안 움직였음 (2026-12-03 사용자 요청) */
     function move(y){if(!gd)return; gd.ta.style.setProperty("overflow-y","auto","important"); var t=gd.ta, v=Math.round(Math.max(gd.lo,Math.min(Math.max(innerHeight*0.9,gd.h+innerHeight),gd.h+(y-gd.y))));
-      t.style.maxHeight="none"; t.style.minHeight=v+"px"; t.style.height=v+"px"; gd.v=v; if(t.classList.contains("vgut")&&typeof etGutter==="function")etGutter(t); backScroll(gd.keep)}
+      t.style.maxHeight="none"; t.style.minHeight=v+"px"; t.style.height=v+"px"; gd.v=v; if(t.classList.contains("vgut")&&typeof etGutter==="function")etGutter(t); backScroll(gd.keep); if(window.__cpyPlace)window.__cpyPlace()}
     function end(){if(!gd)return; var t=gd.ta, v=gd.v, k=gd.keep; gd=null; if(gp)gp.classList.remove("on");
       if(v){var mh=t.style.minHeight; t.style.minHeight="0"; t.style.height="auto"; var nat=t.scrollHeight+(t.offsetHeight-t.clientHeight); t.style.minHeight=mh; t.style.height=v+"px";
         if(v<nat-2){t._userH=v; t.style.setProperty("overflow-y","auto","important")} else {t._userH=0; t.style.removeProperty("overflow-y")}}   // 모든 글 칸: 글이 있어도 줄이면 칸 안에서 굴려 봄   // 글 높이보다 작게 줄이면 칸 안에서 굴려 봄, 다시 다 보이게 늘리면 원래대로
@@ -9435,13 +9441,18 @@ body .prd .prdedb .prdedok{font-weight:700}
       }
       if(vb-vt<48){cb.hidden=true;return}
       cb.hidden=false;
+      var gb=ta.nextElementSibling, inBar=false;   /* 말씀 카드 기도문: 📋를 아래 크기 조절 줄 오른쪽에 (2026-12-03 사용자 요청) */
+      if(gb&&gb.classList.contains("tagripbar")&&ta.classList.contains("pt")&&ta.closest(".prays")){var br=gb.getBoundingClientRect(); if(br.height&&br.top>=0&&br.bottom<=innerHeight){inBar=true; cb.classList.add("inbar"); cb.style.left=(br.right-10-34)+"px"; cb.style.top=(br.top+(br.height-34)/2-2)+"px"}}
+      if(inBar){if(window.__cpyMoved)window.__cpyMoved(); return}
+      cb.classList.remove("inbar");
       var cs=getComputedStyle(ta), sbw=Math.max(0,ta.offsetWidth-ta.clientWidth-(parseFloat(cs.borderLeftWidth)||0)-(parseFloat(cs.borderRightWidth)||0));
       var mic=document.querySelector(".micbtn"), hasMic=mic&&!mic.hidden;
       cb.style.left=Math.max(4,Math.min(innerWidth-48,r.right-52-sbw)-(hasMic?48:0))+"px";   /* 칸 오른쪽 테두리와 틈 12px (6px의 2배, 2026-11-27 사용자 요청) */
       cb.style.top=Math.max(vt+4,Math.min(innerHeight-48,vb-48))+"px";
       if(window.__cpyMoved)window.__cpyMoved();
     }
-    document.addEventListener("focusin",function(e){var t=e.target; if(skip(t))return; ta=t; setTimeout(place,0)});
+    window.__cpyPlace=function(){if(ta)place()};
+    document.addEventListener("focusin",function(e){var t=e.target; if(skip(t))return; ta=t; setTimeout(place,0); setTimeout(place,380)});   // 크기 조절 줄이 붙은 뒤 한 번 더
     document.addEventListener("focusout",function(e){if(e.target===ta)setTimeout(function(){if(document.activeElement!==ta){cb.hidden=true; ta=null}},150)});
     var plT=0; document.addEventListener("input",function(e){if(e.target===ta){clearTimeout(plT); plT=setTimeout(place,300)}},true);   // 글자마다 자리를 재지 않고 손을 멈추면 (2026-11-20 타이핑 느림)
     window.addEventListener("scroll",function(){if(ta)place()},true);
@@ -16332,7 +16343,10 @@ body .prd .prdedb .prdedok{font-weight:700}
   function prayNz(s){return String(s||"").replace(/\s+/g,"")}
   function ptensePlace(d){var b=d&&d.querySelector(".ptense"), t=d&&d.querySelector(".pt"); if(!b)return; if(!d.classList.contains("editing")||!t){b.style.top="";return}
     var cb=document.querySelector(".cpybtn"), op=b.offsetParent;   /* 🕯 구함 알약은 떠 있는 📋와 세로 가운데를 맞춤 (2026-11-27 사용자 요청: 수평 정렬) */
-    if(cb&&!cb.hidden&&op&&document.activeElement===t){var cr=cb.getBoundingClientRect(), orr=op.getBoundingClientRect(); b.style.top=(cr.top+cr.height/2-orr.top-op.clientTop-b.offsetHeight/2)+"px"; return}
+    if(cb&&!cb.hidden&&op&&document.activeElement===t){var cr=cb.getBoundingClientRect(), orr=op.getBoundingClientRect(); b.style.top=(cr.top+cr.height/2-orr.top-op.clientTop-b.offsetHeight/2)+"px";
+      if(cb.classList.contains("inbar")){b.classList.add("inbar"); b.style.right="auto"; b.style.left=(cr.left-8-b.offsetWidth-orr.left-op.clientLeft)+"px"}else{b.classList.remove("inbar"); b.style.left=""; b.style.right=""}
+      return}
+    b.classList.remove("inbar"); b.style.left=""; b.style.right="";
     b.style.top=Math.max(8,t.offsetTop+t.offsetHeight-48)+"px"}
   window.__cpyMoved=function(){var t=document.activeElement; if(t&&t.classList&&t.classList.contains("pt"))ptensePlace(t.closest(".pri"))};
   ["focusin","input"].forEach(function(ev){document.addEventListener(ev,function(e){var t=e.target; if(t&&t.classList&&t.classList.contains("pt")){var d=t.closest(".pri"); requestAnimationFrame(function(){ptensePlace(d)}); setTimeout(function(){ptensePlace(d)},350)}})});
