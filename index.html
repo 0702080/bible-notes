@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261204f">
+<meta name="app-build" content="nb-20261204g">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -5653,7 +5653,7 @@ body .saycancel{background:#2A2933 linear-gradient(180deg,rgba(255,255,255,.2) 0
 body .saydelx{background:color-mix(in srgb,var(--pink) 16%,#2A2026) linear-gradient(180deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.05) 45%,rgba(0,0,0,.08) 55%,rgba(0,0,0,.26) 100%)!important;border:1px solid color-mix(in srgb,var(--pink) 50%,#3A2A30)!important}
 body .saydelx.sure{background:color-mix(in srgb,var(--pink) 34%,#2A2026) linear-gradient(180deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.05) 45%,rgba(0,0,0,.08) 55%,rgba(0,0,0,.26) 100%)!important}
 body .saysave{background:var(--gold) linear-gradient(180deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.05) 45%,rgba(0,0,0,.08) 55%,rgba(0,0,0,.26) 100%)!important;border:1px solid color-mix(in srgb,var(--gold) 75%,#000)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -2px 0 rgba(0,0,0,.28),0 3px 0 rgba(0,0,0,.42),0 4px 8px rgba(0,0,0,.36)!important;transition:transform .08s,box-shadow .08s}   /* 입체 모양은 취소와 똑같이, 색만 금빛 (2026-11-19 사용자 요청) */
-body .saycancel:active,body .saysave:active{transform:translateY(3px);box-shadow:inset 0 2px 4px rgba(0,0,0,.4)!important}
+body .saycancel:active,body .saysave:active,body .saycancel.prs,body .saysave.prs{transform:translateY(3px);box-shadow:inset 0 2px 4px rgba(0,0,0,.4)!important}
 .sheet form .primary{background:#E3DDD1 linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.12) 45%,rgba(0,0,0,.04) 55%,rgba(0,0,0,.16) 100%)!important;border:1px solid rgba(255,255,255,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(0,0,0,.18),0 3px 0 rgba(90,80,65,.85),0 5px 10px rgba(0,0,0,.4)!important;transition:transform .08s,box-shadow .08s}
 .sheet form .primary:active{transform:translateY(3px);box-shadow:inset 0 2px 4px rgba(0,0,0,.25)!important}
 /* '추가' 단추: 또렷한 입체 알약 (2026-11-14 사용자 요청: '노트에 추가' → '추가') */
@@ -19674,6 +19674,16 @@ body .prd .prdedb .prdedok{font-weight:700}
     x.tm=/^\d\d:\d\d$/.test(i.value)?i.value:""; x.at=Date.now(); saveSay(o); drawSay(); renderReviewBar();
     toast(x.tm?"⏰ 매일 "+x.tm+"에 이 말씀이 나와요":"10분마다 돌아가며 나와요");
   });
+  /* 💾 한 마디·짧은 말씀·은혜·장면 고치기의 저장·취소: 키보드가 올라와 있어도 한 번 누르면 바로 저장하고 목록으로 —
+     예전엔 누르는 순간 글 칸에서 나가며 키보드가 내려가고 칸이 다시 그려져 누름이 빗나갔음 (2026-12-04 사용자 요청) */
+  (function(){var tb=null,tx=0,ty=0;
+    function btnOf(e){var t=e.target; return t&&t.closest?t.closest(".saysheet .sayform .saysave,.saysheet .sayform .saycancel"):null}
+    document.addEventListener("mousedown",function(e){if(btnOf(e))e.preventDefault()},true);
+    document.addEventListener("touchstart",function(e){var b=btnOf(e); tb=b; if(!b)return; var p=e.touches[0]; tx=p.clientX; ty=p.clientY; e.preventDefault(); b.classList.add("prs")},{capture:true,passive:false});
+    document.addEventListener("touchend",function(e){var b=tb; tb=null; if(!b)return; b.classList.remove("prs"); var p=e.changedTouches[0]; if(Math.abs(p.clientX-tx)>14||Math.abs(p.clientY-ty)>14)return; e.preventDefault();
+      try{if(navigator.vibrate)navigator.vibrate(12)}catch(err){}
+      var ae=document.activeElement; var sv=b.classList.contains("saysave"); if(ae&&ae.blur&&ae!==document.body)ae.blur(); if(!b.isConnected)b=document.querySelector(".saysheet .sayform "+(sv?".saysave":".saycancel")); if(b)b.click()},{capture:true,passive:false});
+  })();
   function sayClick(e){
     var fb=e.target.closest&&e.target.closest('[data-act="front"]'); if(fb){var fc=fb.closest(".saycard"); if(fc){delete sayBack[fc.dataset.id]; sayUseEd=""; drawSay()} return}
     var b=e.target.closest("button"); if(!b)return;
