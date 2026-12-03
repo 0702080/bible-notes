@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="2026-12-03-colpick">
+<meta name="app-build" content="2026-12-03-colpick2">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -10168,12 +10168,8 @@ body .prd .prdedb .prdedok{font-weight:700}
       if(ft0&&ft0.id!==id)lmApply(null,[id],ft0.id,null);
       window.scrollTo({top:0,behavior:"smooth"}); toast("맨 위로 옮겼어요"); return;
     }
-    if(b.classList.contains("mcol")){   // ⋯ 메뉴: 칸에 넣기 — 있는 칸 이름을 적거나 새 이름을 적으면 새 칸 (2026-11-04 사용자 요청)
-      b.closest("details").open=false;
-      var cl0=myCols(), nm=window.prompt((cl0.length?"있는 칸: "+cl0.join(", ")+"\n":"")+"넣을 칸 이름을 적어 주세요. 새 이름을 적으면 새 칸이 생겨요. (비우면 칸에서 빼요)",n.col||"");
-      if(nm===null)return; nm=String(nm).trim().slice(0,20);
-      if(nm&&cl0.indexOf(nm)<0){cl0.push(nm); saveCols(cl0)}
-      n.col=nm; scheduleSave(id); render(); toast(nm?"📁 '"+nm+"' 칸에 넣었어요":"칸에서 뺐어요"); return;
+    if(b.classList.contains("mcol")){   // ⋯ 메뉴: 칸에 넣기 — 글자 적는 창 대신 칸 칩 고르기 (2026-12-03 사용자 요청: 더 단순하고 예쁘게)
+      b.closest("details").open=false; colPick(n,b); return;
     }
     if(b.classList.contains("pinbtn")||b.classList.contains("mpin")){
       if(b.classList.contains("mpin"))b.closest("details").open=false;
