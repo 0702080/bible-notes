@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>성경 통독표</title>
-<meta name="app-build" content="td-2026-12-03-nonote">
+<meta name="app-build" content="td-2026-12-03-fold1">
 <script>
 /* 새 버전 확인: 브라우저가 예전 파일(최대 10분)을 쓰고 있으면 새 파일을 받아 한 번 새로고침 (2026-10-24, 고친 것이 바로 보이게) */
 (function(){try{
@@ -845,7 +845,6 @@ body{background:transparent}
     <p class="none" id="shelfNone">한 책을 끝까지 읽으면 여기에 뱃지가 쌓여요.</p>
   </section>
 
-  <div class="foldbar"><button class="tg-all tg-every" type="button" data-act="foldall" data-t="all">66권 모두 접기</button></div>
   <h2 class="tg">구약<button class="tg-all" type="button" data-act="foldall" data-t="ot">모두 접기</button></h2>
   <div class="books" id="ot"></div>
   <h2 class="tg">신약<button class="tg-all" type="button" data-act="foldall" data-t="nt">모두 접기</button></h2>
@@ -1208,6 +1207,30 @@ function setFold(bi,shut){
     sec._fa=setTimeout(function(){sec.style.transition=sec.style.height=sec.style.overflow=""; if(bd){bd.style.display=bd.style.opacity=bd.style.transition=""} sec._fa=0},440);
   }
 }
+/* ↕ 구약·신약 '모두 접기' 단추 하나로 두 가지 (2026-12-03 사용자 요청: 66권 단추와 합침) — 한 번 누르기=그 판만, 꾹 누르기(0.5초)=66권 전부 */
+function foldRange(t,shutAll){
+  var a=t==="nt"?OT_N:0, z=t==="ot"?OT_N:BOOKS.length;
+  for(var fb2=a;fb2<z;fb2++){var se2=document.querySelector('.bk[data-b="'+fb2+'"]'), rr=se2&&se2.getBoundingClientRect(); setFold(fb2,shutAll,rr&&rr.bottom>0&&rr.top<innerHeight)} saveFold(); syncFoldAll();
+}
+/* 꾹 누르면 66권 전부 접기/펴기 — 짧게 누르면 그 판(구약·신약)만 (2026-12-03 사용자 요청) */
+(function(){
+  var T=0, done=0, x0=0, y0=0, eatUntil=0;
+  function btnOf(e){var b=e.target&&e.target.closest&&e.target.closest('h2.tg .tg-all');return b}
+  document.addEventListener("pointerdown",function(e){
+    var b=btnOf(e); if(!b)return; done=0; x0=e.clientX; y0=e.clientY; clearTimeout(T);
+    T=setTimeout(function(){
+      done=1; eatUntil=Date.now()+900;
+      var all=true; for(var i=0;i<BOOKS.length;i++)if(!folded[i]){all=false;break}
+      foldRange("all",!all); buzz(40);
+      b.classList.add("tgall66"); b.textContent=all?"66권 펼쳤어요":"66권 접었어요";
+      setTimeout(function(){b.classList.remove("tgall66"); syncFoldAll()},900);
+    },500);
+  },true);
+  document.addEventListener("pointermove",function(e){if(T&&Math.abs(e.clientX-x0)+Math.abs(e.clientY-y0)>12){clearTimeout(T);T=0}},true);
+  ["pointerup","pointercancel"].forEach(function(n){document.addEventListener(n,function(){clearTimeout(T);T=0},true)});
+  document.addEventListener("click",function(e){if(Date.now()<eatUntil&&btnOf(e)){e.stopPropagation();e.preventDefault()}},true);
+  document.addEventListener("contextmenu",function(e){if(btnOf(e))e.preventDefault()},true);
+})();
 function syncFoldAll(){
   [["ot",0,OT_N],["nt",OT_N,BOOKS.length],["all",0,BOOKS.length]].forEach(function(t){
     var all=true; for(var b=t[1];b<t[2];b++)if(!folded[b]){all=false;break}
@@ -1987,8 +2010,7 @@ document.addEventListener("click",function(ev){
   }
   if(act==="fold"){var fb=+el.dataset.b;setFold(fb,!folded[fb],1);saveFold();syncFoldAll();return}
   if(act==="foldall"){
-    var t=el.dataset.t, a=t==="nt"?OT_N:0, z=t==="ot"?OT_N:BOOKS.length, shutAll=/접기$/.test(el.textContent);
-    for(var fb2=a;fb2<z;fb2++){var se2=document.querySelector('.bk[data-b="'+fb2+'"]'), rr=se2&&se2.getBoundingClientRect(); setFold(fb2,shutAll,rr&&rr.bottom>0&&rr.top<innerHeight)} saveFold(); syncFoldAll(); return;
+    foldRange(el.dataset.t,/접기$/.test(el.textContent)); return;
   }
 
   if(act==="round"||act==="unround"){
@@ -2471,4 +2493,5 @@ drawCloud(); if(sbSession())cloudSync(false);
 /* 📴 오프라인에서도 열리게 (2026-10-25) */
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",function(){navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(function(){})})}
 </script>
+<style>h2.tg .tg-all{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}h2.tg .tg-all.tgall66{color:#5A3A08;background-color:#F3DFAE!important;border-color:#D9B45C!important}</style>
 </body></html>
