@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261205d">
+<meta name="app-build" content="nb-20261205e">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -25517,6 +25517,8 @@ var rdTimerOpen=(function(){
 .tdl-h{font-size:13px;color:#9C96BC;margin:16px 4px 8px}
 .tdl-empty{text-align:center;color:#8E89AA;padding:36px 0;font-size:15px}
 .tdl-it{position:relative;touch-action:pan-y}
+.tdl-it.tdl-drag{z-index:2;border-color:#8FCB9B;background:#2E3A33;box-shadow:0 8px 22px rgba(0,0,0,.55);transform:scale(1.03);transition:transform .12s}
+.tdl-it{-webkit-touch-callout:none}
 .tdl-it.tdl-swarm{border-color:#F28BAE;background:#3A2232}
 .tdl-undo{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%);z-index:901;display:flex;align-items:center;gap:12px;background:#2E2B42;border:1px solid #4A4664;border-radius:22px;padding:8px 8px 8px 16px;color:#EDE9F7;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.45);white-space:nowrap}
 .tdl-undo[hidden]{display:none}
@@ -25564,7 +25566,7 @@ body .icv .qbarbtns .prswap.icswap svg{width:17px;height:17px;filter:none}
       if(x.done){ if(dk(x.doneAt||0)===T&&x.d<=T)a.push(x); else if(x.d===M)b.push(x); }
       else if(x.d<=T)a.push(x); else b.push(x);
     });
-    function srt(L){return L.sort(function(p,q){return (p.done?1:0)-(q.done?1:0)||(p.done?(q.doneAt||0)-(p.doneAt||0):(p.at||0)-(q.at||0))})}
+    function srt(L){return L.sort(function(p,q){return (p.done?1:0)-(q.done?1:0)||(p.done?(q.doneAt||0)-(p.doneAt||0):(p.o!=null?p.o:p.at||0)-(q.o!=null?q.o:q.at||0))})}
     return {t:srt(a),m:srt(b)};
   }
   function draw(keepFocus){
@@ -25622,6 +25624,26 @@ body .icv .qbarbtns .prswap.icswap svg{width:17px;height:17px;filter:none}
       if(s0.dx>100){it.style.transform="translateX(110%)";it.style.opacity="0";try{navigator.vibrate&&navigator.vibrate(18)}catch(e){} setTimeout(function(){delSwiped(it.dataset.id)},200)}
       else{it.style.transform="";it.classList.remove("tdl-swarm")}});
     v.addEventListener("click",function(e){if(Date.now()-swAt<400&&e.target.closest(".tdl-it")){e.stopPropagation();e.preventDefault()}},true);
+    /* ↕ 꾹(0.35초) 누른 채 위아래로 끌면 자리 옮기기 (2026-12-05 사용자 요청) — 안 한 일끼리, 놓으면 차례(o) 저장 */
+    var dg=null, lpT=0;
+    function dgEnd(){if(!dg)return; var d=dg; dg=null; cancelAnimationFrame(d.raf); d.it.classList.remove("tdl-drag"); swAt=Date.now();
+      if(d.moved){var ids=[].map.call(v.querySelectorAll(".tdl-body .tdl-it:not(.done)"),function(n){return n.dataset.id}), o=load();
+        o.items.forEach(function(x){var i=ids.indexOf(x.id); if(i>=0){x.o=i; x.u=Date.now()}}); save(o)} draw()}
+    function dgMove(y){if(!dg)return; dg.y=y; var sib=[].filter.call(v.querySelectorAll(".tdl-body .tdl-it:not(.done)"),function(n){return n!==dg.it});
+      var before=null; for(var i=0;i<sib.length;i++){var r=sib[i].getBoundingClientRect(); if(y<r.top+r.height/2){before=sib[i];break}}
+      var par=dg.it.parentNode, ref=before||(sib.length?sib[sib.length-1].nextSibling:null);
+      if(ref!==dg.it&&ref!==dg.it.nextSibling){par.insertBefore(dg.it,ref); dg.moved=true; try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}}
+    function dgScroll(){if(!dg)return; var bd=v.querySelector(".tdl-body"), r=bd.getBoundingClientRect(), sp=0;
+      if(dg.y<r.top+50)sp=-8; else if(dg.y>r.bottom-50)sp=8; if(sp){bd.scrollTop+=sp; dgMove(dg.y)} dg.raf=requestAnimationFrame(dgScroll)}
+    v.addEventListener("touchstart",function(e){clearTimeout(lpT); var it=e.target.closest(".tdl-it"); if(!it||it.classList.contains("done")||e.touches.length!==1||editId||e.target.closest("input"))return;
+      var x0=e.touches[0].clientX,y0=e.touches[0].clientY;
+      lpT=setTimeout(function(){if(sw&&sw.lock)return; sw=null; dg={it:it,y:y0,moved:false}; it.classList.add("tdl-drag"); try{navigator.vibrate&&navigator.vibrate(25)}catch(e){} dg.raf=requestAnimationFrame(dgScroll)},350);
+      lpT._x=x0; lpT._y=y0},{passive:true});
+    v.addEventListener("touchmove",function(e){if(dg){e.preventDefault(); dgMove(e.touches[0].clientY); return}
+      if(lpT&&e.touches.length===1){var t=e.touches[0]; if(Math.abs(t.clientX-lpT._x)>10||Math.abs(t.clientY-lpT._y)>10)clearTimeout(lpT)}},{passive:false});
+    v.addEventListener("touchend",function(){clearTimeout(lpT); if(dg)dgEnd()});
+    v.addEventListener("touchcancel",function(){clearTimeout(lpT); if(dg)dgEnd()});
+    v.addEventListener("contextmenu",function(e){if(e.target.closest(".tdl-it"))e.preventDefault()});
     /* 🤏 두 손가락으로 오므리면 닫고 첫 화면으로 (2026-12-04 사용자 요청) */
     var pz=null; function pd(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)}
     v.addEventListener("touchstart",function(e){if(e.touches.length===2){pz={d:pd(e.touches),r:1};v.style.transition="none"}},{passive:true});
@@ -25643,7 +25665,7 @@ body .icv .qbarbtns .prswap.icswap svg{width:17px;height:17px;filter:none}
       if(k!=="del")delId="";
       if(k==="ck"){upd(id,function(x){x.done=!x.done;x.doneAt=x.done?Date.now():0;if(!x.done&&x.d<today()&&tab==="t")x.d=today()}); draw()}
       else if(k==="ed"){if(editId)editDone(); editId=id; draw()}
-      else if(k==="mv"){upd(id,function(x){x.d=tab==="t"?tmr():today()}); draw()}
+      else if(k==="mv"){upd(id,function(x){x.d=tab==="t"?tmr():today(); delete x.o}); draw()}
       else if(k==="del"){
         if(delId===id&&Date.now()-delT<3000){var o=load();o.items=o.items.filter(function(x){return x.id!==id});save(o);delId=""}
         else{delId=id;delT=Date.now();setTimeout(function(){if(delId===id&&Date.now()-delT>=2900){delId="";draw()}},3000)}
