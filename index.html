@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261205h">
+<meta name="app-build" content="nb-20261205i">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -25497,7 +25497,7 @@ var rdTimerOpen=(function(){
 .tdl-tabs button{flex:1;height:40px;border-radius:12px;border:1px solid #3E3B52;background:#26243A;color:#B9B3D6;font-size:15px}
 .tdl-tabs button.on{background:linear-gradient(180deg,#B9E6C1,#8FCB9B);color:#14321C;border-color:#8FCB9B;font-weight:700;box-shadow:0 3px 0 #5E9A6A}
 .tdl-tabs small{opacity:.75;margin-left:4px}
-.tdl-tabs button[data-tab="p"]{flex:.72}
+.tdl-tabs button{flex:1 1 0;min-width:0}
 .tdl-new[hidden]{display:none}
 .tdl-h.tdl-day{color:#C9C3E8;font-size:13.5px;font-weight:700;margin:18px 4px 8px}
 .tdl-h.tdl-day:first-child{margin-top:4px}
@@ -25638,7 +25638,7 @@ body .icv .qbarbtns .prswap.icswap svg{width:17px;height:17px;filter:none}
       if(s0.dx>100){it.style.transform="translateX(110%)";it.style.opacity="0";try{navigator.vibrate&&navigator.vibrate(18)}catch(e){} setTimeout(function(){delSwiped(it.dataset.id)},200)}
       else{it.style.transform="";it.classList.remove("tdl-swarm")}});
     v.addEventListener("click",function(e){if(Date.now()-swAt<400&&e.target.closest(".tdl-it")){e.stopPropagation();e.preventDefault()}},true);
-    /* ↕ 꾹(0.35초) 누른 채 위아래로 끌면 자리 옮기기 (2026-12-05 사용자 요청) — 안 한 일끼리, 놓으면 차례(o) 저장 */
+    /* ↕ 꾹(0.2초, 2026-12-05 0.35초에서 줄임) 누른 채 위아래로 끌면 자리 옮기기 (2026-12-05 사용자 요청) — 안 한 일끼리, 놓으면 차례(o) 저장 */
     var dg=null, lpT=0;
     function dgEnd(){if(!dg)return; var d=dg; dg=null; cancelAnimationFrame(d.raf); d.it.classList.remove("tdl-drag"); swAt=Date.now();
       if(d.moved){var ids=[].map.call(v.querySelectorAll(".tdl-body .tdl-it:not(.done)"),function(n){return n.dataset.id}), o=load();
@@ -25651,7 +25651,7 @@ body .icv .qbarbtns .prswap.icswap svg{width:17px;height:17px;filter:none}
       if(dg.y<r.top+50)sp=-8; else if(dg.y>r.bottom-50)sp=8; if(sp){bd.scrollTop+=sp; dgMove(dg.y)} dg.raf=requestAnimationFrame(dgScroll)}
     v.addEventListener("touchstart",function(e){clearTimeout(lpT); var it=e.target.closest(".tdl-it"); if(!it||it.classList.contains("done")||e.touches.length!==1||editId||e.target.closest("input"))return;
       var x0=e.touches[0].clientX,y0=e.touches[0].clientY;
-      lpT=setTimeout(function(){if(sw&&sw.lock)return; sw=null; dg={it:it,y:y0,moved:false}; it.classList.add("tdl-drag"); try{navigator.vibrate&&navigator.vibrate(25)}catch(e){} dg.raf=requestAnimationFrame(dgScroll)},350);
+      lpT=setTimeout(function(){if(sw&&sw.lock)return; sw=null; dg={it:it,y:y0,moved:false}; it.classList.add("tdl-drag"); try{navigator.vibrate&&navigator.vibrate(25)}catch(e){} dg.raf=requestAnimationFrame(dgScroll)},200);
       lpT._x=x0; lpT._y=y0},{passive:true});
     v.addEventListener("touchmove",function(e){if(dg){e.preventDefault(); dgMove(e.touches[0].clientY); return}
       if(lpT&&e.touches.length===1){var t=e.touches[0]; if(Math.abs(t.clientX-lpT._x)>10||Math.abs(t.clientY-lpT._y)>10)clearTimeout(lpT)}},{passive:false});
