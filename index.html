@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261204h">
+<meta name="app-build" content="nb-20261204i">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -6373,7 +6373,7 @@ body .prd .prdedb .prdedok{font-weight:700}
         <button type="button" id="bibleTextBtn">📖 성경 본문</button>
         <button type="button" id="ledgerBtn">💰 하늘나라 재무제표</button>
         <button type="button" id="sowBtn">🌾 심은 대로</button>
-        <button type="button" id="todoBtn">✅ 할 일</button>
+        <button type="button" id="todoBtn"><svg class="tdlico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="17" rx="3.5"/><rect x="8.8" y="2.6" width="6.4" height="3.8" rx="1.6" fill="currentColor" stroke="none"/><path d="M8.6 13.4l2.4 2.4 4.6-4.9"/></svg> 할 일</button>
         <button type="button" id="prayReadBtn">🙏 기도 모아 읽기</button>
         <button type="button" id="icBtn">🙏 기도</button>
         <button type="button" id="ansBtn">🙌 기도 응답 연표</button>
@@ -25387,7 +25387,9 @@ var rdTimerOpen=(function(){
 .tdl-v{position:fixed;inset:0;z-index:900;background:#1B1A22;display:flex;flex-direction:column;color:#EDE9F7}
 .tdl-v[hidden]{display:none}
 .tdl-bar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 10px}
-.tdl-bar b{flex:1;font-size:18px}
+.tdl-bar b{flex:1;font-size:18px;display:flex;align-items:center;gap:9px}
+.tdl-hico{width:32px;height:32px;border-radius:10px;background:linear-gradient(160deg,#C9EFD0,#8FCB9B);color:#1F4A2A;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #5E9A6A,0 4px 8px rgba(0,0,0,.3)}
+.tdl-hico svg{width:20px;height:20px}
 .tdl-x{width:38px;height:38px;border-radius:50%;border:0;background:linear-gradient(180deg,#F7B9CF,#E58FB0);color:#3A1426;font-size:16px;box-shadow:0 3px 0 #9E5672,0 5px 8px rgba(0,0,0,.35)}
 .tdl-x:active{transform:translateY(2px);box-shadow:0 1px 0 #9E5672}
 .tdl-tabs{display:flex;gap:8px;padding:0 14px 10px}
@@ -25400,7 +25402,7 @@ var rdTimerOpen=(function(){
 .tdl-add:active{transform:translateY(2px);box-shadow:0 1px 0 #A8842A}
 .tdl-body{flex:1;overflow-y:auto;padding:0 14px calc(env(safe-area-inset-bottom,0px) + 24px)}
 .tdl-it{display:flex;align-items:center;gap:10px;background:#26243A;border:1px solid #3A3752;border-radius:14px;padding:10px 10px 10px 12px;margin-bottom:8px}
-.tdl-ck{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #8FCB9B;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;color:#14321C;font-size:16px;font-weight:700}
+.tdl-ck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #8FCB9B;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;color:#14321C;font-size:14px;font-weight:700}
 .tdl-it.done .tdl-ck{background:#8FCB9B}
 .tdl-t{flex:1;min-width:0;font-size:16px;line-height:1.45;word-break:keep-all;overflow-wrap:break-word;white-space:pre-wrap;user-select:none}
 .tdl-it.done .tdl-t{text-decoration:line-through;opacity:.5}
@@ -25468,7 +25470,7 @@ var rdTimerOpen=(function(){
   }
   function build(){
     v=document.createElement("div"); v.className="tdl-v"; v.hidden=true; v.setAttribute("role","dialog"); v.setAttribute("aria-label","할 일");
-    v.innerHTML='<div class="tdl-bar"><b>✅ 할 일</b><button type="button" class="tdl-x" aria-label="닫기">✕</button></div>'+
+    v.innerHTML='<div class="tdl-bar"><b><span class="tdl-hico">'+document.querySelector("#todoBtn svg").outerHTML+'</span>할 일</b><button type="button" class="tdl-x" aria-label="닫기">✕</button></div>'+
       '<div class="tdl-tabs"><button type="button" data-tab="t">오늘</button><button type="button" data-tab="m">내일</button></div>'+
       '<div class="tdl-new"><input class="tdl-in" maxlength="200" enterkeyhint="done" aria-label="새 할 일"><button type="button" class="tdl-add">추가</button></div>'+
       '<div class="tdl-body"></div>';
