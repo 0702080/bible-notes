@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261205m">
+<meta name="app-build" content="nb-20261205n">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -4474,6 +4474,7 @@ body.boardon .todaymini,body.boardon .bfilter,body.boardon .tadd,body.boardon .v
 .abggrid button span{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:10.5px;color:#fff;text-shadow:0 1px 3px #000}
 .abgrow{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13px;color:var(--muted)}
 .abgrow input[type=range]{flex:1;accent-color:var(--gold)}
+.abgrow>span{min-width:3.2em}.abgrow>span:last-child{text-align:right}
 .abgup{display:block;width:100%;margin-top:12px;padding:10px;border-radius:12px;border:1px dashed color-mix(in srgb,var(--gold) 50%,#3A3842);background:color-mix(in srgb,var(--gold) 8%,transparent);color:var(--gold);font-family:inherit;font-size:14px}
 .abgsheet{max-height:calc(100vh - 90px);overflow-y:auto;scrollbar-width:thin;width:380px}
 .abgsub{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 8px;font-size:13px;color:var(--ink)}
@@ -20894,9 +20895,12 @@ body .prd .prdedb .prdedok{font-weight:700}
     if(/^https:\/\/\S+\.(jpe?g|png|webp)(\?\S*)?$/i.test(t))return t;
     return "";
   }
-  function abgGet(){var o={}; try{o=JSON.parse(localStorage.getItem(ABG_KEY)||"{}")||{}}catch(e){} return {k:o.k||"default",dim:o.dim==null?null:+o.dim,url:o.url||""}}
+  function abgGet(){var o={}; try{o=JSON.parse(localStorage.getItem(ABG_KEY)||"{}")||{}}catch(e){} return {k:o.k||"default",dim:o.dim==null?null:+o.dim,url:o.url||"",blur:+o.blur||0}}
   function abgApply(){
     var el=$("appbg"); if(!el)return; var o=abgGet();
+    // 🌫 뿌옇게: blur + 가장자리가 비치지 않게 살짝 키움 (2026-12-05 사용자 요청)
+    var bl=Math.max(0,Math.min(24,o.blur||0)); el.style.filter=bl?"blur("+bl+"px)":""; el.style.transform=bl?"scale("+(1+bl*0.012).toFixed(3)+")":"";
+    var tp=$("abgTop"); if(tp){tp.style.filter=el.style.filter; tp.style.transform=el.style.transform}
     if(o.k==="default"&&o.dim==null){el.style.background="";return}   // 손대지 않았으면 원래 CSS 그대로
     var it=ABG_LIST.filter(function(x){return x.k===o.k})[0]||ABG_LIST[0], bg=it.bg;
     if(o.k==="photo"){var u=""; try{u=localStorage.getItem(ABG_PHOTO)||""}catch(e){} bg=u?'url("'+u+'") center/cover no-repeat':ABG_LIST[0].bg}
@@ -20913,6 +20917,7 @@ body .prd .prdedb .prdedok{font-weight:700}
       '<p class="abgsub">📷 Unsplash 사진 <a href="https://unsplash.com/ko" target="_blank" rel="noopener">더 찾아보기 ↗</a></p><div class="abggrid abgu"></div>'+
       '<div class="abgpaste"><input type="url" placeholder="Unsplash 사진 주소 붙여넣기" aria-label="사진 주소"><button type="button">적용</button></div>'+
       '<div class="abgrow"><span>밝게</span><input type="range" min="0" max="85" step="1" aria-label="배경 어둡기"><span>어둡게</span></div>'+
+      '<div class="abgrow abgblur"><span>또렷</span><input type="range" min="0" max="24" step="1" aria-label="배경 뿌옇게"><span>뿌옇게</span></div>'+
       '<button type="button" class="abgup">📷 내 사진 올리기</button><input type="file" accept="image/*" hidden>'+
       '<p class="abgnote">이 기기에만 저장돼요. 사진: Unsplash (무료 사진)</p>';
     var g=sh.querySelector(".abggrid"), hasPhoto=false; try{hasPhoto=!!localStorage.getItem(ABG_PHOTO)}catch(e){}
@@ -20935,6 +20940,8 @@ body .prd .prdedb .prdedok{font-weight:700}
     pi.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposing){e.preventDefault();pgo()}});
     var rg=sh.querySelector("input[type=range]"); rg.value=String(Math.round((o.dim==null?.38:o.dim)*100));
     rg.addEventListener("input",function(){abgSave({dim:+rg.value/100})});
+    var rb=sh.querySelector(".abgblur input"); rb.value=String(o.blur||0);
+    rb.addEventListener("input",function(){abgSave({blur:+rb.value})});
     g.addEventListener("click",function(e){var b=e.target.closest("button"); if(!b)return; sh.querySelectorAll(".abggrid button").forEach(function(x){x.classList.toggle("on",x===b)}); abgSave({k:b.dataset.k})});
     sh.querySelector(".abgx").addEventListener("click",function(){sh.remove()});
     var fi=sh.querySelector("input[type=file]");
@@ -25315,7 +25322,7 @@ body .prd .prdedb .prdedok{font-weight:700}
 function chk(){q=0; var t=f.getBoundingClientRect().top, on=t<=1&&window.scrollY>0;
   // 뒤 띠: 화면 배경(#appbg)을 그대로 한 장 더 겹쳐 찾기 칸 높이만큼만 잘라 보임 → 바탕과 똑같은 색·사진 (2026-11-11 사용자 요청)
   var tp=document.getElementById("abgTop"); if(!tp){tp=document.createElement("div"); tp.id="abgTop"; tp.setAttribute("aria-hidden","true"); document.body.insertBefore(tp,f.closest("main")||document.body.firstChild)}
-  if(on){var ab=document.getElementById("appbg"); if(ab&&!tp.classList.contains("on")){var cs=getComputedStyle(ab); ["backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundColor","filter"].forEach(function(k){tp.style[k]=cs[k]})}
+  if(on){var ab=document.getElementById("appbg"); if(ab&&!tp.classList.contains("on")){var cs=getComputedStyle(ab); ["backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundColor","filter","transform"].forEach(function(k){tp.style[k]=cs[k]})}
     var hb=Math.ceil(f.getBoundingClientRect().bottom-4); tp.style.clipPath="inset(0 0 calc(100% - "+hb+"px) 0)"}
   tp.classList.toggle("on",on); f.classList.toggle("fstuck",on)}
 window.addEventListener("scroll",function(){if(!q)q=requestAnimationFrame(chk)},{passive:true}); chk()})();
