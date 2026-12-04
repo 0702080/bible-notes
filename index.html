@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261205f">
+<meta name="app-build" content="nb-20261205g">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -25497,6 +25497,10 @@ var rdTimerOpen=(function(){
 .tdl-tabs button{flex:1;height:40px;border-radius:12px;border:1px solid #3E3B52;background:#26243A;color:#B9B3D6;font-size:15px}
 .tdl-tabs button.on{background:linear-gradient(180deg,#B9E6C1,#8FCB9B);color:#14321C;border-color:#8FCB9B;font-weight:700;box-shadow:0 3px 0 #5E9A6A}
 .tdl-tabs small{opacity:.75;margin-left:4px}
+.tdl-tabs button[data-tab="p"]{flex:.72}
+.tdl-new[hidden]{display:none}
+.tdl-h.tdl-day{color:#C9C3E8;font-size:13.5px;font-weight:700;margin:18px 4px 8px}
+.tdl-h.tdl-day:first-child{margin-top:4px}
 .tdl-new{display:flex;gap:8px;padding:0 28px 26px;margin:0}
 .tdl-in{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid #4A4664;background:#2A2840;color:#F3F0FF;font-size:16px;padding:0 12px;font-family:inherit}
 .tdl-add[hidden]{display:none!important}
@@ -25560,30 +25564,34 @@ body .icv .qbarbtns .prswap.icswap svg{width:17px;height:17px;filter:none}
   function tmr(){var d=new Date();d.setDate(d.getDate()+1);return dk(d)}
   function load(){try{var o=JSON.parse(localStorage.getItem(K)||"{}");if(!o||!Array.isArray(o.items))o={items:[]};return o}catch(e){return {items:[]}}}
   function save(o){
-    var lim=Date.now()-60*864e5; o.items=o.items.filter(function(x){return !x.done||(x.doneAt||0)>lim});
+    var lim=Date.now()-365*864e5; o.items=o.items.filter(function(x){return !x.done||(x.doneAt||0)>lim});
     try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}
   }
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function lists(o){
-    var T=today(), M=tmr(), a=[], b=[];
+    var T=today(), M=tmr(), a=[], b=[], c=[];
     o.items.forEach(function(x){
-      if(x.done){ if(dk(x.doneAt||0)===T&&x.d<=T)a.push(x); else if(x.d===M)b.push(x); }
+      if(x.done){ if(dk(x.doneAt||0)<T)c.push(x); else if(x.d<=T)a.push(x); else if(x.d===M)b.push(x); }
       else if(x.d<=T)a.push(x); else b.push(x);
     });
     function srt(L){return L.sort(function(p,q){return (p.done?1:0)-(q.done?1:0)||(p.done?(q.doneAt||0)-(p.doneAt||0):(p.o!=null?p.o:p.at||0)-(q.o!=null?q.o:q.at||0))})}
-    return {t:srt(a),m:srt(b)};
+    return {t:srt(a),m:srt(b),p:c.sort(function(p,q){return (q.doneAt||0)-(p.doneAt||0)})};
   }
   function draw(keepFocus){
     var o=load(), L=lists(o), T=today();
     var nt=L.t.filter(function(x){return !x.done}).length, nm=L.m.filter(function(x){return !x.done}).length;
     v.querySelector('[data-tab="t"]').innerHTML='오늘<small>'+nt+'</small>';
     v.querySelector('[data-tab="m"]').innerHTML='내일<small>'+nm+'</small>';
+    v.querySelector('[data-tab="p"]').innerHTML='지난<small>'+L.p.length+'</small>';
+    v.querySelector(".tdl-new").hidden=tab==="p";
     v.querySelectorAll(".tdl-tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===tab)});
     v.querySelector(".tdl-in").placeholder=tab==="t"?"오늘 할 일을 적어요":"내일 할 일을 적어요";
     var arr=L[tab], h="", doneHd=false;
-    if(!arr.length)h='<div class="tdl-empty">'+(tab==="t"?"오늘 할 일이 없어요 🙂":"내일 할 일이 없어요")+'</div>';
+    if(!arr.length)h='<div class="tdl-empty">'+(tab==="t"?"오늘 할 일이 없어요 🙂":tab==="m"?"내일 할 일이 없어요":"지난날 끝낸 일이 아직 없어요")+'</div>';
+    var lastDay="", WD="일월화수목금토";
     arr.forEach(function(x){
-      if(x.done&&!doneHd){doneHd=true;h+='<div class="tdl-h">✓ 끝낸 일</div>'}
+      if(tab==="p"){var dd=dk(x.doneAt||0); if(dd!==lastDay){lastDay=dd; var dt=new Date(x.doneAt||0); h+='<div class="tdl-h tdl-day">'+(dt.getMonth()+1)+'월 '+dt.getDate()+'일 ('+WD[dt.getDay()]+')</div>'}}
+      else if(x.done&&!doneHd){doneHd=true;h+='<div class="tdl-h">✓ 끝낸 일</div>'}
       var old=(!x.done&&x.d<T)?'<span class="tdl-old">'+(+x.d.slice(5,7))+'/'+(+x.d.slice(8))+'부터 미룬 일</span>':'';
       h+='<div class="tdl-it'+(x.done?' done':'')+'" data-id="'+x.id+'">'+
         '<button type="button" class="tdl-ck" data-a="ck" aria-label="'+(x.done?'완료 취소':'완료')+'">'+(x.done?'✓':'')+'</button>'+
@@ -25607,7 +25615,7 @@ body .icv .qbarbtns .prswap.icswap svg{width:17px;height:17px;filter:none}
   function build(){
     v=document.createElement("div"); v.className="tdl-v"; v.hidden=true; v.setAttribute("role","dialog"); v.setAttribute("aria-label","할 일");
     v.innerHTML='<div class="tdl-bar"><b><span class="tdl-hico">'+document.querySelector("#todoBtn svg").outerHTML+'</span>할 일</b><button type="button" class="tdl-x" aria-label="닫기">✕</button></div>'+
-      '<div class="tdl-tabs"><button type="button" data-tab="t">오늘</button><button type="button" data-tab="m">내일</button></div>'+
+      '<div class="tdl-tabs"><button type="button" data-tab="p">지난</button><button type="button" data-tab="t">오늘</button><button type="button" data-tab="m">내일</button></div>'+
       '<form class="tdl-new" autocomplete="off"><input class="tdl-in" maxlength="200" enterkeyhint="done" aria-label="새 할 일"><button type="submit" class="tdl-add" hidden>추가</button></form>'+
       '<div class="tdl-body"></div>';
     document.body.appendChild(v);
@@ -25684,7 +25692,7 @@ body .icv .qbarbtns .prswap.icswap svg{width:17px;height:17px;filter:none}
     var willDone=!it.classList.contains("done"), red=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
     function commit(){
       var before={}; v.querySelectorAll(".tdl-body .tdl-it").forEach(function(n){before[n.dataset.id]=n.getBoundingClientRect().top});
-      upd(id,function(x){x.done=!x.done;x.doneAt=x.done?Date.now():0;if(!x.done&&x.d<today()&&tab==="t")x.d=today()}); draw();
+      upd(id,function(x){x.done=!x.done;x.doneAt=x.done?Date.now():0;if(!x.done&&x.d<today()&&tab!=="m")x.d=today()}); draw();
       if(red||!Element.prototype.animate){ckBusy=false;return}
       var hd=v.querySelector(".tdl-body .tdl-h"); if(hd&&willDone)hd.animate([{opacity:0,transform:"translateY(-6px)"},{opacity:1,transform:"none"}],{duration:380,easing:"ease-out"});
       v.querySelectorAll(".tdl-body .tdl-it").forEach(function(n){var b=before[n.dataset.id]; if(b==null)return; var dy=b-n.getBoundingClientRect().top;
