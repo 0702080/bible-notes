@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261204o">
+<meta name="app-build" content="nb-20261204p">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -15605,17 +15605,26 @@ body .prd .prdedb .prdedok{font-weight:700}
   function srmShotsGallery(files,title){
     var old=document.querySelector(".srmgal"); if(old)old.remove();
     var g=document.createElement("div"); g.className="srmgal"; g.setAttribute("role","dialog"); g.setAttribute("aria-label","설교 메모 그림 저장");
-    g.innerHTML='<div class="sgbar"><b></b><button type="button" class="srmpgb sgall">⬇ 모두 저장</button><button type="button" class="srmpgb sgx">닫기</button></div><p class="sghint">한 장씩 ‘이 쪽 저장’을 누르거나, 그림을 꾹 눌러 ‘이미지 저장’ · 갤러리 › Download</p><div class="sglist"></div>';
+    g.innerHTML='<div class="sgbar"><b></b><button type="button" class="srmpgb sgall">⬇ '+(files.length>1?files.length+"장 모두 저장":"저장")+'</button></div><div class="sglist"></div>';   // 윗줄 단추 하나: 누르면 모두 저장하고 닫힘 · 두 손가락으로 오므리면 닫힘 (2026-12-04 사용자 요청)
     g.querySelector("b").textContent="📷 "+title+" · "+files.length+"장";
     var urls=[], list=g.querySelector(".sglist");
-    files.forEach(function(f,i){var u=URL.createObjectURL(f); urls.push(u); var it=document.createElement("div"); it.className="sgit"; var im=document.createElement("img"); im.src=u; im.alt=(i+1)+"쪽"; it.appendChild(im); var b=document.createElement("button"); b.type="button"; b.className="srmpgb sgone"; b.dataset.i=i; b.textContent="⬇ "+(i+1)+"쪽 저장"; it.appendChild(b); list.appendChild(it)});
+    files.forEach(function(f,i){var u=URL.createObjectURL(f); urls.push(u); var it=document.createElement("div"); it.className="sgit"; var im=document.createElement("img"); im.src=u; im.alt=(i+1)+"쪽"; it.appendChild(im); list.appendChild(it)});
     function dl(i){var a=document.createElement("a"); a.href=urls[i]; a.download=files[i].name; document.body.appendChild(a); a.click(); setTimeout(function(){a.remove()},1000)}
     g.addEventListener("click",function(e){
       var b=e.target.closest("button"); if(!b)return;
       if(b.classList.contains("sgx")){urls.forEach(function(u){URL.revokeObjectURL(u)}); g.remove(); return}
       if(b.classList.contains("sgone")){dl(+b.dataset.i); b.textContent="✓ "+(+b.dataset.i+1)+"쪽 저장함"; return}
-      if(b.classList.contains("sgall")){files.forEach(function(f,i){setTimeout(function(){dl(i)},i*600)}); toast("차례로 내려받아요 · 막히면 한 장씩 눌러 주세요")}
+      if(b.classList.contains("sgall")){files.forEach(function(f,i){setTimeout(function(){dl(i)},i*600)}); toast(files.length+"장 저장했어요 📷 (갤러리 › Download)"); setTimeout(shut,files.length*600+300)}
     });
+    function shut(){if(!g.isConnected)return; g.remove(); setTimeout(function(){urls.forEach(function(u){URL.revokeObjectURL(u)})},3000)}
+    /* 🤏 두 손가락으로 오므리면 닫고 목록으로 */
+    var pz=null;
+    function pd(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)}
+    g.addEventListener("touchstart",function(e){if(e.touches.length===2){pz={d:pd(e.touches),r:1}}},{passive:true});
+    g.addEventListener("touchmove",function(e){if(!pz||e.touches.length!==2)return; e.preventDefault(); pz.r=pd(e.touches)/pz.d; var k=Math.max(.6,Math.min(1,pz.r)); g.style.transition="none"; g.style.transform="scale("+k+")"; g.style.opacity=String(.3+.7*(k-.6)/.4)},{passive:false});
+    g.addEventListener("touchend",function(){if(!pz)return; var r=pz.r; pz=null;
+      if(r<.62){g.style.transition="transform .22s ease,opacity .22s ease"; g.style.transform="scale(.7)"; g.style.opacity="0"; setTimeout(shut,230)}
+      else{g.style.transition="transform .2s ease,opacity .2s ease"; g.style.transform=""; g.style.opacity=""}});
     document.body.appendChild(g);
   }
   function srmShotsSave(files,title){
