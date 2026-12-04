@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261204q">
+<meta name="app-build" content="nb-20261204r">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -9566,7 +9566,7 @@ body .prd .prdedb .prdedok{font-weight:700}
       cb.hidden=false;
       var gb=ta.nextElementSibling, inBar=false;   /* 📋를 아래 크기 조절 줄 오른쪽에 — 말씀 카드 기도문(2026-12-03), 모든 글 칸으로 넓힘(2026-12-03 사용자 요청) */
       if(cb._gb&&cb._gb!==gb){cb._gb.classList.remove("hascpy"); cb._gb=null}
-      if(gb&&gb.classList.contains("tagripbar")){if(!gb.classList.contains("hascpy")){gb.classList.add("hascpy"); cb._gb=gb} var br=gb.getBoundingClientRect(); if(br.height&&br.top>=0&&br.bottom<=innerHeight){inBar=true; cb.classList.add("inbar"); cb.style.left=(br.right-10-34)+"px"; cb.style.top=(br.top+(br.height-34)/2-2)+"px"}}
+      if(gb&&gb.classList.contains("tagripbar")){if(!gb.classList.contains("hascpy")){gb.classList.add("hascpy"); cb._gb=gb} var br=gb.getBoundingClientRect(), vh=Math.min(innerHeight,(window.visualViewport&&visualViewport.height)||innerHeight); if(br.height&&br.top>=0&&br.top+22<=vh){inBar=true; cb.classList.add("inbar"); cb.style.left=(br.right-10-34)+"px"; cb.style.top=Math.min(br.top+(br.height-34)/2-2,vh-38)+"px"}}   /* 줄 아래끝이 키보드에 조금 걸려도 줄 안에 — 46px로 커진 줄이 화면 밖으로 넘쳐 칸 안으로 되돌아가던 것 (2026-12-04 사용자 요청: 🙏 기도 고치기) */
       if(inBar){if(window.__cpyMoved)window.__cpyMoved(); return}
       cb.classList.remove("inbar"); if(cb._gb){cb._gb.classList.remove("hascpy"); cb._gb=null}
       var cs=getComputedStyle(ta), sbw=Math.max(0,ta.offsetWidth-ta.clientWidth-(parseFloat(cs.borderLeftWidth)||0)-(parseFloat(cs.borderRightWidth)||0));
