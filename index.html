@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261204j">
+<meta name="app-build" content="nb-20261204k">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -25476,6 +25476,13 @@ var rdTimerOpen=(function(){
       '<div class="tdl-body"></div>';
     document.body.appendChild(v);
     v.querySelector(".tdl-x").addEventListener("click",close);
+    /* 🤏 두 손가락으로 오므리면 닫고 첫 화면으로 (2026-12-04 사용자 요청) */
+    var pz=null; function pd(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)}
+    v.addEventListener("touchstart",function(e){if(e.touches.length===2){pz={d:pd(e.touches),r:1};v.style.transition="none"}},{passive:true});
+    v.addEventListener("touchmove",function(e){if(!pz||e.touches.length!==2)return; e.preventDefault(); pz.r=Math.min(1,pd(e.touches)/pz.d); v.style.transform="scale("+(0.85+0.15*pz.r)+")"; v.style.opacity=String(0.4+0.6*pz.r)},{passive:false});
+    v.addEventListener("touchend",function(e){if(!pz||e.touches.length>1)return; var r=pz.r; pz=null; v.style.transition="transform .22s ease,opacity .22s ease";
+      if(r<0.62){v.style.transform="scale(.7)";v.style.opacity="0";setTimeout(function(){close();v.style.transition="";v.style.transform="";v.style.opacity=""},220)}
+      else{v.style.transform="";v.style.opacity="";setTimeout(function(){v.style.transition=""},230)}});
     v.querySelector(".tdl-add").addEventListener("mousedown",function(e){e.preventDefault()});
     v.querySelector(".tdl-add").addEventListener("click",add);
     v.querySelector(".tdl-in").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposing){e.preventDefault();add()}});
