@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261205k">
+<meta name="app-build" content="nb-20261205l">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -25719,32 +25719,32 @@ body .icv .qbarbtns .prswap.icswap svg{width:17px;height:17px;filter:none}
       var before={}; v.querySelectorAll(".tdl-body .tdl-it").forEach(function(n){before[n.dataset.id]=n.getBoundingClientRect().top});
       var o=load(); o.items.forEach(function(x){if(ids.indexOf(x.id)>=0){mut(x);x.u=Date.now()}}); save(o); draw();
       if(red||!Element.prototype.animate){ckBusy=false;return}
-      var hd=v.querySelector(".tdl-body .tdl-h"); if(hd&&willDone)hd.animate([{opacity:0,transform:"translateY(-6px)"},{opacity:1,transform:"none"}],{duration:380,easing:"ease-out"});
+      var hd=v.querySelector(".tdl-body .tdl-h"); if(hd&&willDone)hd.animate([{opacity:0,transform:"translateY(-6px)"},{opacity:1,transform:"none"}],{duration:260,easing:"ease-out"});
       v.querySelectorAll(".tdl-body .tdl-it").forEach(function(n){var b=before[n.dataset.id]; if(b==null)return; var dy=b-n.getBoundingClientRect().top;
         if(ids.indexOf(n.dataset.id)>=0){
           n.style.zIndex="3"; n.style.position="relative";
-          n.animate([{transform:"translateY("+dy+"px) scale(1.04)",boxShadow:"0 14px 30px rgba(0,0,0,.55)"},{transform:"translateY("+(dy*0.35)+"px) scale(1.06) rotate("+(willDone?-1.2:1.2)+"deg)",boxShadow:"0 18px 34px rgba(0,0,0,.6)",offset:.45},{transform:"none",boxShadow:"0 0 0 rgba(0,0,0,0)"}],{duration:Math.min(780,420+Math.abs(dy)*.6),easing:"cubic-bezier(.34,1.32,.5,1)"}).onfinish=function(){n.style.zIndex="";n.style.position=""};
-          if(willDone)n.animate([{background:"#2F4A38"},{background:"#26243A"}],{duration:900,easing:"ease-out"});
-        } else if(Math.abs(dy)>1){n.animate([{transform:"translateY("+dy+"px)"},{transform:"none"}],{duration:520,easing:"cubic-bezier(.34,1.45,.55,1)",delay:40})}
+          n.animate([{transform:"translateY("+dy+"px) scale(1.04)",boxShadow:"0 14px 30px rgba(0,0,0,.55)"},{transform:"translateY("+(dy*0.35)+"px) scale(1.06) rotate("+(willDone?-1.2:1.2)+"deg)",boxShadow:"0 18px 34px rgba(0,0,0,.6)",offset:.45},{transform:"none",boxShadow:"0 0 0 rgba(0,0,0,0)"}],{duration:Math.min(480,260+Math.abs(dy)*.35),easing:"cubic-bezier(.34,1.32,.5,1)"}).onfinish=function(){n.style.zIndex="";n.style.position=""};
+          if(willDone)n.animate([{background:"#2F4A38"},{background:"#26243A"}],{duration:600,easing:"ease-out"});
+        } else if(Math.abs(dy)>1){n.animate([{transform:"translateY("+dy+"px)"},{transform:"none"}],{duration:340,easing:"cubic-bezier(.34,1.45,.55,1)",delay:20})}
       });
-      setTimeout(function(){ckBusy=false},300);
+      setTimeout(function(){ckBusy=false},180);
   }
   function ckRest(it,willDone,commit){
     var ck=it.querySelector(".tdl-ck"), tt=it.querySelector(".tdl-t");
     try{navigator.vibrate&&navigator.vibrate(willDone?[14,40,22]:12)}catch(e){}
     if(willDone){
       ck.style.background="#8FCB9B"; ck.textContent="✓";
-      ck.animate([{transform:"scale(.6)"},{transform:"scale(1.45)",offset:.45},{transform:"scale(.9)",offset:.75},{transform:"scale(1)"}],{duration:420,easing:"ease-out"});
+      ck.animate([{transform:"scale(.6)"},{transform:"scale(1.45)",offset:.45},{transform:"scale(.9)",offset:.75},{transform:"scale(1)"}],{duration:260,easing:"ease-out"});
       var ring=document.createElement("span"); ring.className="tdl-ring"; ck.appendChild(ring);
-      ring.animate([{transform:"scale(.6)",opacity:.9},{transform:"scale(2.4)",opacity:0}],{duration:520,easing:"ease-out"}).onfinish=function(){ring.remove()};
+      ring.animate([{transform:"scale(.6)",opacity:.9},{transform:"scale(2.4)",opacity:0}],{duration:340,easing:"ease-out"}).onfinish=function(){ring.remove()};
       if(tt){var ln=document.createElement("span"); ln.className="tdl-strike"; tt.appendChild(ln);
-        ln.animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}],{duration:300,delay:120,easing:"cubic-bezier(.6,0,.3,1)",fill:"forwards"});
-        tt.animate([{opacity:1},{opacity:.55}],{duration:300,delay:160,fill:"forwards"})}
-      setTimeout(commit,480);
+        ln.animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}],{duration:180,delay:50,easing:"cubic-bezier(.6,0,.3,1)",fill:"forwards"});
+        tt.animate([{opacity:1},{opacity:.55}],{duration:180,delay:70,fill:"forwards"})}
+      setTimeout(commit,260);
     } else {
-      ck.animate([{transform:"scale(1)"},{transform:"scale(.7)",offset:.4},{transform:"scale(1.15)",offset:.75},{transform:"scale(1)"}],{duration:320,easing:"ease-out"});
+      ck.animate([{transform:"scale(1)"},{transform:"scale(.7)",offset:.4},{transform:"scale(1.15)",offset:.75},{transform:"scale(1)"}],{duration:200,easing:"ease-out"});
       ck.style.background="transparent"; ck.textContent="";
-      setTimeout(commit,240);
+      setTimeout(commit,140);
     }
   }
   function close(){if(!v||v.hidden)return; if(editId)editDone(); v.hidden=true; document.body.style.overflow=""}
