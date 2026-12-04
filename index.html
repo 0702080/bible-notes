@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261204x">
+<meta name="app-build" content="nb-20261204y">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -25586,15 +25586,32 @@ body .icv .qbarbtns .prswap.icswap svg{width:17px;height:17px;filter:none}
 (function(){
   if(!window.MutationObserver)return;
   function mk(cls,orig){var b=document.createElement("button"); b.type="button"; b.className="icpx "+cls; b.textContent=orig.textContent;
-    function fire(){if(!orig.isConnected)return; orig.click(); if(orig.isConnected)b.textContent=orig.textContent}
+    function fire(){
+      if(b._say){   // 짧은 말씀·한 마디 고치기: 칸에서 먼저 나가야 저장이 그대로 됨 — 다시 그려졌으면 새 단추로
+        var sel=b._say, isDel=sel===".saydelx";
+        if(!isDel){var ae=document.activeElement; if(ae&&ae.blur&&ae!==document.body)ae.blur()}
+        if(!orig.isConnected)orig=document.querySelector(".saysheet .sayform "+sel); if(!orig)return;
+        orig.click(); if(isDel&&orig.isConnected){b.textContent=orig.textContent; b.classList.toggle("sure",orig.classList.contains("sure")); var o=orig; setTimeout(function(){if(o.isConnected){b.textContent=o.textContent; b.classList.toggle("sure",o.classList.contains("sure"))}},3050)}
+        return}
+      if(!orig.isConnected)return; orig.click(); if(orig.isConnected)b.textContent=orig.textContent}
     b.addEventListener("mousedown",function(e){e.preventDefault(); e.stopPropagation()});   // 기도문 칸에서 나가지 않게
     b.addEventListener("touchstart",function(e){e.stopPropagation(); if(e.cancelable)e.preventDefault(); b.classList.add("prs")},{passive:false});
     b.addEventListener("touchmove",function(e){e.stopPropagation()},{passive:true});
     b.addEventListener("touchend",function(e){e.stopPropagation(); if(e.cancelable)e.preventDefault(); b.classList.remove("prs"); fire()});
     b.addEventListener("click",function(e){e.stopPropagation(); fire()});
     return b}
+  function hookSay(gp,ta){   /* 📖 짧은 말씀·한 마디 고치기: 🗑은 줄 왼쪽, 취소·저장은 📋 왼쪽 (2026-12-04 사용자 요청) */
+    var f=ta.closest(".sayform"); if(!f||gp.querySelector(".icpx"))return;
+    var ok=f.querySelector(".saysave"), can=f.querySelector(".saycancel:not(.saycpy):not(.saydelx)"), del=f.querySelector(".saydelx"); if(!ok||!can)return;
+    gp.classList.add("icbtnbar","saybtnbar"); if(!del)gp.classList.add("icnodel");
+    if(del){var L=document.createElement("span"); L.className="icpxl"; var d=mk("icpxdel saypxdel",del); d._say=".saydelx"; L.appendChild(d); gp.appendChild(L)}
+    var R=document.createElement("span"); R.className="icpxr"; var c=mk("icpxcan",can), o=mk("icpxok saypxok",ok); c._say=".saycancel:not(.saycpy):not(.saydelx)"; o._say=".saysave"; R.appendChild(c); R.appendChild(o); gp.appendChild(R);
+    f.classList.add("saybarbtn"); gp._icf=f; gp._cls="saybarbtn";
+    if(window.__cpyPlace)setTimeout(window.__cpyPlace,0);
+  }
   function hook(gp){
-    var ta=gp.previousElementSibling; if(!ta||!ta.classList||!ta.classList.contains("icfm"))return;
+    var ta=gp.previousElementSibling; if(ta&&ta.classList&&ta.classList.contains("sayt")&&!ta.classList.contains("sayhid")&&ta.closest(".saysheet .sayform")){hookSay(gp,ta); return}
+    if(!ta||!ta.classList||!ta.classList.contains("icfm"))return;
     var f=ta.closest(".icform"); if(!f||gp.querySelector(".icpx"))return;
     var bt=f.querySelector(".icfbtn"); if(!bt)return;
     var del=bt.querySelector(".icdel"), can=bt.querySelector(".iccancel"), ok=bt.querySelector(".icok"); if(!can||!ok)return;
@@ -25606,12 +25623,18 @@ body .icv .qbarbtns .prswap.icswap svg{width:17px;height:17px;filter:none}
   }
   new MutationObserver(function(ms){ms.forEach(function(m){
     m.addedNodes.forEach(function(n){if(n.nodeType===1&&n.classList.contains("tagripbar"))hook(n)});
-    m.removedNodes.forEach(function(n){if(n.nodeType===1&&n._icf){n._icf.classList.remove("icbarbtn")}});
+    m.removedNodes.forEach(function(n){if(n.nodeType===1&&n._icf){n._icf.classList.remove(n._cls||"icbarbtn")}});
   })}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 <style>
 .icform.icbarbtn>.icfbtn{display:none!important}
+.sayform.saybarbtn .saysave,.sayform.saybarbtn .saycancel:not(.saycpy),.sayform.saybarbtn .saydelx{display:none!important}
+.tagripbar.saybtnbar .saypxdel{min-width:30px;padding:0 9px!important;background:color-mix(in srgb,var(--pink) 18%,#2A2026) linear-gradient(180deg,rgba(255,255,255,.2),rgba(0,0,0,.26))!important;border:1px solid color-mix(in srgb,var(--pink) 45%,#3A2A32)!important;color:var(--pink)!important}
+.tagripbar.saybtnbar .saypxdel.sure{background:color-mix(in srgb,var(--pink) 70%,#2A2026)!important;color:#2A0F1A!important}
+.tagripbar.saybtnbar .saypxok{background:var(--gold) linear-gradient(180deg,rgba(255,255,255,.28),rgba(0,0,0,.2))!important;border:1px solid color-mix(in srgb,var(--gold) 70%,#000)!important;color:#2A1E08!important}
+.tagripbar.saybtnbar i{margin-left:62px}
+.tagripbar.saybtnbar.icnodel i{margin-left:24px}
 .tagripbar.icbtnbar{height:46px!important;justify-content:flex-start!important}
 .tagripbar.icbtnbar i{width:34px!important;margin-left:98px}   /* 끌기 막대는 지우기와 취소 사이에 */
 .tagripbar.icbtnbar.icnodel i{margin-left:24px}
