@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261204m">
+<meta name="app-build" content="nb-20261204n">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -25414,6 +25414,11 @@ var rdTimerOpen=(function(){
 .tdl-mv:active,.tdl-del:active{transform:translateY(2px);box-shadow:0 1px 0 #17161F}
 .tdl-h{font-size:13px;color:#9C96BC;margin:16px 4px 8px}
 .tdl-empty{text-align:center;color:#8E89AA;padding:36px 0;font-size:15px}
+.tdl-it{position:relative;touch-action:pan-y}
+.tdl-it.tdl-swarm{border-color:#F28BAE;background:#3A2232}
+.tdl-undo{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%);z-index:901;display:flex;align-items:center;gap:12px;background:#2E2B42;border:1px solid #4A4664;border-radius:22px;padding:8px 8px 8px 16px;color:#EDE9F7;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.45);white-space:nowrap}
+.tdl-undo[hidden]{display:none}
+.tdl-undo button{height:32px;padding:0 14px;border-radius:16px;border:0;background:linear-gradient(180deg,#FFE08A,#F2C14E);color:#3A2A00;font-weight:700;font-size:13.5px;box-shadow:0 3px 0 #A8842A}
 </style>
 <script>
 /* ✅ 할 일: 오늘·내일 할 일 목록 (2026-12-04 사용자 요청) — 저장 bible-todo {items:[{id,t,d,done,doneAt,at}]}, 이 기기만 */
@@ -25476,6 +25481,22 @@ var rdTimerOpen=(function(){
       '<div class="tdl-body"></div>';
     document.body.appendChild(v);
     v.querySelector(".tdl-x").addEventListener("click",close);
+    /* ← 왼쪽으로 밀면 지우기 (2026-12-04 사용자 요청) — 되돌리기 6초 */
+    var sw=null, swAt=0, undoT=0, lastDel=null, ub=document.createElement("div");
+    ub.className="tdl-undo"; ub.hidden=true; ub.innerHTML='<span>🗑 지웠어요</span><button type="button">↩ 되돌리기</button>'; v.appendChild(ub);
+    ub.querySelector("button").addEventListener("click",function(){if(!lastDel)return; var o=load(); o.items.push(lastDel); save(o); lastDel=null; ub.hidden=true; draw()});
+    function delSwiped(id){var o=load(); lastDel=null; o.items=o.items.filter(function(x){if(x.id===id){lastDel=x;return false}return true}); save(o); delId=""; draw();
+      ub.hidden=false; clearTimeout(undoT); undoT=setTimeout(function(){ub.hidden=true;lastDel=null},6000)}
+    v.addEventListener("touchstart",function(e){var it=e.target.closest(".tdl-it"); if(!it||e.touches.length!==1||editId||e.target.closest("input"))return;
+      sw={it:it,x:e.touches[0].clientX,y:e.touches[0].clientY,dx:0,lock:0}},{passive:true});
+    v.addEventListener("touchmove",function(e){if(!sw||e.touches.length!==1)return; var dx=e.touches[0].clientX-sw.x, dy=e.touches[0].clientY-sw.y;
+      if(!sw.lock){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.5)sw.lock=1; else if(Math.abs(dy)>10){sw=null;return} else return}
+      e.preventDefault(); sw.dx=Math.min(0,dx); sw.it.style.transition="none"; sw.it.style.transform="translateX("+sw.dx+"px)"; sw.it.classList.toggle("tdl-swarm",sw.dx<-100)},{passive:false});
+    v.addEventListener("touchend",function(){if(!sw)return; var s0=sw; sw=null; if(!s0.lock)return; swAt=Date.now(); var it=s0.it;
+      it.style.transition="transform .22s ease,opacity .22s ease";
+      if(s0.dx<-100){it.style.transform="translateX(-110%)";it.style.opacity="0";try{navigator.vibrate&&navigator.vibrate(18)}catch(e){} setTimeout(function(){delSwiped(it.dataset.id)},200)}
+      else{it.style.transform="";it.classList.remove("tdl-swarm")}});
+    v.addEventListener("click",function(e){if(Date.now()-swAt<400&&e.target.closest(".tdl-it")){e.stopPropagation();e.preventDefault()}},true);
     /* 🤏 두 손가락으로 오므리면 닫고 첫 화면으로 (2026-12-04 사용자 요청) */
     var pz=null; function pd(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)}
     v.addEventListener("touchstart",function(e){if(e.touches.length===2){pz={d:pd(e.touches),r:1};v.style.transition="none"}},{passive:true});
