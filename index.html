@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261204r">
+<meta name="app-build" content="nb-20261204t">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -25549,4 +25549,50 @@ body .prswap:active{transform:translateY(3px);box-shadow:0 0 0 #6E67A3,0 2px 4px
   window.closeTodo=close;
 })();
 </script>
+<script>
+/* 🙏 기도 고치기: 지우기·취소·저장을 기도문 칸 아래 크기 조절 줄 안으로 (2026-12-04 사용자 요청) — 줄 왼쪽에 지우기, 📋 왼쪽에 취소·저장.
+   진짜 단추(.icfbtn)는 그대로 두고 숨김, 줄 안 단추는 누르면 진짜 단추를 대신 누름. 줄이 떨어지면(칸에서 나가면) 진짜 단추가 다시 보임 */
+(function(){
+  if(!window.MutationObserver)return;
+  function mk(cls,orig){var b=document.createElement("button"); b.type="button"; b.className="icpx "+cls; b.textContent=orig.textContent;
+    function fire(){if(!orig.isConnected)return; orig.click(); if(orig.isConnected)b.textContent=orig.textContent}
+    b.addEventListener("mousedown",function(e){e.preventDefault(); e.stopPropagation()});   // 기도문 칸에서 나가지 않게
+    b.addEventListener("touchstart",function(e){e.stopPropagation(); if(e.cancelable)e.preventDefault(); b.classList.add("prs")},{passive:false});
+    b.addEventListener("touchmove",function(e){e.stopPropagation()},{passive:true});
+    b.addEventListener("touchend",function(e){e.stopPropagation(); if(e.cancelable)e.preventDefault(); b.classList.remove("prs"); fire()});
+    b.addEventListener("click",function(e){e.stopPropagation(); fire()});
+    return b}
+  function hook(gp){
+    var ta=gp.previousElementSibling; if(!ta||!ta.classList||!ta.classList.contains("icfm"))return;
+    var f=ta.closest(".icform"); if(!f||gp.querySelector(".icpx"))return;
+    var bt=f.querySelector(".icfbtn"); if(!bt)return;
+    var del=bt.querySelector(".icdel"), can=bt.querySelector(".iccancel"), ok=bt.querySelector(".icok"); if(!can||!ok)return;
+    gp.classList.add("icbtnbar"); if(!del)gp.classList.add("icnodel");
+    if(del){var L=document.createElement("span"); L.className="icpxl"; L.appendChild(mk("icpxdel",del)); gp.appendChild(L)}
+    var R=document.createElement("span"); R.className="icpxr"; R.appendChild(mk("icpxcan",can)); R.appendChild(mk("icpxok",ok)); gp.appendChild(R);
+    f.classList.add("icbarbtn"); gp._icf=f;
+    if(window.__cpyPlace)setTimeout(window.__cpyPlace,0);
+  }
+  new MutationObserver(function(ms){ms.forEach(function(m){
+    m.addedNodes.forEach(function(n){if(n.nodeType===1&&n.classList.contains("tagripbar"))hook(n)});
+    m.removedNodes.forEach(function(n){if(n.nodeType===1&&n._icf){n._icf.classList.remove("icbarbtn")}});
+  })}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<style>
+.icform.icbarbtn>.icfbtn{display:none!important}
+.tagripbar.icbtnbar{height:46px!important;justify-content:flex-start!important}
+.tagripbar.icbtnbar i{width:34px!important;margin-left:98px}   /* 끌기 막대는 지우기와 취소 사이에 */
+.tagripbar.icbtnbar.icnodel i{margin-left:24px}
+.tagripbar .icpxl,.tagripbar .icpxr{position:absolute;top:50%;transform:translateY(-50%);display:flex;gap:6px;align-items:center}
+.tagripbar .icpxl{left:10px}
+.tagripbar .icpxr{right:10px}
+.tagripbar.hascpy .icpxr{right:54px}
+.tagripbar .icpx{height:30px;padding:0 12px;border-radius:15px;font-size:12.5px;font-weight:700;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -2px 0 rgba(0,0,0,.28),0 3px 0 rgba(0,0,0,.42),0 4px 8px rgba(0,0,0,.36)!important;transition:transform .08s,box-shadow .08s}
+.tagripbar .icpxdel{background:color-mix(in srgb,var(--orange) 16%,#2A2420) linear-gradient(180deg,rgba(255,255,255,.2),rgba(0,0,0,.26))!important;border:1px solid color-mix(in srgb,var(--orange) 50%,#3A2E26)!important;color:var(--orange)!important}
+.tagripbar .icpxcan{background:#2A2933 linear-gradient(180deg,rgba(255,255,255,.2),rgba(0,0,0,.26))!important;border:1px solid #45434F!important;color:#C9C3D6!important}
+.tagripbar .icpxok{background:var(--sky) linear-gradient(180deg,rgba(255,255,255,.2),rgba(0,0,0,.26))!important;border:1px solid color-mix(in srgb,var(--sky) 70%,#000)!important;color:#0E1F2B!important}
+.tagripbar .icpx:active,.tagripbar .icpx.prs{transform:translateY(3px);box-shadow:inset 0 2px 4px rgba(0,0,0,.4)!important}
+</style>
 </body></html>
