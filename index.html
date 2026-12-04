@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261205b">
+<meta name="app-build" content="nb-20261205c">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -25231,6 +25231,57 @@ body .prd .prdedb .prdedok{font-weight:700}
     });
     if(cw)cw.done();
   }
+  /* 🤏 모든 창: 두 손가락으로 오므리면(62% 아래) 창이 작아지고 흐려지며 따라오다 닫히고 첫 화면으로, 덜 오므리면 제자리 (2026-12-05 사용자 요청)
+     암송 코치·설교 메모·달력·할 일·그림 보기는 따로 처리. 펼친 기도 카드·악보 크게 보기·연결 지도처럼 두 손가락을 따로 쓰는 곳은 뺌 */
+  (function(){
+    function W(){var L=[];
+      function add(el,fn,skip){if(el&&!el.hidden&&el.isConnected)L.push({el:el,fn:fn,skip:skip})}
+      try{add(say,closeSay)}catch(e){}
+      try{add(icv,closeIntercede,function(){return !!icv.querySelector(".icp.open,.icform")})}catch(e){}
+      try{add(prd,closePrayRead)}catch(e){}
+      try{add(hym,function(){var b=hym.querySelector(".hymclose"); if(b)b.click()},function(t){return !!(t.closest&&t.closest(".hymzoom"))})}catch(e){}
+      try{add(dl,closeDaily)}catch(e){}
+      try{add(ld,closeLedger)}catch(e){}
+      try{add(sw,closeSow)}catch(e){}
+      try{add(ans,closeAnswers)}catch(e){}
+      try{add(SMV,closeSmart)}catch(e){}
+      try{add(rmv,closeRemind)}catch(e){}
+      try{add(chm,closeChMem)}catch(e){}
+      try{add(rq,closeRecall)}catch(e){}
+      try{add(mq,closeMedq)}catch(e){}
+      try{add(wk,closeWeek)}catch(e){}
+      try{add(rd,closeReader)}catch(e){}
+      try{add(er,closeEssayReader)}catch(e){}
+      try{add(lc,closeLoci)}catch(e){}
+      try{add(wkBox,closeWalk)}catch(e){}
+      try{add(gh,closeGh)}catch(e){}
+      try{add(gcBox,closeGcal)}catch(e){}
+      try{add(frBox,closeFr)}catch(e){}
+      try{add($("topicSheet"),closeTS)}catch(e){}
+      try{add($("addSheet"),closeSheet)}catch(e){}
+      return L}
+    var Q=null;
+    function dist(t){var a=t[0],b=t[1];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
+    function rs(el,an){el.style.transition=an?"transform .2s ease,opacity .2s ease":""; el.style.transform=""; el.style.opacity=""; if(an)setTimeout(function(){el.style.transition=""},220)}
+    document.addEventListener("touchstart",function(e){
+      if(e.touches.length!==2){return}
+      var t=e.target, w=W().filter(function(x){return x.el.contains(t)}).pop(); Q=null;
+      if(!w||(w.skip&&w.skip(t)))return;
+      Q={w:w,d0:dist(e.touches),r:1};
+    },{capture:true,passive:true});
+    document.addEventListener("touchmove",function(e){
+      if(!Q||e.touches.length!==2)return; e.preventDefault();
+      Q.r=dist(e.touches)/Math.max(1,Q.d0); var k=Math.max(.6,Math.min(1,Q.r)), el=Q.w.el;
+      el.style.transition="none"; el.style.transformOrigin="50% 45%"; el.style.transform="scale("+k+")"; el.style.opacity=String(.3+.7*(k-.6)/.4);
+    },{capture:true,passive:false});
+    function end(e){if(!Q||(e&&e.touches&&e.touches.length>=2))return; var q=Q, el=q.w.el; Q=null;
+      if(q.r<.62){try{var a=document.activeElement; if(a&&el.contains(a)&&a.blur)a.blur()}catch(err){}
+        el.style.transition="transform .22s ease,opacity .22s ease"; el.style.transform="scale(.7)"; el.style.opacity="0";
+        setTimeout(function(){try{q.w.fn()}catch(err){} rs(el,0)},230)}
+      else rs(el,1)}
+    document.addEventListener("touchend",end,{capture:true,passive:true});
+    document.addEventListener("touchcancel",end,{capture:true,passive:true});
+  })();
 /* ---------- start ---------- */
   syncSortBtn();
   render();
