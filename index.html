@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261205i">
+<meta name="app-build" content="nb-20261205j">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -11114,7 +11114,10 @@ body .prd .prdedb .prdedok{font-weight:700}
     var spn=e.target.closest(".saypin"); if(spn){e.stopPropagation();sayTogglePin(spn.dataset.sid);return}
     var sayb=e.target.closest(".saytoday"); if(sayb){if(typeof ST!=="undefined"){if(ST.edit||Date.now()-ST.lpAt<800)return;
         if(ST.tapT){clearTimeout(ST.tapT); ST.tapT=0; sayInlineEdit(sayb); return}   // 두 번 누르면 고치기 (2026-11-01 사용자 요청)
-        ST.tapT=setTimeout(function(){ST.tapT=0; if(!ST.edit)openSay()},300); return}
+        ST.tapT=setTimeout(function(){ST.tapT=0; if(ST.edit)return;   /* 누르면 그 메뉴(한 마디·짧은 말씀·은혜·장면)를 열고 이 카드로 굴려 반짝 (2026-12-05 사용자 요청) */
+          var sid=ST.id, it=null; try{it=sid&&sayData().items.find(function(y){return y.id===sid})}catch(err){}
+          var md=it?(it.hv?"v":it.sc?"m":it.gr?"g":"s"):"s"; openSay(null,md);
+          if(sid)setTimeout(function(){var sc=document.querySelector('.saysheet .saycard[data-id="'+sid+'"]'); if(!sc)return; sc.scrollIntoView({block:"center"}); sc.classList.remove("sayfound"); void sc.offsetWidth; sc.classList.add("sayfound")},180)},300); return}
       openSay();return}
     if(Date.now()-tsSwipeAt<450)return;   // 옆으로 민 끝에 생기는 누름은 무시
     var tsr=e.target.closest(".tsrow[data-nid]"); if(tsr&&!e.target.closest("button")){var tn=notes.get(tsr.dataset.nid); if(tn)openCoach(tn); return}
