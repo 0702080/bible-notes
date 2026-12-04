@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261204y">
+<meta name="app-build" content="nb-20261205a">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -25067,8 +25067,13 @@ body .prd .prdedb .prdedok{font-weight:700}
         pz={d0:pd(e),c:c,done:false}; if(e.cancelable)e.preventDefault()},{passive:false});
       cal.addEventListener("touchmove",function(e){if(!pz||e.touches.length!==2)return; if(e.cancelable)e.preventDefault(); if(pz.done)return; var dd=pd(e)-pz.d0;
         if(!cal._zoom&&dd>45&&pz.c){pz.done=true; calZoom(pz.c.dataset.d)}
-        else if(cal._zoom&&dd<-45){pz.done=true; calZoom(null)}},{passive:false});
-      cal.addEventListener("touchend",function(e){if(pz&&e.touches.length<2){if(pz.done){var g=cal.querySelector(".calgrid"); g._sw=Date.now()} pz=null}});
+        else if(cal._zoom&&dd<-45){pz.done=true; calZoom(null)}
+        else if(!cal._zoom&&dd<0){   /* 🤏 크게 보지 않을 땐 오므리면 달력을 닫고 첫 화면으로 — 작아지고 흐려지며 따라옴 (2026-12-05 사용자 요청) */
+          pz.shut=1; pz.r=pd(e)/pz.d0; var k=Math.max(.6,Math.min(1,pz.r)); cal.style.transition="none"; cal.style.transformOrigin="50% 45%"; cal.style.transform="scale("+k+")"; cal.style.opacity=String(.3+.7*(k-.6)/.4)}},{passive:false});
+      cal.addEventListener("touchend",function(e){if(pz&&e.touches.length<2){var z=pz; pz=null;
+        if(z.shut&&!z.done){if(z.r<.62){cal.style.transition="transform .22s ease,opacity .22s ease"; cal.style.transform="scale(.7)"; cal.style.opacity="0"; setTimeout(function(){closeCal(); cal.style.transition=""; cal.style.transform=""; cal.style.opacity=""},230)}
+          else{cal.style.transition="transform .2s ease,opacity .2s ease"; cal.style.transform=""; cal.style.opacity=""; setTimeout(function(){cal.style.transition=""},220)} return}
+        if(z.done){var g=cal.querySelector(".calgrid"); g._sw=Date.now()}}});
       cal.querySelector(".calls").addEventListener("click",function(e){var r=e.target.closest(".calit"); if(r&&r._go){if(cal._opening)return; cal._opening=1; calOpenFx(r,e,r._go); return} if(e.target.closest(".caldl")){closeCal(); openDaily(calSel)}});
       var calW=window.innerWidth; window.addEventListener("resize",function(){if(!cal||cal.hidden)return; if(cal.querySelector(".calitin"))return; if(window.innerWidth===calW&&document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return; calW=window.innerWidth; calDraw()});   /* ✏️ 제목 고치는 중 키보드가 올라와 화면 높이가 바뀌어도 다시 그리지 않음 — 적는 칸이 사라지던 것 (2026-11-27) */
       document.addEventListener("keydown",function(e){if(e.key==="Escape"&&cal&&!cal.hidden){if(cal._zoom)calZoom(null); else closeCal()}});
