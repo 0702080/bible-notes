@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261205e">
+<meta name="app-build" content="nb-20261205f">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -25506,6 +25506,10 @@ var rdTimerOpen=(function(){
 .tdl-it{display:flex;align-items:center;gap:10px;background:#26243A;border:1px solid #3A3752;border-radius:14px;padding:10px 10px 10px 12px;margin-bottom:8px}
 .tdl-ck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #8FCB9B;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;color:#14321C;font-size:14px;font-weight:700}
 .tdl-it.done .tdl-ck{background:#8FCB9B}
+.tdl-ck{position:relative}
+.tdl-ring{position:absolute;inset:-3px;border-radius:50%;border:2px solid #8FCB9B;pointer-events:none}
+.tdl-t{position:relative}
+.tdl-strike{position:absolute;left:0;right:0;top:.74em;height:2px;background:#C9C3E8;transform-origin:left center;transform:scaleX(0);pointer-events:none;border-radius:1px}
 .tdl-t{flex:1;min-width:0;font-size:16px;line-height:1.45;word-break:keep-all;overflow-wrap:break-word;white-space:pre-wrap;user-select:none}
 .tdl-it.done .tdl-t{text-decoration:line-through;opacity:.5}
 .tdl-old{display:block;font-size:11.5px;color:#F2B06B;margin-top:2px}
@@ -25663,7 +25667,7 @@ body .icv .qbarbtns .prswap.icswap svg{width:17px;height:17px;filter:none}
       var tb=e.target.closest(".tdl-tabs button"); if(tb){if(editId)editDone(); tab=tb.dataset.tab; delId=""; draw(); return}
       var a=e.target.closest("[data-a]"); if(!a)return; var it=a.closest(".tdl-it"); if(!it)return; var id=it.dataset.id, k=a.dataset.a;
       if(k!=="del")delId="";
-      if(k==="ck"){upd(id,function(x){x.done=!x.done;x.doneAt=x.done?Date.now():0;if(!x.done&&x.d<today()&&tab==="t")x.d=today()}); draw()}
+      if(k==="ck"){ckAnim(it,id)}
       else if(k==="ed"){if(editId)editDone(); editId=id; draw()}
       else if(k==="mv"){upd(id,function(x){x.d=tab==="t"?tmr():today(); delete x.o}); draw()}
       else if(k==="del"){
@@ -25672,6 +25676,43 @@ body .icv .qbarbtns .prswap.icswap svg{width:17px;height:17px;filter:none}
         draw();
       }
     });
+  }
+  /* ✨ 체크하면 동그라미가 톡 튀며 ✓가 그려지고 글에 줄이 그어진 뒤, 줄들이 출렁이며 새 자리로 미끄러짐 (2026-12-05 사용자 요청: 딱딱하게 내려가지 말고 역동적으로) */
+  var ckBusy=false;
+  function ckAnim(it,id){
+    if(ckBusy)return; ckBusy=true;
+    var willDone=!it.classList.contains("done"), red=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function commit(){
+      var before={}; v.querySelectorAll(".tdl-body .tdl-it").forEach(function(n){before[n.dataset.id]=n.getBoundingClientRect().top});
+      upd(id,function(x){x.done=!x.done;x.doneAt=x.done?Date.now():0;if(!x.done&&x.d<today()&&tab==="t")x.d=today()}); draw();
+      if(red||!Element.prototype.animate){ckBusy=false;return}
+      var hd=v.querySelector(".tdl-body .tdl-h"); if(hd&&willDone)hd.animate([{opacity:0,transform:"translateY(-6px)"},{opacity:1,transform:"none"}],{duration:380,easing:"ease-out"});
+      v.querySelectorAll(".tdl-body .tdl-it").forEach(function(n){var b=before[n.dataset.id]; if(b==null)return; var dy=b-n.getBoundingClientRect().top;
+        if(n.dataset.id===id){
+          n.style.zIndex="3"; n.style.position="relative";
+          n.animate([{transform:"translateY("+dy+"px) scale(1.04)",boxShadow:"0 14px 30px rgba(0,0,0,.55)"},{transform:"translateY("+(dy*0.35)+"px) scale(1.06) rotate("+(willDone?-1.2:1.2)+"deg)",boxShadow:"0 18px 34px rgba(0,0,0,.6)",offset:.45},{transform:"none",boxShadow:"0 0 0 rgba(0,0,0,0)"}],{duration:Math.min(780,420+Math.abs(dy)*.6),easing:"cubic-bezier(.34,1.32,.5,1)"}).onfinish=function(){n.style.zIndex="";n.style.position=""};
+          if(willDone)n.animate([{background:"#2F4A38"},{background:"#26243A"}],{duration:900,easing:"ease-out"});
+        } else if(Math.abs(dy)>1){n.animate([{transform:"translateY("+dy+"px)"},{transform:"none"}],{duration:520,easing:"cubic-bezier(.34,1.45,.55,1)",delay:40})}
+      });
+      setTimeout(function(){ckBusy=false},300);
+    }
+    if(red||!Element.prototype.animate){commit();return}
+    var ck=it.querySelector(".tdl-ck"), tt=it.querySelector(".tdl-t");
+    try{navigator.vibrate&&navigator.vibrate(willDone?[14,40,22]:12)}catch(e){}
+    if(willDone){
+      ck.style.background="#8FCB9B"; ck.textContent="✓";
+      ck.animate([{transform:"scale(.6)"},{transform:"scale(1.45)",offset:.45},{transform:"scale(.9)",offset:.75},{transform:"scale(1)"}],{duration:420,easing:"ease-out"});
+      var ring=document.createElement("span"); ring.className="tdl-ring"; ck.appendChild(ring);
+      ring.animate([{transform:"scale(.6)",opacity:.9},{transform:"scale(2.4)",opacity:0}],{duration:520,easing:"ease-out"}).onfinish=function(){ring.remove()};
+      if(tt){var ln=document.createElement("span"); ln.className="tdl-strike"; tt.appendChild(ln);
+        ln.animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}],{duration:300,delay:120,easing:"cubic-bezier(.6,0,.3,1)",fill:"forwards"});
+        tt.animate([{opacity:1},{opacity:.55}],{duration:300,delay:160,fill:"forwards"})}
+      setTimeout(commit,480);
+    } else {
+      ck.animate([{transform:"scale(1)"},{transform:"scale(.7)",offset:.4},{transform:"scale(1.15)",offset:.75},{transform:"scale(1)"}],{duration:320,easing:"ease-out"});
+      ck.style.background="transparent"; ck.textContent="";
+      setTimeout(commit,240);
+    }
   }
   function close(){if(!v||v.hidden)return; if(editId)editDone(); v.hidden=true; document.body.style.overflow=""}
   window.openTodo=function(){if(!v)build(); tab="t"; editId=""; delId=""; v.hidden=false; document.body.style.overflow="hidden"; draw()};
