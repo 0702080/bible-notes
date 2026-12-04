@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261205c">
+<meta name="app-build" content="nb-20261205d">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -25497,8 +25497,9 @@ var rdTimerOpen=(function(){
 .tdl-tabs button{flex:1;height:40px;border-radius:12px;border:1px solid #3E3B52;background:#26243A;color:#B9B3D6;font-size:15px}
 .tdl-tabs button.on{background:linear-gradient(180deg,#B9E6C1,#8FCB9B);color:#14321C;border-color:#8FCB9B;font-weight:700;box-shadow:0 3px 0 #5E9A6A}
 .tdl-tabs small{opacity:.75;margin-left:4px}
-.tdl-new{display:flex;gap:8px;padding:0 28px 26px}
+.tdl-new{display:flex;gap:8px;padding:0 28px 26px;margin:0}
 .tdl-in{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid #4A4664;background:#2A2840;color:#F3F0FF;font-size:16px;padding:0 12px;font-family:inherit}
+.tdl-add[hidden]{display:none!important}
 .tdl-add{height:44px;padding:0 16px;border-radius:12px;border:0;background:linear-gradient(180deg,#FFE08A,#F2C14E);color:#3A2A00;font-weight:700;font-size:15px;box-shadow:0 3px 0 #A8842A}
 .tdl-add:active{transform:translateY(2px);box-shadow:0 1px 0 #A8842A}
 .tdl-body{flex:1;overflow-y:auto;padding:0 28px calc(env(safe-area-inset-bottom,0px) + 24px)}
@@ -25601,7 +25602,7 @@ body .icv .qbarbtns .prswap.icswap svg{width:17px;height:17px;filter:none}
     v=document.createElement("div"); v.className="tdl-v"; v.hidden=true; v.setAttribute("role","dialog"); v.setAttribute("aria-label","할 일");
     v.innerHTML='<div class="tdl-bar"><b><span class="tdl-hico">'+document.querySelector("#todoBtn svg").outerHTML+'</span>할 일</b><button type="button" class="tdl-x" aria-label="닫기">✕</button></div>'+
       '<div class="tdl-tabs"><button type="button" data-tab="t">오늘</button><button type="button" data-tab="m">내일</button></div>'+
-      '<div class="tdl-new"><input class="tdl-in" maxlength="200" enterkeyhint="done" aria-label="새 할 일"><button type="button" class="tdl-add">추가</button></div>'+
+      '<form class="tdl-new" autocomplete="off"><input class="tdl-in" maxlength="200" enterkeyhint="done" aria-label="새 할 일"><button type="submit" class="tdl-add" hidden>추가</button></form>'+
       '<div class="tdl-body"></div>';
     document.body.appendChild(v);
     v.querySelector(".tdl-x").addEventListener("click",close);
@@ -25630,7 +25631,7 @@ body .icv .qbarbtns .prswap.icswap svg{width:17px;height:17px;filter:none}
       else{v.style.transform="";v.style.opacity="";setTimeout(function(){v.style.transition=""},230)}});
     v.querySelector(".tdl-add").addEventListener("mousedown",function(e){e.preventDefault()});
     v.querySelector(".tdl-add").addEventListener("click",add);
-    v.querySelector(".tdl-in").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposing){e.preventDefault();add()}});
+    v.querySelector(".tdl-new").addEventListener("submit",function(e){e.preventDefault(); add()});   /* 추가 단추는 없앰 — 키보드 엔터(완료)로 넣음 (2026-12-05 사용자 요청) */
     v.addEventListener("keydown",function(e){
       if(e.target.classList.contains("tdl-ed")){if(e.key==="Enter"&&!e.isComposing){e.preventDefault();editDone()} else if(e.key==="Escape"){e.preventDefault();editDone(true)}}
       else if(e.key==="Escape")close();
