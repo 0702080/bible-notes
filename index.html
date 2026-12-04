@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261205n">
+<meta name="app-build" content="nb-20261205o">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -16336,11 +16336,12 @@ body .prd .prdedb .prdedok{font-weight:700}
       '<textarea class="field icfm" rows="10" maxlength="8000" placeholder="기도 제목 (예: 수술 회복, 믿음이 자라도록)" aria-label="기도 제목"></textarea>'+
       '<select class="field icfv" aria-label="붙들 말씀">'+icNoteOpts(x?x.nid:"")+'</select>'+
       (x&&x.ans?'<textarea class="field icfa" rows="2" maxlength="1000" placeholder="어떻게 응답하셨는지" aria-label="응답"></textarea>':'')+
-      '<div class="icfbtn">'+(x?'<button type="button" class="icdel">지우기</button>':'<span></span>')+'<button type="button" class="icftense"></button><span><button type="button" class="iccancel">취소</button><button type="button" class="icok">'+(x?"저장":"＋ 명단에 넣기")+'</button></span></div>';
+      '<div class="icfbtn">'+(x?'<button type="button" class="icdel">지우기</button>':'<span></span>')+'<button type="button" class="icftense"></button><span><button type="button" class="iccancel">취소</button><button type="button" class="icok">'+(x?"저장":"올려드림")+'</button></span></div>';
     if(x){f.querySelector(".icfn").value=x.name; f.querySelector(".icfm").value=x.tk?x.memo:icHead(x.memo); f.querySelector(".icfm").rows=1; var fa=f.querySelector(".icfa"); if(fa)fa.value=x.an}
     else f.querySelector(".icfm").value=IC_HEAD+"\n\n";   // 🙏 기도문 맨 위 고정 문구 (2026-11-20 사용자 요청)
     icFTense(f);
     (function(){var tb=f.querySelector(".icftense"), fm=f.querySelector(".icfm"); if(!tb||!fm)return; var rw=document.createElement("div"); rw.className="icftrow"; rw.appendChild(tb); fm.parentNode.insertBefore(rw,fm)})();   /* 🕯/✨ 단추는 제목 칸과 기도문 칸 사이 왼쪽 (2026-11-26 사용자 요청) */
+    if(!x){var fb0=f.querySelector(".icfbtn"), fm0=f.querySelector(".icfm"); if(fb0&&fm0){fm0.insertAdjacentElement("afterend",fb0); f.classList.add("icfbelow")}}   /* 새로 쓰기: 취소·올려드림을 기도문 칸 바로 아래 붙은 줄로 — 짧은 말씀 고치기처럼 (2026-12-05 사용자 요청) */
     var fv=f.querySelector(".icfv"); fv.hidden=true; fv.parentNode.insertBefore(noteFinder(fv,{inline:true,max:8,ph:"📖 붙들 말씀 찾기 (책·장절·낱말)"}),fv.nextSibling);   // 긴 목록 대신 찾아서 고르기 (2026-11-07 사용자 요청)
     return f;
   }
@@ -19194,6 +19195,7 @@ body .prd .prdedb .prdedok{font-weight:700}
       var ed=null;   // 삭제 단추는 접기 단추와 하나로 합침 (2026-11-08) — 예전: "saybtn saydelc" 삭제   // 고치기는 카드 두 번 누르기로, 단추는 삭제 (2026-11-06 사용자 요청)
       {var shb=document.createElement("button"); shb.type="button"; shb.className="sayccp sayshot"; shb.dataset.act="shot"; shb.title="이미지로 저장"; shb.setAttribute("aria-label","이미지로 저장"); f.appendChild(shb)}   // 🖼 카드를 그림으로 — 짧은 말씀(2026-11-19), 믿음의 한 마디 등 모든 카드로 넓힘 (2026-11-26 사용자 요청)
       if(String(x.t||"").indexOf("\n")>=0){var cpb2=document.createElement("button"); cpb2.type="button"; cpb2.className="sayccp"; cpb2.dataset.act="copyall"; cpb2.title="글 전체 복사 (모든 쪽)"; cpb2.setAttribute("aria-label","글 전체 복사"); f.appendChild(cpb2)}   // 📋 쪽 나눔과 상관없이 글 전체를 한 번에 복사 (2026-11-14 사용자 요청)
+      {var tpb=document.createElement("button"); tpb.type="button"; tpb.className="saytop"; tpb.dataset.act="totop"; tpb.title="맨 위로 올리기"; tpb.setAttribute("aria-label","맨 위로 올리기"); f.appendChild(tpb)}   // ⤒ 이 카드를 목록 맨 위로 (2026-12-05 사용자 요청)
       f.appendChild(fbn);   // 삭제 오른쪽에 접기 (2026-11-08 사용자 요청)   // 고치기·지우기를 한 단추로 — 지우기는 고치는 칸 안에 (2026-11-06 사용자 요청). 짧은 말씀 카드는 접기 단추 바로 밑이라 잘못 누르기 쉬워 뺌 — 두 번 눌러 고치는 칸의 🗑로 지움 (2026-11-08 사용자 요청)
       c.appendChild(f); list.appendChild(c);
     });
@@ -19744,6 +19746,13 @@ body .prd .prdedb .prdedok{font-weight:700}
     if(act==="shot"){var si=sayData().items.filter(function(y){return y.id===id})[0]; if(si){var sc0=b.closest(".saycard"); abgReady(function(){try{sayShot(si,sc0)}catch(err){toast("그림을 만들지 못했어요")}})} return}
     if(act==="copyall"){var ci=sayData().items.filter(function(y){return y.id===id})[0]; if(ci){copyText(hlStrip(String(ci.t||"")).replace(/\s+$/,"")).then(function(ok){if(ok===false){toast("복사하지 못했어요");return} b.classList.add("done"); setTimeout(function(){b.classList.remove("done")},1200); toast("글 전체를 복사했어요 📋")})} return}
     if(act==="hint"){toast("꾹 누르면 지울 수 있어요");return}
+    if(act==="totop"){   // ⤒ 맨 위로 올리기 (2026-12-05 사용자 요청)
+      if(sayLocked){toast("📌 고정을 끄면 옮길 수 있어요");return}
+      var to=sayData(), tids=sayOrdered(to).map(function(y){return y.id}); if(tids[0]===id){toast("이미 맨 위예요");return}
+      to.ord=[id].concat(tids.filter(function(y){return y!==id})); to.ordAt=Date.now(); saveSay(to); renderReviewBar(); drawSay();
+      var bx=say.querySelector(".dlbody"); if(bx)bx.scrollTop=0;
+      setTimeout(function(){var tc=say.querySelector('.saycard[data-id="'+id+'"]'); if(tc){tc.classList.remove("sayfound"); void tc.offsetWidth; tc.classList.add("sayfound")}},30);
+      return}
     if(act==="fold"){if(sayFold[id]){delete sayFold[id]; sayFocusId=id} else {sayFold[id]=1; if(sayFocusId===id){sayFocusId=""; sayFoldBack(id)}} try{localStorage.setItem("bible-say-fold",JSON.stringify(sayFold))}catch(err){} drawSay(); return}
     if(act==="hvclear"){e.preventDefault(); var oo=sayData(), xx=oo.items.filter(function(y){return y.id===id})[0]; if(xx){xx.tm="";xx.at=Date.now();saveSay(oo);drawSay();renderReviewBar();toast("10분마다 돌아가며 나와요")} return}
     if(act==="save"){
@@ -25825,5 +25834,18 @@ body .icv .qbarbtns .prswap.icswap svg{width:17px;height:17px;filter:none}
 .tagripbar .icpxcan{background:#2A2933 linear-gradient(180deg,rgba(255,255,255,.2),rgba(0,0,0,.26))!important;border:1px solid #45434F!important;color:#C9C3D6!important}
 .tagripbar .icpxok{background:var(--sky) linear-gradient(180deg,rgba(255,255,255,.2),rgba(0,0,0,.26))!important;border:1px solid color-mix(in srgb,var(--sky) 70%,#000)!important;color:#0E1F2B!important}
 .tagripbar .icpx:active,.tagripbar .icpx.prs{transform:translateY(3px);box-shadow:inset 0 2px 4px rgba(0,0,0,.4)!important}
+
+/* ⤒ 한 마디·짧은 말씀·은혜·장면 카드 맨 위로 (2026-12-05 사용자 요청) */
+.saycard .saytop{margin-left:auto;flex:none;width:30px;height:30px;padding:0;border-radius:50%;font-size:0;display:inline-grid;place-items:center;border:1px solid #45434F;background-color:#2A2933!important;background-image:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.07) 45%,rgba(0,0,0,.08) 55%,rgba(0,0,0,.24) 100%)!important;color:var(--sky);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 rgba(0,0,0,.42),0 4px 8px rgba(0,0,0,.3);cursor:pointer}
+.saycard .saytop::before{content:"";width:15px;height:15px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h14M12 20V9M7 13l5-5 5 5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h14M12 20V9M7 13l5-5 5 5'/%3E%3C/svg%3E") center/contain no-repeat}
+.saycard .saytop:active{transform:translateY(2px);box-shadow:inset 0 2px 4px rgba(0,0,0,.4)}
+.saycard:not(.sayfolded):not(.sayback) .sayccp+.saytop{margin-left:10px}
+.saycard .saytop+.sayfoldb,.saycard .saytop+.sayone{margin-left:10px!important}
+.saylist>.saycard:first-child .saytop{display:none}
+/* 🙏 새 기도 쓰기: 취소·올려드림 줄이 기도문 칸 바로 아래 붙음 (2026-12-05 사용자 요청) */
+body .icform.icfbelow .field.icfm:not(.tagrip){border-bottom:0!important;border-radius:12px 12px 0 0!important;resize:none}
+body .icform.icfbelow>.icfm+.icfbtn{margin-top:-18px;height:46px;padding:0 10px;box-sizing:border-box;background:#2A2445;border:1px solid color-mix(in srgb,var(--green) 70%,transparent);border-top:1px solid rgba(255,255,255,.06);border-radius:0 0 12px 12px}
+body .icv .icform.icfbelow>.icfbtn .iccancel,body .icv .icform.icfbelow>.icfbtn .icok{height:30px!important;min-height:0!important;padding:0 14px!important;border-radius:15px!important;font-size:12.5px!important}
+body .icv .icform.icfbelow>.icfbtn>span:last-child{display:flex;gap:6px}
 </style>
 </body></html>
