@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261205o">
+<meta name="app-build" content="nb-20261205p">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -15378,9 +15378,9 @@ body .prd .prdedb .prdedok{font-weight:700}
     var segs=[];   // 화면 말씀의 글자마다 색·굵기
     if(v&&v.textContent.trim()){
       var tw=document.createTreeWalker(v,NodeFilter.SHOW_TEXT,null), t;
-      while((t=tw.nextNode())){var pe=t.parentElement; if(!pe||pe.closest("button,.hits,[hidden]"))continue; var cs=getComputedStyle(pe); if(cs.display==="none"||cs.visibility==="hidden")continue; segs.push({t:t.nodeValue,c:cs.color,w:+cs.fontWeight>=600?"800":"400"})}
+      while((t=tw.nextNode())){var pe=t.parentElement; if(!pe||pe.closest("button,.hits,[hidden]"))continue; var cs=getComputedStyle(pe); if(cs.display==="none"||cs.visibility==="hidden")continue; segs.push({t:t.nodeValue,c:domCol(cs.color),w:+cs.fontWeight>=600?"800":"400"})}
     }
-    if(!segs.length)segs=[{t:String(n.text||""),c:vcs?vcs.color:"#F4A45E",w:"400"}];
+    if(!segs.length)segs=[{t:String(n.text||""),c:vcs?domCol(vcs.color):"#F4A45E",w:"400"}];
     // 화면(읽기 모드)에 보이는 글자 자리를 그대로 옮겨 그림 — 절 번호 칸·들여쓰기·줄바꿈·빈 줄까지 똑같게 (2026-11-20 사용자 요청)
     var dom=[], vr=v&&v.getBoundingClientRect(), dTop=1e9, dBot=-1e9, dL=1e9, dR=-1e9;
     if(v&&vr&&vr.width){
@@ -15392,7 +15392,7 @@ body .prd .prdedb .prdedok{font-weight:700}
         for(var ci=0;ci<tv.length;){
           var cp=tv.codePointAt(ci), len=cp>0xFFFF?2:1, ch=tv.substr(ci,len);
           if(!/\s/.test(ch)){rg.setStart(tn,ci); rg.setEnd(tn,ci+len); var rs=rg.getClientRects(), r0=rs[rs.length-1];
-            if(r0&&r0.width){var x0=r0.left-vr.left, y0=r0.top-vr.top; dom.push({t:ch,x:x0,y:y0+r0.height/2,f:f2,c:cs2.color}); dTop=Math.min(dTop,y0); dBot=Math.max(dBot,y0+r0.height); dL=Math.min(dL,x0); dR=Math.max(dR,r0.right-vr.left)}}
+            if(r0&&r0.width){var x0=r0.left-vr.left, y0=r0.top-vr.top; dom.push({t:ch,x:x0,y:y0+r0.height/2,f:f2,c:domCol(cs2.color)}); dTop=Math.min(dTop,y0); dBot=Math.max(dBot,y0+r0.height); dL=Math.min(dL,x0); dR=Math.max(dR,r0.right-vr.left)}}
           ci+=len;
         }
       }
@@ -15415,11 +15415,11 @@ body .prd .prdedb .prdedok{font-weight:700}
     var c=document.createElement("canvas"); c.width=W*sc; c.height=H*sc; var g=c.getContext("2d"); g.scale(sc,sc);
     g.fillStyle="#15131A"; g.fillRect(0,0,W,H);
     var ecs=el?getComputedStyle(el):null, rr=function(){g.beginPath(); if(g.roundRect)g.roundRect(mar,mar,W-mar*2,H-mar*2,18); else g.rect(mar,mar,W-mar*2,H-mar*2)};
-    g.fillStyle="#2A2733"; try{if(ecs&&ecs.backgroundColor&&!/rgba\(0, 0, 0, 0\)|transparent/.test(ecs.backgroundColor))g.fillStyle=ecs.backgroundColor}catch(e){}
+    g.fillStyle="#2A2733"; try{if(ecs&&domCol(ecs.backgroundColor)&&!/rgba\(0, 0, 0, 0\)|transparent/.test(domCol(ecs.backgroundColor)))g.fillStyle=domCol(ecs.backgroundColor)}catch(e){}
     rr(); g.fill();
-    g.strokeStyle="rgba(255,255,255,.14)"; try{if(ecs&&ecs.borderTopColor)g.strokeStyle=ecs.borderTopColor}catch(e){} g.lineWidth=1.5; rr(); g.stroke();
+    g.strokeStyle="rgba(255,255,255,.14)"; try{if(ecs&&domCol(ecs.borderTopColor))g.strokeStyle=domCol(ecs.borderTopColor)}catch(e){} g.lineWidth=1.5; rr(); g.stroke();
     g.textBaseline="middle";
-    var rcol="#B79CFF"; try{if(rf)rcol=getComputedStyle(rf).color}catch(e){}
+    var rcol="#B79CFF"; try{if(rf)rcol=domCol(getComputedStyle(rf).color)}catch(e){}
     g.fillStyle=rcol; g.font=fnt("700",19); var rt=String(n.ref||"").trim()||"말씀"; while(g.measureText(rt).width>maxW&&rt.length>2)rt=rt.slice(0,-2)+"…"; g.fillText(rt,mar+pad,top+refH/2);
     var bxp=mar+pad+g.measureText(rt).width+12;   // 구절 이름 옆 '암송 N'·'듣기 N' 알약도 화면처럼 (2026-11-19 사용자 요청)
     (rf?[].slice.call(rf.querySelectorAll(".logcnt")):[]).forEach(function(bd){
@@ -15428,10 +15428,10 @@ body .prd .prdedb .prdedok{font-weight:700}
       g.font=fnt("600",16); var lw=g.measureText(lab).width, nw=num?g.measureText(" "+num).width:0, w2=lw+nw+24, h2=28, y0=top+refH/2-h2/2;
       if(bxp+w2>W-mar-pad+4)return;
       g.beginPath(); if(g.roundRect)g.roundRect(bxp,y0,w2,h2,h2/2); else g.rect(bxp,y0,w2,h2);
-      try{g.fillStyle="rgba(0,0,0,0)"; g.fillStyle=bcs.backgroundColor}catch(e){} g.fill();
-      g.save(); g.globalAlpha=.6; g.strokeStyle=bcs.color; g.lineWidth=1.3; g.stroke(); g.restore();
-      g.fillStyle=bcs.color; g.fillText(lab,bxp+12,top+refH/2+1);
-      if(num){g.fillStyle=nEl?getComputedStyle(nEl).color:"#fff"; g.fillText(" "+num,bxp+12+lw,top+refH/2+1)}
+      try{g.fillStyle="rgba(0,0,0,0)"; g.fillStyle=domCol(bcs.backgroundColor)}catch(e){} g.fill();
+      g.save(); g.globalAlpha=.6; g.strokeStyle=domCol(bcs.color); g.lineWidth=1.3; g.stroke(); g.restore();
+      g.fillStyle=domCol(bcs.color); g.fillText(lab,bxp+12,top+refH/2+1);
+      if(num){g.fillStyle=nEl?domCol(getComputedStyle(nEl).color):"#fff"; g.fillText(" "+num,bxp+12+lw,top+refH/2+1)}
       bxp+=w2+8;
     });
     if(dom.length){var ox=mar+pad-Math.max(0,dL), oy=top+refH+14-dTop; dom.forEach(function(k){g.font=k.f; g.fillStyle=k.c; g.fillText(k.t,ox+k.x,oy+k.y)})}
@@ -15441,7 +15441,13 @@ body .prd .prdedb .prdedok{font-weight:700}
   }
   // 🖼 짧은 말씀 카드 하나를 그림으로 — 카드 색·왼쪽 띠·말씀 줄·— 구절 이름 그대로 (2026-11-19 사용자 요청)
   /* 🖼 화면에 보이는 카드를 그대로 그림으로 (2026-11-26 사용자 요청: 카드와 그대로) — 바탕·테두리(왼쪽 띠·점선)·둥근 모서리·글자 자리를 화면에서 재서 캔버스에 옮김, 단추는 뺌 */
-  function domCol(v){v=String(v||""); var m=v.match(/^color\(srgb\s+([\d.e-]+)\s+([\d.e-]+)\s+([\d.e-]+)(?:\s*\/\s*([\d.e%-]+))?\)/);
+  /* 휴대폰 크롬은 color-mix 색을 oklab(…)/oklch(…)로 돌려주는데 캔버스는 이 글을 못 알아들어 글자가 안 그려졌음 (2026-12-05 사용자 요청: 그림에 글자가 없음) → srgb로 바꿔 줌 */
+  var domColEl=null, domColC={};
+  function domColFix(v){if(domColC[v])return domColC[v]; var out=v;
+    try{if(!domColEl){domColEl=document.createElement("i"); domColEl.style.cssText="position:absolute;left:-9999px;top:0;width:0;height:0"; document.body.appendChild(domColEl)}
+      domColEl.style.color=""; domColEl.style.color="color-mix(in srgb, "+v+" 100%, transparent 0%)"; var cv=getComputedStyle(domColEl).color; if(cv&&!/^(oklab|oklch|lab|lch)\(/.test(cv))out=cv}catch(e){}
+    return domColC[v]=out}
+  function domCol(v){v=String(v||""); if(/^(oklab|oklch|lab|lch|color\((?!srgb))/.test(v))v=domColFix(v); var m=v.match(/^color\(srgb\s+([\d.e-]+)\s+([\d.e-]+)\s+([\d.e-]+)(?:\s*\/\s*([\d.e%-]+))?\)/);
     if(m){var al=m[4]==null?1:(/%/.test(m[4])?parseFloat(m[4])/100:+m[4]); return "rgba("+Math.round(+m[1]*255)+","+Math.round(+m[2]*255)+","+Math.round(+m[3]*255)+","+al+")"} return v}
   /* 그림 바탕도 화면처럼: 앱 배경 사진(#appbg)과 그 위 어두운 막·창 바탕을 깔아 카드 모서리·카드 사이가 화면과 같게 (2026-11-26 사용자 요청) */
   var abgImg=null, abgSrc="";
@@ -19194,7 +19200,7 @@ body .prd .prdedb .prdedok{font-weight:700}
       }
       var ed=null;   // 삭제 단추는 접기 단추와 하나로 합침 (2026-11-08) — 예전: "saybtn saydelc" 삭제   // 고치기는 카드 두 번 누르기로, 단추는 삭제 (2026-11-06 사용자 요청)
       {var shb=document.createElement("button"); shb.type="button"; shb.className="sayccp sayshot"; shb.dataset.act="shot"; shb.title="이미지로 저장"; shb.setAttribute("aria-label","이미지로 저장"); f.appendChild(shb)}   // 🖼 카드를 그림으로 — 짧은 말씀(2026-11-19), 믿음의 한 마디 등 모든 카드로 넓힘 (2026-11-26 사용자 요청)
-      if(String(x.t||"").indexOf("\n")>=0){var cpb2=document.createElement("button"); cpb2.type="button"; cpb2.className="sayccp"; cpb2.dataset.act="copyall"; cpb2.title="글 전체 복사 (모든 쪽)"; cpb2.setAttribute("aria-label","글 전체 복사"); f.appendChild(cpb2)}   // 📋 쪽 나눔과 상관없이 글 전체를 한 번에 복사 (2026-11-14 사용자 요청)
+      if(String(x.t||"").indexOf("\n")>=0||x.hv){var cpb2=document.createElement("button"); cpb2.type="button"; cpb2.className="sayccp"; cpb2.dataset.act="copyall"; cpb2.title="글 전체 복사 (모든 쪽)"; cpb2.setAttribute("aria-label","글 전체 복사"); f.appendChild(cpb2)}   // 📋 쪽 나눔과 상관없이 글 전체를 한 번에 복사 (2026-11-14 사용자 요청)
       {var tpb=document.createElement("button"); tpb.type="button"; tpb.className="saytop"; tpb.dataset.act="totop"; tpb.title="맨 위로 올리기"; tpb.setAttribute("aria-label","맨 위로 올리기"); f.appendChild(tpb)}   // ⤒ 이 카드를 목록 맨 위로 (2026-12-05 사용자 요청)
       f.appendChild(fbn);   // 삭제 오른쪽에 접기 (2026-11-08 사용자 요청)   // 고치기·지우기를 한 단추로 — 지우기는 고치는 칸 안에 (2026-11-06 사용자 요청). 짧은 말씀 카드는 접기 단추 바로 밑이라 잘못 누르기 쉬워 뺌 — 두 번 눌러 고치는 칸의 🗑로 지움 (2026-11-08 사용자 요청)
       c.appendChild(f); list.appendChild(c);
@@ -19744,7 +19750,7 @@ body .prd .prdedb .prdedok{font-weight:700}
     if(act==="cancel"){sayEdit="";drawSay();return}
     if(act==="foldall"){var ids=(b.dataset.ids||"").split(",").filter(Boolean), unf=b.dataset.on==="1"; ids.forEach(function(i){if(unf)delete sayFold[i]; else sayFold[i]=1}); sayFocusId=""; try{localStorage.setItem("bible-say-fold",JSON.stringify(sayFold))}catch(err){} drawSay(); return}
     if(act==="shot"){var si=sayData().items.filter(function(y){return y.id===id})[0]; if(si){var sc0=b.closest(".saycard"); abgReady(function(){try{sayShot(si,sc0)}catch(err){toast("그림을 만들지 못했어요")}})} return}
-    if(act==="copyall"){var ci=sayData().items.filter(function(y){return y.id===id})[0]; if(ci){copyText(hlStrip(String(ci.t||"")).replace(/\s+$/,"")).then(function(ok){if(ok===false){toast("복사하지 못했어요");return} b.classList.add("done"); setTimeout(function(){b.classList.remove("done")},1200); toast("글 전체를 복사했어요 📋")})} return}
+    if(act==="copyall"){var ci=sayData().items.filter(function(y){return y.id===id})[0]; if(ci){copyText(hlStrip(String(ci.t||"")).replace(/\s+$/,"")+(ci.hv&&String(ci.who||"").trim()?"\n— "+String(ci.who).trim():"")).then(function(ok){if(ok===false){toast("복사하지 못했어요");return} b.classList.add("done"); setTimeout(function(){b.classList.remove("done")},1200); toast("글 전체를 복사했어요 📋")})} return}
     if(act==="hint"){toast("꾹 누르면 지울 수 있어요");return}
     if(act==="totop"){   // ⤒ 맨 위로 올리기 (2026-12-05 사용자 요청)
       if(sayLocked){toast("📌 고정을 끄면 옮길 수 있어요");return}
@@ -25847,5 +25853,9 @@ body .icform.icfbelow .field.icfm:not(.tagrip){border-bottom:0!important;border-
 body .icform.icfbelow>.icfm+.icfbtn{margin-top:-18px;height:46px;padding:0 10px;box-sizing:border-box;background:#2A2445;border:1px solid color-mix(in srgb,var(--green) 70%,transparent);border-top:1px solid rgba(255,255,255,.06);border-radius:0 0 12px 12px}
 body .icv .icform.icfbelow>.icfbtn .iccancel,body .icv .icform.icfbelow>.icfbtn .icok{height:30px!important;min-height:0!important;padding:0 14px!important;border-radius:15px!important;font-size:12.5px!important}
 body .icv .icform.icfbelow>.icfbtn>span:last-child{display:flex;gap:6px}
+
+/* 📖 짧은 말씀 카드: ⏰ 시간 칸은 숨기고 📋 말씀 복사 단추는 늘 (2026-12-05 사용자 요청) */
+.saycard.hv .sayhvtag{display:none!important}
+.saycard.hv.sayfolded .sayccp:not(.sayshot){display:inline-grid!important}
 </style>
 </body></html>
