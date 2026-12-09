@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261209b">
+<meta name="app-build" content="nb-20261209d">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -16345,7 +16345,8 @@ body .prd .prdedb .prdedok{font-weight:700}
       '<select class="field icfv" aria-label="붙들 말씀">'+icNoteOpts(x?x.nid:"")+'</select>'+
       (x&&x.ans?'<textarea class="field icfa" rows="2" maxlength="1000" placeholder="어떻게 응답하셨는지" aria-label="응답"></textarea>':'')+
       '<div class="icfbtn">'+(x?'<button type="button" class="icdel">지우기</button>':'<span></span>')+'<button type="button" class="icftense"></button><span><button type="button" class="iccancel">취소</button><button type="button" class="icok">'+(x?"저장":"올려드림")+'</button></span></div>';
-    if(x){f.querySelector(".icfn").value=x.name; f.querySelector(".icfm").value=x.tk?x.memo:icHead(x.memo); f.querySelector(".icfm").rows=1; var fa=f.querySelector(".icfa"); if(fa)fa.value=x.an}
+    f.querySelector(".icfn").hidden=true; f.querySelector(".icfn").style.display="none";   // ✏️ 제목 칸은 따로 두지 않고 기도문 안(맨 위 문구 바로 아래 첫 문단)이 제목 (2026-12-09 사용자 요청)
+    if(x){f.querySelector(".icfn").value=x.name; f.querySelector(".icfm").value=x.tk?(x.name+(x.memo?"\n\n"+x.memo:"")):icHeadOf(x.memo)+"\n\n"+x.name+(icHeadOff(x.memo)?"\n\n"+icHeadOff(x.memo):""); f.querySelector(".icfm").rows=1; var fa=f.querySelector(".icfa"); if(fa)fa.value=x.an}
     else f.querySelector(".icfm").value=IC_HEAD+"\n\n";   // 🙏 기도문 맨 위 고정 문구 (2026-11-20 사용자 요청)
     icFTense(f);
     (function(){var tb=f.querySelector(".icftense"), fm=f.querySelector(".icfm"); if(!tb||!fm)return; var rw=document.createElement("div"); rw.className="icftrow"; rw.appendChild(tb); fm.parentNode.insertBefore(rw,fm)})();   /* 🕯/✨ 단추는 제목 칸과 기도문 칸 사이 왼쪽 (2026-11-26 사용자 요청) */
@@ -16420,7 +16421,7 @@ body .prd .prdedb .prdedok{font-weight:700}
     ub.dataset.id=id; ub.hidden=false; clearTimeout(ub._t); ub._t=setTimeout(function(){ub.hidden=true},6000);
   }
   /* 🎤 기도 카드 → 설교 메모로 옮기기 (2026-12-09 사용자 요청): 제목=기도 제목, 메모=기도문(맨 위 고정 문구 뺌), 날짜=적은 날. 기도는 휴지통으로(되돌리면 설교 메모도 뺌) */
-  var icMoved={};
+  var icMoved={}, icSrmTap={};
   function icToSermon(x){
     var SK="bible-sermons", so=null; try{so=JSON.parse(localStorage.getItem(SK)||"null")}catch(e){}
     if(!so||!Array.isArray(so.items))so={items:[],del:{}}; if(!so.del||typeof so.del!=="object")so.del={};
@@ -16442,21 +16443,29 @@ body .prd .prdedb .prdedok{font-weight:700}
     buzz(10); toast("↩ 되살렸어요"); icDraw();
   }
   // 고치는 칸의 글을 명단에 저장 (저장 단추·칸 밖 누르기·창 닫기 모두 여기로). 바뀐 게 없으면 그대로
+  /* 글을 제목(첫 문단 — 두 줄까지, 더 길면 첫 줄)과 나머지로 나눔 (2026-12-09 사용자 요청) */
+  function icTitleSplit(t){
+    var L=String(t||"").replace(/\r/g,"").split("\n"), i=0; while(i<L.length&&!L[i].trim())i++;
+    var j=i; while(j<L.length&&L[j].trim())j++;
+    var n=(j-i)<=2?(j-i):1, title=L.slice(i,i+n).map(function(s){return s.trim()}).join(" ").slice(0,100);
+    return {t:title,b:L.slice(i+n).join("\n").trim()};
+  }
   function icCommit(f){
     if(!f||!f.isConnected)return false;
     var o=icData(), id=f.dataset.id, x=id?o.items.find(function(y){return y.id===id}):null;
-    var nm=f.querySelector(".icfn").value.trim(), hd0=icHeadOf(f.querySelector(".icfm").value), memo=icHeadOff(f.querySelector(".icfm").value), nid=f.querySelector(".icfv").value, fa=f.querySelector(".icfa");
+    var fm=f.querySelector(".icfm"), fv0=String(fm.value||"").replace(/\r/g,""), kept0=icTopKept(fv0.trim());
+    var tsp=icTitleSplit(kept0?icHeadOff(fv0):fv0.trim());   // 맨 위 문구 다음 첫 문단(한두 줄)이 제목, 나머지가 기도문 (2026-12-09 사용자 요청)
+    var nm=tsp.t, hd0=icHeadOf(fv0), memo=kept0?tsp.b:"", nid=f.querySelector(".icfv").value, fa=f.querySelector(".icfa");
     if(x){
       if(!nm)nm=x.name;   // 제목을 비우고 나가면 원래 제목 그대로
-      var icRaw=String(f.querySelector(".icfm").value||"").replace(/\r/g,"").trim(), icOwn=(icRaw&&!icTopKept(icRaw))?1:0;   // 맨 위 문구를 고쳤거나 지웠으면 그대로 둠 (2026-12-02 사용자 요청)
+      var icRaw=kept0?"":tsp.b, icOwn=kept0?0:1;   // 맨 위 문구를 고쳤거나 지웠으면 그대로 둠 (2026-12-02 사용자 요청)
       memo=icOwn?icRaw:(memo?hd0+"\n\n"+memo:"");
       var an=fa?fa.value.trim():x.an;
       if(x.name===nm&&x.memo===memo&&(x.nid||"")===nid&&x.an===an&&(x.tk?1:0)===icOwn)return false;
       x.name=nm; x.memo=memo; x.tk=icOwn; x.nid=nid; x.an=an; icTouch(x); icSave(o); toast("저장했어요"); return true;
     }
     if(!nm&&!memo)return false;   // 새 칸이 비어 있으면 그냥 닫음
-    var icRaw2=String(f.querySelector(".icfm").value||"").replace(/\r/g,"").trim(), icOwn2=(icRaw2&&!icTopKept(icRaw2))?1:0;
-    if(!nm)nm=(icOwn2?icRaw2:memo).split("\n")[0].slice(0,40);
+    var icRaw2=kept0?"":tsp.b, icOwn2=kept0?0:1;
     memo=icOwn2?icRaw2:(memo?hd0+"\n\n"+memo:"");   // 제목 없이 기도 제목만 적었으면 첫 줄을 제목으로
     o.items.push({id:qid(),name:nm,memo:memo,tk:icOwn2,nid:nid,at:Date.now(),u:Date.now(),log:[],ans:0,an:"",pinDay:dkey(Date.now())}); icSave(o); toast("오늘의 기도에 넣었어요"); return true;   // 새로 쓴 기도는 그날 '오늘 기도제목'에 바로 (2026-11-20 사용자 요청)
   }
@@ -16470,7 +16479,7 @@ body .prd .prdedb .prdedok{font-weight:700}
     if(b.classList.contains("icrest")&&x){x.rest=1; x.skipDay=today; delete x.pinDay; icTouch(x); icSave(o); buzz(10); toast("🕘 지난 기도로 내렸어요"); icDraw(); return}   // (2026-11-25 사용자 요청)
     if(b.classList.contains("icback")&&x){delete x.rest; delete x.skipDay; x.pinDay=today; icTouch(x); icSave(o); buzz([10,30,10]); toast("🙏 오늘의 기도로 올렸어요"); icDraw(); return}
     if(b.classList.contains("icansv")){icShowAns=!icShowAns; icEdit=""; icv.querySelector(".icbody").scrollTop=0; icDraw(); return}
-    if(b.classList.contains("icadd")){icShowAns=false; icEdit="new"; icDraw(); setTimeout(function(){var f=icv.querySelector(".icfn"); if(f)f.focus()},30); return}
+    if(b.classList.contains("icadd")){icShowAns=false; icEdit="new"; icDraw(); setTimeout(function(){var f=icv.querySelector(".icform .icfm"); if(f){f.focus(); try{var n=f.value.length; f.setSelectionRange(n,n)}catch(e){}}},30); return}
     if(b.classList.contains("icedit")){icEdit=id; icDraw(); return}
     if(b.classList.contains("icftense")){var ff=b.closest(".icform"), ft=ff&&ff.querySelector(".icfm"); if(ft){var p=ft.selectionStart, v0=ft.value; ft.value=icFlip(v0); try{var np=Math.max(0,p+ft.value.length-v0.length); ft.setSelectionRange(np,np)}catch(er){} ft.dispatchEvent(new Event("input",{bubbles:true})); icFTense(ff)} return}
     if(b.classList.contains("iccancel")){icEdit=""; icDraw(); return}
@@ -16479,15 +16488,15 @@ body .prd .prdedb .prdedok{font-weight:700}
       var shC=icIsC(on?icFlip(x.memo):x.memo); b.classList.toggle("on",shC); b.textContent=shC?"✨":"🕯"; var lb=shC?"믿음의 고백 — 누르면 구하는 기도로":"구하는 기도 — 누르면 믿음의 고백으로"; b.title=lb; b.setAttribute("aria-label",lb); toast(shC?"✨ 믿음의 고백으로":"🕯 구하는 기도로"); return}
     if(b.classList.contains("icans")&&x){if(x.ans){x.ans=0}else{x.ans=Date.now(); x.no=0; toast("🙌 응답된 기도로 옮겼어요")} icTouch(x); icSave(o); icDraw(); return}
     if(b.classList.contains("icsrm")&&x){
-      if(!b.classList.contains("arm")){b.classList.add("arm"); b.textContent="옮길까요?"; clearTimeout(b._t); b._t=setTimeout(function(){b.classList.remove("arm"); b.textContent="🎤"},3000); return}
-      icToSermon(x); return}
+      var nw=Date.now(); if(nw-(icSrmTap[x.id]||0)>450){icSrmTap[x.id]=nw; clearTimeout(icSrmTap._t); icSrmTap._t=setTimeout(function(){if(icSrmTap[x.id]===nw)toast("🎤 두 번 따닥 누르면 설교 메모로 옮겨요")},460); return}   // 두 번 따닥 = 묻지 않고 바로 옮김 (2026-12-09 사용자 요청)
+      icSrmTap[x.id]=0; clearTimeout(icSrmTap._t); icToSermon(x); return}
     if(b.classList.contains("icno")&&x){if(x.no){x.no=0; toast("다시 기다리는 기도로 옮겼어요")}else{x.no=Date.now(); x.ans=0; toast("🕊 응답 안 된 기도로 옮겼어요")} icTouch(x); icSave(o); icDraw(); return}
     if(b.classList.contains("icdel")){
       if(!b.dataset.sure){b.dataset.sure="1"; b.textContent="정말 지울까요?"; return}
       o.items=o.items.filter(function(y){return y.id!==id}); o.del[id]=Date.now(); icSave(o); icEdit=""; icDraw(); return;
     }
     if(b.classList.contains("icok")){
-      var f=b.closest(".icform"); if(!f.querySelector(".icfn").value.trim()&&!f.querySelector(".icfm").value.trim()){f.querySelector(".icfn").focus(); toast("제목이나 기도 제목을 적어 주세요"); return}   // 기도 제목만 적어도 넣음 — 첫 줄이 제목 (2026-11-01)
+      var f=b.closest(".icform"); if(!icTitleSplit(icTopKept(f.querySelector(".icfm").value.trim())?icHeadOff(f.querySelector(".icfm").value):f.querySelector(".icfm").value).t){f.querySelector(".icfm").focus(); toast("기도 제목을 적어 주세요"); return}   // 기도 제목만 적어도 넣음 — 첫 줄이 제목 (2026-11-01)
       icCommit(f); icEdit=""; icDraw(); return;
     }
   }
