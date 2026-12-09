@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261209j">
+<meta name="app-build" content="nb-20261210a">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6337,6 +6337,9 @@ body .prd .prdedb .prdedok{font-weight:700}
 .prdsec.fold .prdword .prdverse.vgut{display:block}
 .prdsec.fold .prdword .prdverse.vgut .vgr:not(:first-child){display:none}
 .prdsec.fold .prdword .prdverse.vgut .vgr:first-child .vgt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icv .icbtns .icfix.on{background:linear-gradient(180deg,#F4D27A,#C99A2E)!important;border-color:#8C6B28!important}
+.icv .icp.fixed .icname::before{content:"📌";font-size:11px;margin-right:5px;vertical-align:1px}
+.icv .icp.fixed{border-color:color-mix(in srgb,var(--ic0) 60%,#F2C14E)!important}
 .icv .icbtns .icsrm.arm{width:auto!important;padding:0 10px!important;border-radius:12px!important;font-size:11.5px;color:#FFD9E6!important;background:#5A2A40!important;border-color:#B0607E!important}
 </style>
 </head>
@@ -16022,7 +16025,7 @@ body .prd .prdedb .prdedok{font-weight:700}
     if(!o.del||typeof o.del!=="object")o.del={};
     o.per=Math.max(1,Math.min(10,+o.per||3));
     o.items=o.items.filter(function(x){return x&&x.id&&String(x.name||"").trim()}).map(function(x){return {id:String(x.id),name:String(x.name).trim().slice(0,100),memo:(function(m){m=prayMig(m);return m.trim()?(x.tk?m.replace(/\r/g,"").trim():icHead(m).trim()):""})(x.memo).slice(0,8000),tk:x.tk?1:0,nid:String(x.nid||""),at:+x.at||Date.now(),u:+x.u||+x.at||0,
-      log:Array.isArray(x.log)?x.log.filter(function(d,i,a){return /^\d{4}-\d{2}-\d{2}$/.test(d)&&a.indexOf(d)===i}).sort().slice(-400):[],ans:+x.ans||0,no:+x.no||0,an:String(x.an||"").slice(0,1000),th:String(x.th||"").slice(0,4000),ord:(x.ord==null||!isFinite(+x.ord))?null:+x.ord,rest:x.rest?1:0,pinDay:/^\d{4}-\d{2}-\d{2}$/.test(x.pinDay||"")?x.pinDay:undefined,skipDay:/^\d{4}-\d{2}-\d{2}$/.test(x.skipDay||"")?x.skipDay:undefined}});
+      log:Array.isArray(x.log)?x.log.filter(function(d,i,a){return /^\d{4}-\d{2}-\d{2}$/.test(d)&&a.indexOf(d)===i}).sort().slice(-400):[],ans:+x.ans||0,no:+x.no||0,an:String(x.an||"").slice(0,1000),th:String(x.th||"").slice(0,4000),ord:(x.ord==null||!isFinite(+x.ord))?null:+x.ord,fix:x.fix?1:0,rest:x.rest?1:0,pinDay:/^\d{4}-\d{2}-\d{2}$/.test(x.pinDay||"")?x.pinDay:undefined,skipDay:/^\d{4}-\d{2}-\d{2}$/.test(x.skipDay||"")?x.skipDay:undefined}});
     return o;
   }
   function icSave(o){try{localStorage.setItem(IC_KEY,JSON.stringify(o))}catch(e){toast("저장 공간이 부족해요")} if(typeof sbMark==="function")sbMark("__icp")}
@@ -16042,14 +16045,15 @@ body .prd .prdedb .prdedok{font-weight:700}
   }
   function icLastBefore(x,day){var l=(x.log||[]).filter(function(d){return d<day}); return l.length?l[l.length-1]:""}
   function icPick(o,day,skip){   // 그날 기도할 사람: 그날 이미 기도한 사람 + 오래 못 한 사람부터 per명까지 (skip=옆으로 넘긴 수)
-    var live=o.items.filter(function(x){return !x.ans&&!x.no&&!x.rest&&x.skipDay!==day});   // 지난 기도에 둔 것(rest)과 그날 나머지로 뺀 것(skipDay)은 빼고
+    var fixd=o.items.filter(function(x){return x.fix&&!x.ans&&!x.no});   // 📌 고정한 기도는 날마다 늘 오늘의 기도 맨 위 — 하루 몇 개에 세지 않음 (2026-12-10 사용자 요청)
+    var live=o.items.filter(function(x){return !x.fix&&!x.ans&&!x.no&&!x.rest&&x.skipDay!==day});   // 지난 기도에 둔 것(rest)과 그날 나머지로 뺀 것(skipDay)은 빼고
     var pin=live.filter(function(x){return x.pinDay===day&&x.log.indexOf(day)<0});   // 그날 오늘 칸으로 끌어 넣은 것(pinDay)은 늘 들어감
     live=live.filter(function(x){return pin.indexOf(x)<0});
     var done=live.filter(function(x){return x.log.indexOf(day)>=0});
     var rest=live.filter(function(x){return x.log.indexOf(day)<0}).sort(function(a,b){var la=icLastBefore(a,day), lb=icLastBefore(b,day); return la<lb?-1:la>lb?1:a.at-b.at});
     if(skip&&rest.length){var sk=((skip%rest.length)+rest.length)%rest.length; rest=rest.slice(sk).concat(rest.slice(0,sk))}
     var gone=o.items.filter(function(x){return !x.ans&&!x.no&&x.skipDay===day&&x.pinDay!==day&&x.log.indexOf(day)<0}).length;   // 오늘 칸에서 끌어 뺀 것도 자리를 차지 — 빈자리를 다른 기도로 채우지 않음 (2026-11-20 사용자 요청)
-    return pin.concat(done,rest.slice(0,Math.max(0,o.per-done.length-gone)));   // 끌어 넣은 것은 하루 몇 개에 세지 않고 더해짐
+    return fixd.concat(pin,done,rest.slice(0,Math.max(0,o.per-done.length-gone)));   // 끌어 넣은 것은 하루 몇 개에 세지 않고 더해짐
   }
   function icToggle(id,day){
     var o=icData(), x=o.items.find(function(y){return y.id===id}); if(!x)return false;
@@ -16312,7 +16316,7 @@ body .prd .prdedb .prdedok{font-weight:700}
     return '<option value="">붙들 말씀 (선택)</option>'+arr.map(function(n){return '<option value="'+n.id+'"'+(n.id===sel?" selected":"")+'>'+String(n.ref).replace(/[<&"]/g,"")+'</option>'}).join("");
   }
   function icPerson(x,today,big){
-    var d=document.createElement("article"); d.className="icp"+(big?" big":"")+(x.ans?" ans":"")+(x.no?" noans":""); d.dataset.id=x.id; d.title="한 번 누르면 펼치고 접어요 · 두 번 누르면 고쳐요 · 꾹 눌러 끌면 옮겨요";
+    var d=document.createElement("article"); d.className="icp"+(big?" big":"")+(x.ans?" ans":"")+(x.no?" noans":"")+(x.fix&&!x.ans&&!x.no?" fixed":""); d.dataset.id=x.id; d.title="한 번 누르면 펼치고 접어요 · 두 번 누르면 고쳐요 · 꾹 눌러 끌면 옮겨요";
     var did=x.log.indexOf(today)>=0, last=icLastBefore(x,today);
     var op=!!icOpen[x.id]; if(op)d.classList.add("open");
     d.innerHTML='<button type="button" class="ictop icfold" aria-expanded="'+op+'" title="눌러서 '+(op?"접기":"펼치기")+'"><b class="icname"></b><span class="icmeta"></span><span class="icchev" aria-hidden="true"></span></button><button type="button" class="icshot" aria-label="이미지로 저장" title="이미지로 저장"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 15.5l-5-5-9 9"/></svg></button><p class="icmemo"></p><div class="icverse" hidden></div><div class="icbtns"></div>';
@@ -16332,7 +16336,8 @@ body .prd .prdedb .prdedok{font-weight:700}
     if(big&&!x.ans&&!x.no)BI("icpray"+(did?" on":""),did?"✓":"🙏",did?"오늘 기도했어요 (누르면 취소)":"기도했어요");
     // ↕ 오늘의 기도 ↔ 지난 기도 한 번에 옮기기 (2026-11-25 사용자 요청)
     if(!x.ans&&!x.no){
-      if(big)BI("icmv icrest","🕘","지난 기도로 — 오늘의 기도에서 내려 둬요");
+      BI("icfix"+(x.fix?" on":""),"📌",x.fix?"고정됨 — 누르면 고정 풀기":"고정 — 날마다 오늘의 기도 맨 위에");   // 📌 기도제목 고정 (2026-12-10 사용자 요청)
+      if(x.fix){}else if(big)BI("icmv icrest","🕘","지난 기도로 — 오늘의 기도에서 내려 둬요");
       else BI("icmv icback","☀️","오늘의 기도로 올리기");
     }
     if(icHasTop(x.memo)){var shC=icIsC(icTense[x.id]?icFlip(x.memo):x.memo); BI("ictense"+(shC?" on":""),shC?"✨":"🕯",shC?"믿음의 고백 — 누르면 구하는 기도로":"구하는 기도 — 누르면 믿음의 고백으로")}
@@ -16364,8 +16369,9 @@ body .prd .prdedb .prdedok{font-weight:700}
       (x&&x.ans?'<textarea class="field icfa" rows="2" maxlength="1000" placeholder="어떻게 응답하셨는지" aria-label="응답"></textarea>':'')+
       '<div class="icfbtn">'+(x?'<button type="button" class="icdel">지우기</button>':'<span></span>')+'<button type="button" class="icftense"></button><span><button type="button" class="iccancel">취소</button><button type="button" class="icok">'+(x?"저장":"올려드림")+'</button></span></div>';
     f.querySelector(".icfn").hidden=true; f.querySelector(".icfn").style.display="none";   // ✏️ 제목 칸은 따로 두지 않고 기도문 안(맨 위 문구 바로 아래 첫 문단)이 제목 (2026-12-09 사용자 요청)
-    if(x){f.querySelector(".icfn").value=x.name; f.querySelector(".icfm").value=x.tk?(x.name+(x.memo?"\n\n"+x.memo:"")):icHeadOf(x.memo)+"\n\n"+x.name+(icHeadOff(x.memo)?"\n\n"+icHeadOff(x.memo):""); f.querySelector(".icfm").rows=1; var fa=f.querySelector(".icfa"); if(fa)fa.value=x.an}
-    else f.querySelector(".icfm").value=IC_HEAD+"\n\n";   // 🙏 기도문 맨 위 고정 문구 (2026-11-20 사용자 요청)
+    if(x){f.querySelector(".icfn").value=x.name; f.querySelector(".icfm").value=x.tk?(x.name+(x.memo?"\n\n"+x.memo:"")):x.name+"\n\n"+icHeadOf(x.memo)+(icHeadOff(x.memo)?"\n\n"+icHeadOff(x.memo):""); f.querySelector(".icfm").rows=1; var fa=f.querySelector(".icfa"); if(fa)fa.value=x.an}
+    else f.querySelector(".icfm").value="\n\n"+IC_HEAD+"\n\n";   // 고치기·쓰기에서는 제목이 맨 위(고정 문구 위) (2026-12-10 사용자 요청)
+      // 🙏 기도문 맨 위 고정 문구 (2026-11-20 사용자 요청)
     icFTense(f);
     (function(){var tb=f.querySelector(".icftense"), fm=f.querySelector(".icfm"); if(!tb||!fm)return; var rw=document.createElement("div"); rw.className="icftrow"; rw.appendChild(tb); fm.parentNode.insertBefore(rw,fm)})();   /* 🕯/✨ 단추는 제목 칸과 기도문 칸 사이 왼쪽 (2026-11-26 사용자 요청) */
     if(!x){var fb0=f.querySelector(".icfbtn"), fm0=f.querySelector(".icfm"); if(fb0&&fm0){fm0.insertAdjacentElement("afterend",fb0); f.classList.add("icfbelow")}}   /* 새로 쓰기: 취소·올려드림을 기도문 칸 바로 아래 붙은 줄로 — 짧은 말씀 고치기처럼 (2026-12-05 사용자 요청) */
@@ -16407,7 +16413,7 @@ body .prd .prdedb .prdedok{font-weight:700}
     h.querySelector(".icprog").textContent=pick.length?done+" / "+pick.length:"";
     body.appendChild(h);
     if(!icLive.length){var e=document.createElement("p"); e.className="icempty"; e.textContent="기도해 줄 사람을 명단에 넣어 보세요. 하루에 몇 명씩, 오래 기도하지 못한 사람부터 차례로 보여 드려요."; body.appendChild(e)}
-    pick.slice().sort(icOrd).forEach(function(x){body.appendChild(icEdit===x.id?icForm(x):icPerson(x,today,true))});
+    pick.slice().sort(function(a,b){return (b.fix||0)-(a.fix||0)||icOrd(a,b)}).forEach(function(x){body.appendChild(icEdit===x.id?icForm(x):icPerson(x,today,true))});
     var pid0=pick.map(function(x){return x.id});
     if(icLive.some(function(x){return pid0.indexOf(x.id)<0})){var t=document.createElement("div"); t.className="ichead ichall"; t.innerHTML='<b>지난 기도</b>'; body.appendChild(t)}   // 오늘 칸에 다 나오면 비어 있는 제목은 감춤
     var pid=pick.map(function(x){return x.id});
@@ -16468,12 +16474,19 @@ body .prd .prdedb .prdedok{font-weight:700}
     var n=(j-i)<=2?(j-i):1, title=L.slice(i,i+n).map(function(s){return s.trim()}).join(" ").slice(0,100);
     return {t:title,b:L.slice(i+n).join("\n").trim()};
   }
+  function icParse(v){   // 제목(맨 위 첫 문단) → 고정 문구 → 기도문. 예전처럼 문구가 맨 위면 문구 다음 첫 문단이 제목 (2026-12-10 사용자 요청)
+    var raw=String(v||"").replace(/\r/g,"").trim(), L=raw.split("\n"), k=-1, i, tsp;
+    if(icTopKept(raw)){tsp=icTitleSplit(icHeadOff(raw)); return {t:tsp.t,b:tsp.b,own:0,hd:icHeadOf(raw)}}
+    for(i=1;i<L.length;i++){if(icTopKept(L.slice(i).join("\n"))){k=i;break}}
+    if(k>0){var rest=L.slice(k).join("\n").trim(); tsp=icTitleSplit(L.slice(0,k).join("\n")); return {t:tsp.t,b:icHeadOff(rest),own:0,hd:icHeadOf(rest)}}
+    tsp=icTitleSplit(raw); return {t:tsp.t,b:tsp.b,own:1,hd:IC_HEAD};
+  }
   function icCommit(f){
     if(!f||!f.isConnected)return false;
     var o=icData(), id=f.dataset.id, x=id?o.items.find(function(y){return y.id===id}):null;
     var fm=f.querySelector(".icfm"), fv0=String(fm.value||"").replace(/\r/g,""), kept0=icTopKept(fv0.trim());
-    var tsp=icTitleSplit(kept0?icHeadOff(fv0):fv0.trim());   // 맨 위 문구 다음 첫 문단(한두 줄)이 제목, 나머지가 기도문 (2026-12-09 사용자 요청)
-    var nm=tsp.t, hd0=icHeadOf(fv0), memo=kept0?tsp.b:"", nid=f.querySelector(".icfv").value, fa=f.querySelector(".icfa");
+    var tsp=icParse(fv0); kept0=!tsp.own;   // 맨 위 문구 다음 첫 문단(한두 줄)이 제목, 나머지가 기도문 (2026-12-09 사용자 요청)
+    var nm=tsp.t, hd0=tsp.hd, memo=kept0?tsp.b:"", nid=f.querySelector(".icfv").value, fa=f.querySelector(".icfa");
     if(x){
       if(!nm)nm=x.name;   // 제목을 비우고 나가면 원래 제목 그대로
       var icRaw=kept0?"":tsp.b, icOwn=kept0?0:1;   // 맨 위 문구를 고쳤거나 지웠으면 그대로 둠 (2026-12-02 사용자 요청)
@@ -16497,7 +16510,7 @@ body .prd .prdedb .prdedok{font-weight:700}
     if(b.classList.contains("icrest")&&x){x.rest=1; x.skipDay=today; delete x.pinDay; icTouch(x); icSave(o); buzz(10); toast("🕘 지난 기도로 내렸어요"); icDraw(); return}   // (2026-11-25 사용자 요청)
     if(b.classList.contains("icback")&&x){delete x.rest; delete x.skipDay; x.pinDay=today; icTouch(x); icSave(o); buzz([10,30,10]); toast("🙏 오늘의 기도로 올렸어요"); icDraw(); return}
     if(b.classList.contains("icansv")){icShowAns=!icShowAns; icEdit=""; icv.querySelector(".icbody").scrollTop=0; icDraw(); return}
-    if(b.classList.contains("icadd")){icShowAns=false; icEdit="new"; icDraw(); setTimeout(function(){var f=icv.querySelector(".icform .icfm"); if(f){f.focus(); try{var n=f.value.length; f.setSelectionRange(n,n)}catch(e){}}},30); return}
+    if(b.classList.contains("icadd")){icShowAns=false; icEdit="new"; icDraw(); setTimeout(function(){var f=icv.querySelector(".icform .icfm"); if(f){f.focus(); try{f.setSelectionRange(0,0); f.scrollTop=0}catch(e){}}},30); return}
     if(b.classList.contains("icedit")){icEdit=id; icDraw(); return}
     if(b.classList.contains("icftense")){var ff=b.closest(".icform"), ft=ff&&ff.querySelector(".icfm"); if(ft){var p=ft.selectionStart, v0=ft.value; ft.value=icFlip(v0); try{var np=Math.max(0,p+ft.value.length-v0.length); ft.setSelectionRange(np,np)}catch(er){} ft.dispatchEvent(new Event("input",{bubbles:true})); icFTense(ff)} return}
     if(b.classList.contains("iccancel")){icEdit=""; icDraw(); return}
@@ -16505,6 +16518,7 @@ body .prd .prdedb .prdedok{font-weight:700}
       var cd=b.closest(".icp"), me=cd&&cd.querySelector(".icmemo"); if(me)me.textContent=on?icConfess(x.memo):x.memo;
       var shC=icIsC(on?icFlip(x.memo):x.memo); b.classList.toggle("on",shC); b.textContent=shC?"✨":"🕯"; var lb=shC?"믿음의 고백 — 누르면 구하는 기도로":"구하는 기도 — 누르면 믿음의 고백으로"; b.title=lb; b.setAttribute("aria-label",lb); toast(shC?"✨ 믿음의 고백으로":"🕯 구하는 기도로"); return}
     if(b.classList.contains("icans")&&x){if(x.ans){x.ans=0}else{x.ans=Date.now(); x.no=0; toast("🙌 응답된 기도로 옮겼어요")} icTouch(x); icSave(o); icDraw(); return}
+    if(b.classList.contains("icfix")&&x){if(x.fix){delete x.fix; toast("📌 고정을 풀었어요")}else{x.fix=1; delete x.rest; delete x.skipDay; toast("📌 날마다 오늘의 기도 맨 위에 고정했어요")} icTouch(x); icSave(o); buzz([10,30,10]); icDraw(); return}
     if(b.classList.contains("icsrm")&&x){
       var nw=Date.now(); if(nw-(icSrmTap[x.id]||0)>450){icSrmTap[x.id]=nw; clearTimeout(icSrmTap._t); icSrmTap._t=setTimeout(function(){if(icSrmTap[x.id]===nw)toast("🎤 두 번 따닥 누르면 설교 메모로 옮겨요")},460); return}   // 두 번 따닥 = 묻지 않고 바로 옮김 (2026-12-09 사용자 요청)
       icSrmTap[x.id]=0; clearTimeout(icSrmTap._t); icToSermon(x); return}
@@ -16514,7 +16528,7 @@ body .prd .prdedb .prdedok{font-weight:700}
       o.items=o.items.filter(function(y){return y.id!==id}); o.del[id]=Date.now(); icSave(o); icEdit=""; icDraw(); return;
     }
     if(b.classList.contains("icok")){
-      var f=b.closest(".icform"); if(!icTitleSplit(icTopKept(f.querySelector(".icfm").value.trim())?icHeadOff(f.querySelector(".icfm").value):f.querySelector(".icfm").value).t){f.querySelector(".icfm").focus(); toast("기도 제목을 적어 주세요"); return}   // 기도 제목만 적어도 넣음 — 첫 줄이 제목 (2026-11-01)
+      var f=b.closest(".icform"); if(!icParse(f.querySelector(".icfm").value).t){f.querySelector(".icfm").focus(); toast("기도 제목을 적어 주세요"); return}   // 기도 제목만 적어도 넣음 — 첫 줄이 제목 (2026-11-01)
       icCommit(f); icEdit=""; icDraw(); return;
     }
   }
