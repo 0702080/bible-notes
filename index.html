@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261210a">
+<meta name="app-build" content="nb-20261210b">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6337,6 +6337,11 @@ body .prd .prdedb .prdedok{font-weight:700}
 .prdsec.fold .prdword .prdverse.vgut{display:block}
 .prdsec.fold .prdword .prdverse.vgut .vgr:not(:first-child){display:none}
 .prdsec.fold .prdword .prdverse.vgut .vgr:first-child .vgt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icform .icttlov{position:absolute;pointer-events:none;box-sizing:border-box;border-style:solid;border-color:transparent;overflow:hidden;z-index:2;background:transparent}
+.icform .icttlov>div{white-space:inherit}
+.icform .icttlov .icttl{font-weight:inherit;color:color-mix(in srgb,var(--ic0,var(--sky)) 60%,#fff);-webkit-text-stroke:.85px currentColor;paint-order:stroke fill}
+.icform textarea.icttlta{color:transparent!important;-webkit-text-fill-color:transparent!important;caret-color:#E8E6F0!important}
+.icform{position:relative}
 .icv .icbtns .icfix.on{background:linear-gradient(180deg,#F4D27A,#C99A2E)!important;border-color:#8C6B28!important}
 .icv .icp.fixed .icname::before{content:"📌";font-size:11px;margin-right:5px;vertical-align:1px}
 .icv .icp.fixed{border-color:color-mix(in srgb,var(--ic0) 60%,#F2C14E)!important}
@@ -16376,7 +16381,34 @@ body .prd .prdedb .prdedok{font-weight:700}
     (function(){var tb=f.querySelector(".icftense"), fm=f.querySelector(".icfm"); if(!tb||!fm)return; var rw=document.createElement("div"); rw.className="icftrow"; rw.appendChild(tb); fm.parentNode.insertBefore(rw,fm)})();   /* 🕯/✨ 단추는 제목 칸과 기도문 칸 사이 왼쪽 (2026-11-26 사용자 요청) */
     if(!x){var fb0=f.querySelector(".icfbtn"), fm0=f.querySelector(".icfm"); if(fb0&&fm0){fm0.insertAdjacentElement("afterend",fb0); f.classList.add("icfbelow")}}   /* 새로 쓰기: 취소·올려드림을 기도문 칸 바로 아래 붙은 줄로 — 짧은 말씀 고치기처럼 (2026-12-05 사용자 요청) */
     var fv=f.querySelector(".icfv"); fv.hidden=true; fv.parentNode.insertBefore(noteFinder(fv,{inline:true,max:8,ph:"📖 붙들 말씀 찾기 (책·장절·낱말)"}),fv.nextSibling);   // 긴 목록 대신 찾아서 고르기 (2026-11-07 사용자 요청)
+    icTtl(f.querySelector(".icfm"));
     return f;
+  }
+  /* ✏️ 고치기·쓰기 칸 맨 위 제목(첫 문단)을 읽기 카드 제목처럼 진하게·같은 색으로 (2026-12-10 사용자 요청)
+     글 칸 글자는 투명하게 두고(커서·고르기는 그대로) 같은 자리·글꼴의 겹친 칸에 글을 그림 — 굵기는 폭이 안 바뀌게 text-stroke */
+  function icTtl(ta){
+    if(!ta)return; var ov=document.createElement("div"), inn=document.createElement("div"); ov.className="icttlov"; ov.setAttribute("aria-hidden","true"); ov.appendChild(inn);
+    var last="", col="", seen=0, wait=0;
+    function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+    function sync(){
+      if(!ta.isConnected){if(ov.parentNode)ov.remove(); return seen?false:(++wait<120)}
+      seen=1;
+      if(ov.parentNode!==ta.parentNode||ov.previousSibling!==ta)ta.parentNode.insertBefore(ov,ta.nextSibling);
+      if(!col){ta.classList.remove("icttlta"); col=getComputedStyle(ta).color; ta.classList.add("icttlta")}
+      var cs=getComputedStyle(ta), st=ov.style;
+      var key=ta.value+"|"+ta.offsetLeft+","+ta.offsetTop+","+ta.offsetWidth+","+ta.offsetHeight+","+ta.scrollTop+","+cs.paddingLeft+cs.paddingTop+cs.fontSize;
+      if(key===last)return true; last=key;
+      ["fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","wordSpacing","paddingTop","paddingRight","paddingBottom","paddingLeft","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","whiteSpace","wordBreak","overflowWrap","textIndent","tabSize","textAlign"].forEach(function(k){st[k]=cs[k]});
+      st.left=ta.offsetLeft+"px"; st.top=ta.offsetTop+"px"; st.width=ta.offsetWidth+"px"; st.height=ta.offsetHeight+"px"; st.color=col;
+      inn.style.transform="translateY("+(-ta.scrollTop)+"px)";
+      var v=ta.value, L=v.split("\n"), i=0; while(i<L.length&&!L[i].trim())i++;
+      var j=i; while(j<L.length&&L[j].trim())j++;
+      var n=(j-i)<=2?(j-i):1, head=L.slice(0,i).join("\n")+(i?"\n":""), tt=L.slice(i,i+n).join("\n"), rest=L.slice(i+n).join("\n");
+      if(!tt||icTopKept(L.slice(i).join("\n"))){inn.innerHTML=esc(v)+"\u200b"; return true}   // 맨 위가 고정 문구면 제목 강조 없음
+      inn.innerHTML=esc(head)+'<b class="icttl">'+esc(tt)+'</b>'+(i+n<L.length?"\n":"")+esc(rest)+"\u200b";
+      return true;
+    }
+    (function loop(){if(sync())requestAnimationFrame(loop)})();
   }
   function icDraw(){
     // 적는 중에 클라우드 맞춤 등으로 다시 그려도 적던 글이 사라지지 않게 칸 내용을 옮겨 둠 (2026-11-01)
@@ -16385,6 +16417,7 @@ body .prd .prdedb .prdedok{font-weight:700}
     var kt=document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains("ictht")?document.activeElement:null, ktk=null;
     if(kt){var kc=kt.closest(".icp"); ktk={id:kc&&kc.dataset.id,v:kt.value,s:kt.selectionStart,e:kt.selectionEnd,st:icv.querySelector(".icbody").scrollTop}}
     icDrawInner();
+    icv.querySelectorAll(".icbody>.icform").forEach(function(f){var k=0, e=f.previousElementSibling; while(e){if(e.tagName==="ARTICLE")k++; e=e.previousElementSibling} f.style.setProperty("--ic0",["var(--sky)","var(--green)","var(--violet)","var(--gold)","var(--pink)","var(--orange)"][k%6])});   // 고치는 칸도 그 카드 색 (2026-12-10)
     icv.querySelectorAll(".icp.thx textarea.ictht").forEach(grow);
     if(ktk){var nc=icv.querySelector('.icp[data-id="'+ktk.id+'"] textarea.ictht'); if(nc){nc.value=ktk.v; grow(nc); icv.querySelector(".icbody").scrollTop=ktk.st; try{nc.focus({preventScroll:true}); nc.setSelectionRange(ktk.s,ktk.e)}catch(e){}}}
     var inl=icv.querySelector(".icinline .icfm"); if(inl)grow(inl);
