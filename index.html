@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261209a">
+<meta name="app-build" content="nb-20261209b">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -6325,6 +6325,7 @@ body .prd .prdedb .prdedok{font-weight:700}
 .prdsec.fold .prdword .prdverse.vgut{display:block}
 .prdsec.fold .prdword .prdverse.vgut .vgr:not(:first-child){display:none}
 .prdsec.fold .prdword .prdverse.vgut .vgr:first-child .vgt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icv .icbtns .icsrm.arm{width:auto!important;padding:0 10px!important;border-radius:12px!important;font-size:11.5px;color:#FFD9E6!important;background:#5A2A40!important;border-color:#B0607E!important}
 </style>
 </head>
 <body><div id="appbg" aria-hidden="true"></div>
@@ -16317,6 +16318,7 @@ body .prd .prdedb .prdedok{font-weight:700}
       else BI("icmv icback","☀️","오늘의 기도로 올리기");
     }
     if(icHasTop(x.memo)){var shC=icIsC(icTense[x.id]?icFlip(x.memo):x.memo); BI("ictense"+(shC?" on":""),shC?"✨":"🕯",shC?"믿음의 고백 — 누르면 구하는 기도로":"구하는 기도 — 누르면 믿음의 고백으로")}
+    BI("icsrm","🎤","설교 메모로 옮기기 (두 번 누르기)");   // 🎤 설교 요약으로 옮기기 (2026-12-09 사용자 요청)
     var ansB=BI("icans"+(x.ans?" on":""),"🙌",x.ans?"응답됨 — 누르면 응답 취소":"응답 표시");
     if(!x.ans){var noB=BI("icno"+(x.no?" on":""),"🕊",x.no?"응답 안 됨 — 누르면 다시 기다리는 기도로":"응답 안 됨 표시");   // 응답 안 된 기도 표시 (2026-11-13 사용자 요청)
       if(!x.no)bt.insertBefore(noB,ansB)}   // 오늘 기도할 카드에도 늘 보임 (2026-11-04 사용자 요청)
@@ -16417,8 +16419,23 @@ body .prd .prdedb .prdedok{font-weight:700}
     if(!ub){ub=document.createElement("div"); ub.className="srmundo icundo"; ub.innerHTML='<span>🗑 지웠어요</span><button type="button" class="srmundob icundob">↩ 되돌리기</button>'; icv.appendChild(ub)}
     ub.dataset.id=id; ub.hidden=false; clearTimeout(ub._t); ub._t=setTimeout(function(){ub.hidden=true},6000);
   }
+  /* 🎤 기도 카드 → 설교 메모로 옮기기 (2026-12-09 사용자 요청): 제목=기도 제목, 메모=기도문(맨 위 고정 문구 뺌), 날짜=적은 날. 기도는 휴지통으로(되돌리면 설교 메모도 뺌) */
+  var icMoved={};
+  function icToSermon(x){
+    var SK="bible-sermons", so=null; try{so=JSON.parse(localStorage.getItem(SK)||"null")}catch(e){}
+    if(!so||!Array.isArray(so.items))so={items:[],del:{}}; if(!so.del||typeof so.del!=="object")so.del={};
+    var now=Date.now(), sid="srm"+now.toString(36)+Math.random().toString(36).slice(2,6), nm=String(x.name||"").trim();
+    var body=(x.tk?String(x.memo||""):icHeadOff(x.memo)).replace(/\r/g,"").trim();
+    var isRef=/\d+\s*[:장]\s*\d+/.test(nm)&&nm.length<=40;
+    var who=""; try{var last=so.items.filter(function(y){return y&&y.cat!=="b"}).sort(function(a,b){return (b.at||0)-(a.at||0)})[0]; if(last)who=String(last.who||"")}catch(e){}
+    so.items.push({id:sid,d:dkey(+x.at||now),who:who,title:nm,ref:isRef?nm:"",nid:String(x.nid||""),body:body,apply:"",resp:x.th?String(x.th):"",cat:"",at:+x.at||now,u:now});
+    try{localStorage.setItem(SK,JSON.stringify(so))}catch(e){toast("저장 공간이 부족해요"); return}
+    if(typeof sbMark==="function")sbMark("__sermons");
+    icMoved[x.id]=sid; icDelete(x.id); toast("🎤 설교 메모로 옮겼어요");
+  }
   function icRestore(id){
     var tr=icTrash(), t=tr.find(function(y){return y.x.id===id}); if(!t)return;
+    if(icMoved[id]){try{var SK="bible-sermons", so=JSON.parse(localStorage.getItem(SK)||"null"), sid=icMoved[id]; if(so&&Array.isArray(so.items)){so.items=so.items.filter(function(y){return y.id!==sid}); so.del=so.del||{}; so.del[sid]=Date.now(); localStorage.setItem(SK,JSON.stringify(so)); if(typeof sbMark==="function")sbMark("__sermons")}}catch(e){} delete icMoved[id]}
     var o=icData(); delete o.del[id]; var x=t.x; x.u=Date.now(); if(!o.items.some(function(y){return y.id===id}))o.items.push(x); icSave(o);
     icTrashSet(tr.filter(function(y){return y.x.id!==id}));
     var ub=icv.querySelector(".icundo"); if(ub)ub.hidden=true;
@@ -16461,6 +16478,9 @@ body .prd .prdedb .prdedok{font-weight:700}
       var cd=b.closest(".icp"), me=cd&&cd.querySelector(".icmemo"); if(me)me.textContent=on?icConfess(x.memo):x.memo;
       var shC=icIsC(on?icFlip(x.memo):x.memo); b.classList.toggle("on",shC); b.textContent=shC?"✨":"🕯"; var lb=shC?"믿음의 고백 — 누르면 구하는 기도로":"구하는 기도 — 누르면 믿음의 고백으로"; b.title=lb; b.setAttribute("aria-label",lb); toast(shC?"✨ 믿음의 고백으로":"🕯 구하는 기도로"); return}
     if(b.classList.contains("icans")&&x){if(x.ans){x.ans=0}else{x.ans=Date.now(); x.no=0; toast("🙌 응답된 기도로 옮겼어요")} icTouch(x); icSave(o); icDraw(); return}
+    if(b.classList.contains("icsrm")&&x){
+      if(!b.classList.contains("arm")){b.classList.add("arm"); b.textContent="옮길까요?"; clearTimeout(b._t); b._t=setTimeout(function(){b.classList.remove("arm"); b.textContent="🎤"},3000); return}
+      icToSermon(x); return}
     if(b.classList.contains("icno")&&x){if(x.no){x.no=0; toast("다시 기다리는 기도로 옮겼어요")}else{x.no=Date.now(); x.ans=0; toast("🕊 응답 안 된 기도로 옮겼어요")} icTouch(x); icSave(o); icDraw(); return}
     if(b.classList.contains("icdel")){
       if(!b.dataset.sure){b.dataset.sure="1"; b.textContent="정말 지울까요?"; return}
