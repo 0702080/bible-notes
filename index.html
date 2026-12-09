@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261205q">
+<meta name="app-build" content="nb-20261209a">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -16228,7 +16228,7 @@ body .prd .prdedb .prdedok{font-weight:700}
   /* ⠿ 손잡이는 없앰 — 카드를 꾹(0.35초) 누른 채 위아래로 끌어 옮김 (2026-11-15 사용자 요청).
      휴대폰은 touch 이벤트로(pointer는 손가락이 움직이면 화면 굴림에 빼앗겨 끊김), PC는 마우스 꾹 누르기 */
   var icLP=null;
-  function icLPok(t){if(!icv||icv.hidden||icEdit)return null; var c=t.closest&&t.closest(".icbody .icp"); if(!c||c.classList.contains("thx"))return null;
+  function icLPok(t){if(!icv||icv.hidden||icEdit)return null; var c=t.closest&&t.closest(".icbody .icp"); if(!c||c.classList.contains("thx")||c.classList.contains("open"))return null;   // 펼친 카드는 꾹 눌러도 끌지 않음 (2026-12-09 사용자 요청)
     if(t.closest("button:not(.icfold),input,textarea,select,a,.icform,.icthx"))return null; return c}   // 제목(접기 단추) 위에서도 꾹 눌러 끌기 (2026-11-18 사용자 요청)
   function icLPstart(c,x,y,kind){clearTimeout(icLP&&icLP.t);
     icLP={c:c,x:x,y:y,kind:kind,t:setTimeout(function(){if(!icLP||icLP.c!==c)return;
