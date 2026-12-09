@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261209g">
+<meta name="app-build" content="nb-20261209h">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -25974,6 +25974,47 @@ body .icv .icform.icfbelow>.icfbtn>span:last-child{display:flex;gap:6px}
   document.addEventListener("mousedown",function(e){if(e.target.closest&&e.target.closest(".icrecb"))e.preventDefault()},true);
   document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".icrecb"); if(!b)return; e.stopPropagation(); e.preventDefault(); if(Date.now()-tAt>700)toggle()},true);
   window.addEventListener("pagehide",function(){if(R){try{R.mr.requestData()}catch(e){}}});
+})();
+</script>
+<script>
+/* ✍ 설교 메모·성경 본문 고치기: 키보드가 올라와 적는 중에 화면을 손가락으로 밀어 위아래로 옮기면, 손을 뗀 자리의 줄·글자로 커서도 옮김 (2026-12-09 사용자 요청) */
+(function(){
+  var st=null;
+  function sheet(){return document.querySelector(".srmsheet:not([hidden])")}
+  function offAt(ta,x,y){
+    var cs=getComputedStyle(ta), r=ta.getBoundingClientRect(), m=document.createElement("div");
+    ["fontFamily","fontSize","fontWeight","fontStyle","letterSpacing","wordSpacing","lineHeight","textIndent","paddingTop","paddingRight","paddingBottom","paddingLeft","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","boxSizing","wordBreak","overflowWrap","tabSize","textTransform"].forEach(function(k){m.style[k]=cs[k]});
+    m.style.cssText+=";position:fixed;visibility:hidden;pointer-events:none;white-space:pre-wrap;border-style:solid;border-color:transparent;overflow:hidden;left:"+r.left+"px;top:"+(r.top-ta.scrollTop)+"px;width:"+r.width+"px;height:auto";
+    var tx=document.createTextNode(ta.value+"​"); m.appendChild(tx); document.body.appendChild(m);
+    var best=ta.value.length, bd=1e9, rg=document.createRange();
+    for(var i=0;i<=ta.value.length;i++){
+      rg.setStart(tx,i); rg.setEnd(tx,Math.min(i+1,tx.length)); var rs=rg.getClientRects(); if(!rs.length)continue; var q=rs[0];
+      var dy=y<q.top?q.top-y:(y>q.bottom?y-q.bottom:0), dx=Math.abs(x-q.left), d=dy*1000+dx;
+      if(d<bd){bd=d;best=i}
+      var dx2=Math.abs(x-q.right); if(i<ta.value.length&&dy*1000+dx2<bd&&ta.value[i]!=="\n"){bd=dy*1000+dx2;best=i+1}
+    }
+    m.remove(); return best;
+  }
+  function editing(){var a=document.activeElement, sh=sheet(); return sh&&a&&a.tagName==="TEXTAREA"&&sh.contains(a)&&a.closest(".srmform")?a:null}
+  document.addEventListener("touchstart",function(e){
+    st=null; if(e.touches.length!==1||document.body.classList.contains("lnpicking"))return;
+    var a=editing(); if(!a)return; var t=e.touches[0]; st={x:t.clientX,y:t.clientY,mv:false,t0:0};
+  },{capture:true,passive:true});
+  document.addEventListener("touchmove",function(e){if(!st||e.touches.length!==1)return; var t=e.touches[0], dx=t.clientX-st.x, dy=t.clientY-st.y; if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)*1.3)st.mv=true; if(Math.abs(dx)>Math.abs(dy)*1.3&&Math.abs(dx)>12)st=null},{capture:true,passive:true});
+  document.addEventListener("touchend",function(e){
+    var s=st; st=null; if(!s||!s.mv||e.changedTouches.length!==1)return; s.t0=Date.now(); if(!editing())return;
+    var t=e.changedTouches[0], x=t.clientX, y=t.clientY;
+    function place(){
+      var el=document.elementFromPoint(x,y), ta=el&&el.closest&&el.closest(".srmsheet .srmform textarea");
+      if(!ta){var ln=el&&el.closest&&el.closest(".srmline"); ta=ln&&ln.querySelector("textarea")}
+      if(!ta||ta.readOnly||ta.offsetParent===null)return;
+      var o=offAt(ta,x,y);
+      try{if(document.activeElement!==ta)ta.focus({preventScroll:true}); ta.setSelectionRange(o,o)}catch(err){}
+    }
+    // 손을 뗀 뒤에도 미끄러지며 굴러가면 멈춘 다음, 손을 뗀 그 자리에 보이는 줄로
+    var last=Date.now(), on=function(){last=Date.now()}; document.addEventListener("scroll",on,true);
+    (function wait(){if(Date.now()-last<110&&Date.now()-s.t0<2500){setTimeout(wait,40);return} document.removeEventListener("scroll",on,true); place()})();
+  },{capture:true,passive:true});
 })();
 </script>
 </body></html>
