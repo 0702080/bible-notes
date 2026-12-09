@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261210c">
+<meta name="app-build" content="nb-20261210d">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -15655,17 +15655,33 @@ body .prd .prdedb .prdedok{font-weight:700}
       line.split(/(\s+)/).forEach(function(k){if(!k)return; var t=cur+k; if(cx.measureText(t).width>maxW&&cur.trim()){out.push(cur.replace(/\s+$/,"")); cur=k.trim()?k:""; while(cx.measureText(cur).width>maxW&&cur.length>1){var i=cur.length; while(i>1&&cx.measureText(cur.slice(0,i)).width>maxW)i--; out.push(cur.slice(0,i)); cur=cur.slice(i)}} else cur=t});
       out.push(cur.replace(/\s+$/,""))}); return out}
     var tl=wrap(x.name,"700",18), ml=wrap(icTense[x.id]?icConfess(x.memo):x.memo,"400",fs), tlh=27;
-    var H=Math.round(mar+pad+tl.length*tlh+(ml.length?16+ml.length*lh:0)+pad-4+mar);
-    var c=document.createElement("canvas"); c.width=W*sc; c.height=H*sc; var g=c.getContext("2d"); g.scale(sc,sc);
-    g.fillStyle="#15131A"; g.fillRect(0,0,W,H);
-    var cs=card?getComputedStyle(card):null, rr=function(){g.beginPath(); if(g.roundRect)g.roundRect(mar,mar,W-mar*2,H-mar*2,18); else g.rect(mar,mar,W-mar*2,H-mar*2)};
-    g.fillStyle="#24303B"; try{if(cs&&!/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor))g.fillStyle=cs.backgroundColor}catch(e){} rr(); g.fill();
-    g.strokeStyle="rgba(127,200,240,.5)"; try{if(cs)g.strokeStyle=cs.borderTopColor}catch(e){} g.lineWidth=1.5; rr(); g.stroke();
-    g.textBaseline="middle";
-    g.fillStyle=ncol; g.font=fnt("700",18); tl.forEach(function(t,i){g.fillText(t,mar+pad,mar+pad+i*tlh+tlh/2)});
-    var y0=mar+pad+tl.length*tlh+16; g.fillStyle=mcol; g.font=fnt("400",fs); ml.forEach(function(t,i){if(t)g.fillText(t,mar+pad,y0+i*lh+lh/2)});
-    var nm=String(x.name||"기도제목").slice(0,30).replace(/[\\/:*?"<>|\s]+/g,"_")+".png";
-    srmShotsSave([srmPngFile(c,nm)],x.name||"기도제목");
+    /* 📱 휴대폰 화면 비율로 쪽을 나눠 여러 장 — 줄 경계에서 자르고(빈 줄 근처면 거기서), 바로 내려받기 (2026-12-10 사용자 요청) */
+    var ratio=Math.max(1.6,Math.min(2.4,(screen.height||innerHeight)/(screen.width||innerWidth)||2.1)), PH=Math.round(W*ratio);
+    var cs=card?getComputedStyle(card):null, bg="#24303B", bd="rgba(127,200,240,.5)";
+    try{if(cs&&!/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor))bg=cs.backgroundColor}catch(e){}
+    try{if(cs)bd=cs.borderTopColor}catch(e){}
+    try{if(typeof domCol==="function"){bg=domCol(bg); bd=domCol(bd); mcol=domCol(mcol); ncol=domCol(ncol)}}catch(e){}
+    var avail=PH-mar*2-pad*2-22, pages=[], i=0, first=true;   // 아래 22px = 쪽 번호 자리
+    while(first||i<ml.length){
+      var used=first?tl.length*tlh+16:0, cap=Math.max(1,Math.floor((avail-used)/lh)), end=Math.min(ml.length,i+cap);
+      if(end<ml.length){for(var k=end;k>i+Math.floor(cap*.85);k--){if(!ml[k-1]){end=k;break}}}
+      pages.push({first:first,from:i,to:end}); i=end; first=false;
+      while(i<ml.length&&!ml[i])i++;   // 쪽 맨 위 빈 줄은 건너뜀
+    }
+    var base=String(x.name||"기도제목").slice(0,30).replace(/[\\/:*?"<>|\s]+/g,"_"), files=[];
+    pages.forEach(function(pg,pi){
+      var c=document.createElement("canvas"); c.width=W*sc; c.height=PH*sc; var g=c.getContext("2d"); g.scale(sc,sc);
+      g.fillStyle="#15131A"; g.fillRect(0,0,W,PH);
+      var rr=function(){g.beginPath(); if(g.roundRect)g.roundRect(mar,mar,W-mar*2,PH-mar*2,18); else g.rect(mar,mar,W-mar*2,PH-mar*2)};
+      g.fillStyle=bg; rr(); g.fill(); g.strokeStyle=bd; g.lineWidth=1.5; rr(); g.stroke();
+      g.textBaseline="middle"; var y=mar+pad;
+      if(pg.first){g.fillStyle=ncol; g.font=fnt("700",18); tl.forEach(function(t,j){g.fillText(t,mar+pad,y+j*tlh+tlh/2)}); y+=tl.length*tlh+16}
+      g.fillStyle=mcol; g.font=fnt("400",fs);
+      for(var j=pg.from;j<pg.to;j++){if(ml[j])g.fillText(ml[j],mar+pad,y+lh/2); y+=lh}
+      if(pages.length>1){g.globalAlpha=.55; g.font=fnt("400",12); g.textAlign="right"; g.fillText((pi+1)+" / "+pages.length,W-mar-pad,PH-mar-pad/2-4); g.textAlign="left"; g.globalAlpha=1}
+      files.push(srmPngFile(c,base+(pages.length>1?"_"+(pi+1):"")+".png"));
+    });
+    srmShotsDownload(files);
   }
   function srmPngFile(c,name){
     var d=c.toDataURL("image/png"), bin=atob(d.slice(d.indexOf(",")+1)), u=new Uint8Array(bin.length);
