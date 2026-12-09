@@ -7,7 +7,19 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261209e">
+<meta name="app-build" content="nb-20261209g">
+<script>
+/* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
+window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
+window.PRAY_RX=[/빛이신 예수여[ \t\r\n]*내 안에 오시옵소서\.?[ \t\r\n]*내 안에 있는 모든 어둠을 몰아내소서\.?/g,/빛이신 예수여[ \t\r\n]*내 안에 계셔 주시니[.,]?[ \t\r\n]*내 안에 있는 모든 어둠이 떠난 줄 믿습니다\.?/g];
+window.PRAY_RXJ=[/빛이신 예수여(?:\\[rn]|[ \t])*내 안에 오시옵소서\.?(?:\\[rn]|[ \t])*내 안에 있는 모든 어둠을 몰아내소서\.?/g,/빛이신 예수여(?:\\[rn]|[ \t])*내 안에 계셔 주시니[.,]?(?:\\[rn]|[ \t])*내 안에 있는 모든 어둠이 떠난 줄 믿습니다\.?/g];
+window.prayMig=function(t){t=String(t==null?"":t); if(t.indexOf("빛이신 예수여")<0)return t; for(var i=0;i<2;i++)t=t.replace(PRAY_RX[i],PRAY_NEW[i]);
+  var H=PRAY_NEW[0]+"\n\n성경 말씀이 온전히 믿어지도록\n저에게 믿음의 은사를,\n믿음의 영을 부어 주소서.\n\n"; while(t.indexOf(H+PRAY_NEW[0])===0)t=t.slice(H.length);   // 앱이 겹쳐 붙인 머리는 하나로
+  return t};
+(function(){try{if(localStorage.getItem("bible-praytop-mig")==="3")return; var N=PRAY_NEW.map(function(x){return JSON.stringify(x).slice(1,-1)});
+  for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i); if(!k||k.indexOf("bible-")!==0)continue; var v=localStorage.getItem(k); if(!v||v.indexOf("빛이신 예수여")<0)continue; var w=v; for(var j=0;j<2;j++)w=w.replace(PRAY_RXJ[j],N[j]).replace(PRAY_RX[j],PRAY_NEW[j]); if(w!==v)localStorage.setItem(k,w)}
+  localStorage.setItem("bible-praytop-mig","3")}catch(e){}})();
+</script>
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -6592,7 +6604,7 @@ body .prd .prdedb .prdedok{font-weight:700}
       serms:Array.isArray(n.serms)?n.serms.filter(function(x){return x&&x.id}).slice(0,100).map(function(x){return {id:String(x.id),t:String(x.t||"").slice(0,4000),at:+x.at||Date.now()}}):[],
       vids:Array.isArray(n.vids)?n.vids.filter(function(x){return x&&x.id&&/^https?:\/\//i.test(String(x.url||""))}).map(function(x){return {id:String(x.id),url:String(x.url),title:String(x.title||"")}}):[],
       acts:Array.isArray(n.acts)?n.acts.filter(function(x){return x&&x.id}).map(function(x){return {id:String(x.id),t:String(x.t||""),done:!!x.done,doneAt:x.done?(+x.doneAt||0):0,goal:[7,21,40].indexOf(+x.goal)>=0?+x.goal:21,stamps:Array.isArray(x.stamps)?x.stamps.map(String).filter(function(d,i,a){return /^\d{4}-\d{2}-\d{2}$/.test(d)&&a.indexOf(d)===i}).sort().slice(0,40):[],logs:Array.isArray(x.logs)?x.logs.filter(function(l){return l&&String(l.t||"").trim()}).slice(-500).map(function(l){return {id:String(l.id||("l"+(+l.at||0))),at:+l.at||Date.now(),t:String(l.t).slice(0,8000)}}):[]}}):[],
-      prays:Array.isArray(n.prays)?n.prays.filter(function(x){return x&&x.id}).slice(0,300).map(function(x){var tt=String(x.t||"").slice(0,2000); if(tt.indexOf("하나님 아버지\n")===0)tt="전능하신 나의 아버지 하나님"+tt.slice(7);   /* 예전 기도문 첫 줄을 새 첫 줄로 (2026-10-30) */ tt=prayTop(tt,x.tk);   /* 기도문 맨 위 고정 문구 (2026-11-20, 2026-11-25 세 줄 더함) — 고쳐 쓴 기도는 그대로 (2026-12-02) */ return {id:String(x.id),t:tt,at:+x.at||Date.now(),ans:+x.ans||0,an:String(x.an||"").slice(0,1000),th:String(x.th||"").slice(0,4000),sh:x.sh?1:0,tk:x.tk?1:0,ti:String(x.ti||"").slice(0,80)}}):[],
+      prays:Array.isArray(n.prays)?n.prays.filter(function(x){return x&&x.id}).slice(0,300).map(function(x){var tt=prayMig(String(x.t||"")).slice(0,2000); if(tt.indexOf("하나님 아버지\n")===0)tt="전능하신 나의 아버지 하나님"+tt.slice(7);   /* 예전 기도문 첫 줄을 새 첫 줄로 (2026-10-30) */ tt=prayTop(tt,x.tk);   /* 기도문 맨 위 고정 문구 (2026-11-20, 2026-11-25 세 줄 더함) — 고쳐 쓴 기도는 그대로 (2026-12-02) */ return {id:String(x.id),t:tt,at:+x.at||Date.now(),ans:+x.ans||0,an:String(x.an||"").slice(0,1000),th:String(x.th||"").slice(0,4000),sh:x.sh?1:0,tk:x.tk?1:0,ti:String(x.ti||"").slice(0,80)}}):[],
       loci:Array.isArray(n.loci)?n.loci.slice(0,12).map(function(x){return String(x||"").slice(0,20)}):[],   // 🏠 장소로 외우기의 장소 이름
       fruits:Array.isArray(n.fruits)?n.fruits.filter(function(x){return x&&x.id&&String(x.t||"").trim()}).slice(-300).map(function(x){return {id:String(x.id),at:+x.at||Date.now(),t:String(x.t).slice(0,300)}}):[],   // 🍇 이 말씀이 내 삶에서 일한 순간
       mcnt:Math.max(0,Math.min(99999,Math.floor(+n.mcnt||0))),   // 이 말씀을 암송 코치로 끝까지 연습한 누적 횟수
@@ -15972,11 +15984,11 @@ body .prd .prdedb .prdedok{font-weight:700}
   var IC_KEY="bible-intercede";
   /* 기도문 맨 위에 늘 들어가는 문구. 2026-11-25 사용자 요청으로 뒤 세 줄이 더해졌다 —
      예전에 적어 둔 기도문(앞 세 줄만 있는 것)은 열 때 그 아래로 새 세 줄이 끼워진다. */
-  var PRAY_TOP1="빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서";
+  var PRAY_TOP1="빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.";   // 2026-12-09 사용자 요청: 세 줄 → 두 줄 (예전 문구는 prayMig가 바꿔 줌)
   var PRAY_TOP2="성경 말씀이 온전히 믿어지도록\n저에게 믿음의 은사를,\n믿음의 영을 부어 주소서.";
   var PRAY_TOP=PRAY_TOP1+"\n\n"+PRAY_TOP2;
   /* ✨ 구하는 기도 ↔ 믿음의 고백 (2026-11-26 사용자 요청): 맨 위 고정 문구 A·B를 현재·과거형으로 바꿔 보여 줌 — 저장된 글은 그대로 */
-  var PRAY_TOP1C="빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다";
+  var PRAY_TOP1C="빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다.";
   var PRAY_TOP2C="성경 말씀이 온전히 믿어지도록\n저에게 믿음의 은사를,\n믿음의 영을 부어 주신 줄 믿습니다.";
   var icTense={}; try{icTense=JSON.parse(localStorage.getItem("bible-ic-tense")||"{}")||{}}catch(e){}
   var IC_HEADC=PRAY_TOP1C+"\n\n"+PRAY_TOP2C;
@@ -16003,7 +16015,7 @@ body .prd .prdedb .prdedok{font-weight:700}
     if(!o||!Array.isArray(o.items))o={items:[],per:3,del:{}};
     if(!o.del||typeof o.del!=="object")o.del={};
     o.per=Math.max(1,Math.min(10,+o.per||3));
-    o.items=o.items.filter(function(x){return x&&x.id&&String(x.name||"").trim()}).map(function(x){return {id:String(x.id),name:String(x.name).trim().slice(0,100),memo:(function(m){m=String(m||"");return m.trim()?(x.tk?m.replace(/\r/g,"").trim():icHead(m).trim()):""})(x.memo).slice(0,8000),tk:x.tk?1:0,nid:String(x.nid||""),at:+x.at||Date.now(),u:+x.u||+x.at||0,
+    o.items=o.items.filter(function(x){return x&&x.id&&String(x.name||"").trim()}).map(function(x){return {id:String(x.id),name:String(x.name).trim().slice(0,100),memo:(function(m){m=prayMig(m);return m.trim()?(x.tk?m.replace(/\r/g,"").trim():icHead(m).trim()):""})(x.memo).slice(0,8000),tk:x.tk?1:0,nid:String(x.nid||""),at:+x.at||Date.now(),u:+x.u||+x.at||0,
       log:Array.isArray(x.log)?x.log.filter(function(d,i,a){return /^\d{4}-\d{2}-\d{2}$/.test(d)&&a.indexOf(d)===i}).sort().slice(-400):[],ans:+x.ans||0,no:+x.no||0,an:String(x.an||"").slice(0,1000),th:String(x.th||"").slice(0,4000),ord:(x.ord==null||!isFinite(+x.ord))?null:+x.ord,rest:x.rest?1:0,pinDay:/^\d{4}-\d{2}-\d{2}$/.test(x.pinDay||"")?x.pinDay:undefined,skipDay:/^\d{4}-\d{2}-\d{2}$/.test(x.skipDay||"")?x.skipDay:undefined}});
     return o;
   }
@@ -16717,7 +16729,7 @@ body .prd .prdedb .prdedok{font-weight:700}
   }
   function prayTop(v,keep){
     if(keep)return String(v||"");   // 내가 고쳐 쓴 기도문은 그대로 둠
-    v=String(v||""); if(!v.trim())return v;
+    v=prayMig(String(v||"")); if(!v.trim())return v;
     var f=prayNz(v);
     if(f.indexOf(prayNz(PRAY_TOP))===0)return v;            // 이미 여섯 줄 다 있음
     if(f.indexOf(prayNz(PRAY_TOP1+PRAY_TOP2C))===0||f.indexOf(prayNz(PRAY_TOP1C+PRAY_TOP2))===0)return v;   // 구함·고백이 섞인 여섯 줄도 그대로
