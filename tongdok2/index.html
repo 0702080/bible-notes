@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>성경 통독표</title>
-<meta name="app-build" content="td-20261205b">
+<meta name="app-build" content="td-20261210a">
 <script>
 /* 새 버전 확인: 브라우저가 예전 파일(최대 10분)을 쓰고 있으면 새 파일을 받아 한 번 새로고침 (2026-10-24, 고친 것이 바로 보이게) */
 (function(){try{
@@ -2095,7 +2095,11 @@ document.addEventListener("click",function(ev){
     var i0=+c.dataset.i;
     D={fill:me[i0]?0:1,done:{},books:{},n:0,before:everCount(),full:{}};
     BOOKS.forEach(function(b,bi){D.full[bi]=bookDone(bi)===b[1]});
-    document.body.classList.add("painting"); paint(c); buzzz(25);
+    document.body.classList.add("painting");
+    /* 🔁 다 채운 책을 다시 끌어 칠하면 다음 회차 (2026-12-10 사용자 요청): 다른 칸으로 넘어가는 순간 회차+1·칸을 비우고 새로 칠함.
+       다른 칸으로 안 넘어가고 떼면 예전처럼 그 칸 하나만 체크 풀기 */
+    var b0=bookOf(i0); if(me[i0]&&D.full[b0]){D.wait={c:c,b:b0}; buzzz(25); return}
+    paint(c); buzzz(25);
   }
   function arm(c,x,y){cancelArm(); P={c:c,x:x,y:y,t:setTimeout(function(){if(!P)return;var c0=P.c;P=null;begin(c0)},300)}}
   function cancelArm(){if(P){clearTimeout(P.t);P=null}}
@@ -2105,12 +2109,21 @@ document.addEventListener("click",function(ev){
       else if(dx>10||dy>10)cancelArm();
     }
     if(!D)return false;
-    var c=chipAt(x,y); if(c)paint(c);
+    var c=chipAt(x,y);
+    if(D.wait&&c&&c!==D.wait.c){var w=D.wait; D.wait=null; newRound(w.b); paint(document.querySelector('.chip[data-act="chip"][data-i="'+w.c.dataset.i+'"]')||w.c); c=chipAt(x,y)}
+    if(c&&!D.wait)paint(c);
     if(y<70)window.scrollBy(0,-14); else if(y>innerHeight-50)window.scrollBy(0,14);   // 화면 끝에서는 저절로 스크롤
     return true;
   }
+  function newRound(bi){   // 다 채운 책을 비우고 다음 회차로 — 이번 끌기는 칠하기(체크)
+    var R=rounds(); R[bi]=(+R[bi]||0)+1; saveRnd();
+    for(var k=OFF[bi];k<OFF[bi]+BOOKS[bi][1];k++)me[k]=0;
+    D.fill=1; D.books[bi]=1; D.full[bi]=false; D.round=bi; D.n++;
+    repaintBook(bi); buzzz([12,40,12]);
+  }
   function end(){
     cancelArm(); if(!D)return;
+    if(D.wait){var w0=D.wait; D.wait=null; paint(w0.c)}
     var d=D; D=null; document.body.classList.remove("painting"); eat=true; setTimeout(function(){eat=false},450);
     if(!d.n)return;
     save(); Object.keys(d.books).forEach(function(bi){repaintBook(+bi)}); renderSummary(); renderShelf();
@@ -2118,6 +2131,7 @@ document.addEventListener("click",function(ev){
     if(pMode){}
     else if(d.fill){var fin=Object.keys(d.books).map(Number).filter(function(bi){return !d.full[bi]&&bookDone(bi)===BOOKS[bi][1]});checkMilestones(d.before,after,fin)}
     else{lastOT=countRange(me,0,OT_TOTAL);lastNT=countRange(me,OT_TOTAL,TOTAL)}
+    if(d.round!=null){var rb=d.round; chipHint("🔁 "+BOOKS[rb][0]+" "+((+rounds()[rb]||0)+1)+"회째","");return}
     chipHint(d.fill?"✓ "+d.n+"장을 한꺼번에 체크했어요":d.n+"장 체크를 풀었어요","꾹 눌러 끌면 여러 장을 한 번에 바꿀 수 있어요");
   }
   // 터치
