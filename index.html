@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261209i">
+<meta name="app-build" content="nb-20261209j">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -14621,7 +14621,7 @@ body .prd .prdedb .prdedok{font-weight:700}
   function srmOneFit(ta){taAuto(ta,function(h){return Math.max(160,Math.ceil(h/40)*40)})}
   function srmOne(on){
     var f=srm&&srm.querySelector(".srmform"); if(!f)return; var ta=f.querySelector(".srmbody"), ls=f.querySelector(".srmlines"), bt=srm.querySelector(".srmonebtn");
-    if(on){srmMulti(false); srmLinesApply(); srm.classList.add("srmone"); ls.style.display="none"; ta.hidden=false; if(bt)bt.textContent="✓ 줄 칸으로"; srmOneFit(ta); if(!ta._oneW){ta._oneW=1; ta.addEventListener("input",function(){if(srm.classList.contains("srmone"))srmOneFit(ta)})} toast("꾹 눌러 여러 줄을 한 번에 고를 수 있어요")}
+    if(on){srmMulti(false); srmLinesApply(); srm.classList.add("srmone"); ls.style.display="none"; ta.hidden=false; if(bt)bt.textContent="✓ 줄 칸으로"; srmOneFit(ta); if(!ta._oneW){ta._oneW=1; ta.addEventListener("input",function(){if(srm.classList.contains("srmone"))srmOneFit(ta)})} if(!window.__oneQuiet)toast("꾹 눌러 여러 줄을 한 번에 고를 수 있어요")}
     else{srm.classList.remove("srmone"); ta.hidden=true; ta.style.height=""; ls.style.display=""; if(bt)bt.textContent="▤ 선택"; srmLinesDraw(); srmCommit()}
   }
   function srmLinesApply(){
@@ -26021,6 +26021,47 @@ body .icv .icform.icfbelow>.icfbtn>span:last-child{display:flex;gap:6px}
     var last=Date.now(), on=function(){last=Date.now()}; document.addEventListener("scroll",on,true);
     (function wait(){if(Date.now()-last<110&&Date.now()-s.t0<2500){setTimeout(wait,40);return} document.removeEventListener("scroll",on,true); place()})();
   },{capture:true,passive:true});
+})();
+</script>
+<script>
+/* ↕ 설교 메모·성경 본문 고치기: 줄 칸은 칸마다 따로라 끌어 고르기가 한 줄에서 멈춤 → 고른 글자의 끝 손잡이를 줄 끝(또는 앞 손잡이를 줄 맨 앞)까지 끌면
+   그 자리 그대로 한 칸 모드(▤)로 바꾸고 고른 글자를 이어 줌 — 손잡이를 다시 잡고 다른 줄까지 끌어 여러 줄 고르기. 칸에서 나가면 저절로 줄 칸으로 (2026-12-09 사용자 요청) */
+(function(){
+  var busy=false;
+  function sheet(){return document.querySelector(".srmsheet:not([hidden])")}
+  function scroller(el){for(var p=el.parentElement;p&&p!==document.body;p=p.parentElement){var o=getComputedStyle(p).overflowY; if((o==="auto"||o==="scroll")&&p.scrollHeight>p.clientHeight+2)return p} return null}
+  function topOf(ta,off){   // 글 칸 안 글자 자리(off)의 화면 y
+    var cs=getComputedStyle(ta), r=ta.getBoundingClientRect(), m=document.createElement("div");
+    ["fontFamily","fontSize","fontWeight","letterSpacing","wordSpacing","lineHeight","textIndent","paddingTop","paddingRight","paddingBottom","paddingLeft","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","boxSizing","wordBreak","overflowWrap","tabSize"].forEach(function(k){m.style[k]=cs[k]});
+    m.style.cssText+=";position:fixed;visibility:hidden;white-space:pre-wrap;border-style:solid;border-color:transparent;left:"+r.left+"px;top:"+(r.top-ta.scrollTop)+"px;width:"+r.width+"px";
+    m.appendChild(document.createTextNode(ta.value.slice(0,off))); var sp=document.createElement("span"); sp.textContent="​"; m.appendChild(sp); document.body.appendChild(m);
+    var y=sp.getBoundingClientRect().top; m.remove(); return y;
+  }
+  function goOne(a,s,e,dir){
+    var sh=sheet(); if(!sh)return; var btn=sh.querySelector(".srmonebtn"); if(!btn)return;
+    var rows=[].slice.call(sh.querySelectorAll(".srmform .srmlines .srmli")), i=rows.indexOf(a); if(i<0)return;
+    var off=0; for(var k=0;k<i;k++)off+=rows[k].value.length+1;
+    var y0=a.getBoundingClientRect().top+parseFloat(getComputedStyle(a).paddingTop||0);
+    busy=true; window.__oneQuiet=1; try{btn.click()}finally{window.__oneQuiet=0}
+    var ta=sh.querySelector(".srmform .srmbody"); if(!ta||ta.hidden){busy=false;return}
+    try{ta.focus({preventScroll:true}); ta.setSelectionRange(off+s,off+e,dir)}catch(err){}
+    var fix=function(){var y1=topOf(ta,off)+0; var d=y1-y0; if(Math.abs(d)<1)return; var sc=scroller(ta); if(sc)sc.scrollTop+=d; else window.scrollBy(0,d)};
+    fix(); requestAnimationFrame(fix);
+    ta._autoOne=1; setTimeout(function(){busy=false},300);
+  }
+  document.addEventListener("selectionchange",function(){
+    if(busy)return; var sh=sheet(); if(!sh||sh.classList.contains("srmone")||document.body.classList.contains("lnpicking")||sh.classList.contains("hlmulti"))return;
+    var a=document.activeElement; if(!a||!a.classList||!a.classList.contains("srmli")||!sh.contains(a))return;
+    var s=a.selectionStart, e=a.selectionEnd, L=a.value.length, p=a._ps; a._ps={s:s,e:e};
+    if(e<=s||!p||p.e<=p.s)return;   // 처음 고른 순간(꾹 눌러 낱말 고르기)은 그대로
+    if(e===L&&p.e<L&&p.s===s&&L>0){goOne(a,s,e,"forward");return}   // 끝 손잡이를 줄 끝까지
+    if(s===0&&p.s>0&&p.e===e){goOne(a,s,e,"backward")}               // 앞 손잡이를 줄 맨 앞까지
+  });
+  // 한 칸 모드로 저절로 바꾼 것은 칸에서 나가면 다시 줄 칸으로
+  document.addEventListener("focusout",function(ev){
+    var ta=ev.target; if(!ta||!ta._autoOne||!ta.classList||!ta.classList.contains("srmbody"))return;
+    setTimeout(function(){var sh=sheet(); if(!sh||document.activeElement===ta||!sh.classList.contains("srmone"))return; ta._autoOne=0; var b=sh.querySelector(".srmonebtn"); if(b){window.__oneQuiet=1; try{b.click()}finally{window.__oneQuiet=0}}},350);
+  },true);
 })();
 </script>
 </body></html>
