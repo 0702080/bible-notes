@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261210d">
+<meta name="app-build" content="b-20261210-scrollcaret">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -26069,6 +26069,24 @@ body .icv .icform.icfbelow>.icfbtn>span:last-child{display:flex;gap:6px}
     }
     m.remove(); return best;
   }
+  function pick(x,y){
+    var sh=sheet(); if(!sh)return null;
+    var vv=window.visualViewport, vt=vv?vv.offsetTop:0, vb=vv?vv.offsetTop+vv.height:innerHeight, best=null, bd=1e9;
+    var fullH=Math.max(innerHeight,(screen&&screen.height)||0); if(vv&&vv.height>fullH*0.8)vb=vt+Math.round(vv.height*0.55);   // 커서 따라가기(follow)와 같은 '보이는 곳' — 그 밖에 두면 커서 따라가기가 화면을 또 굴림
+    vt+=64; vb-=48;
+    [].forEach.call(sh.querySelectorAll(".srmform .srmline"),function(ln){
+      var ta=ln.querySelector("textarea"); if(!ta||ta.readOnly||ta.offsetParent===null)return;
+      var r=ta.getBoundingClientRect(), t=Math.max(r.top,vt), b=Math.min(r.bottom,vb); if(b-t<10)return;
+      var cx=Math.min(Math.max(x,r.left+6),r.right-6), e1=document.elementFromPoint(cx,(t+b)/2);
+      if(!e1||!ln.contains(e1)){   // 굴림 칸 밖으로 잘렸거나 윗줄에 가려진 줄 — 보이는 끝이 있으면 그 끝으로
+        var e2=document.elementFromPoint(cx,t+6), e3=document.elementFromPoint(cx,b-6), okT=e2&&ln.contains(e2), okB=e3&&ln.contains(e3);
+        if(!okT&&!okB)return; if(!okT)t=b-12; if(!okB)b=t+12;
+      }
+      var d=y<t?t-y:(y>b?y-b:0); if(d<bd){bd=d; best={ta:ta,x:cx,y:Math.min(Math.max(y,t+4),b-4)}}
+    });
+    if(!best){var one=sh.querySelector(".srmform textarea.srmbody"); if(one&&one.offsetParent!==null&&!one.readOnly){var r1=one.getBoundingClientRect(), t1=Math.max(r1.top,vt), b1=Math.min(r1.bottom,vb); if(b1>t1)best={ta:one,x:Math.min(Math.max(x,r1.left+6),r1.right-6),y:Math.min(Math.max(y,t1+4),b1-4)}}}   // ▤ 한 칸 모드
+    return best;
+  }
   function editing(){var a=document.activeElement, sh=sheet(); return sh&&a&&a.tagName==="TEXTAREA"&&sh.contains(a)&&a.closest(".srmform")?a:null}
   document.addEventListener("touchstart",function(e){
     st=null; if(e.touches.length!==1||document.body.classList.contains("lnpicking"))return;
@@ -26079,11 +26097,12 @@ body .icv .icform.icfbelow>.icfbtn>span:last-child{display:flex;gap:6px}
     var s=st; st=null; if(!s||!s.mv||e.changedTouches.length!==1)return; s.t0=Date.now(); if(!editing())return;
     var t=e.changedTouches[0], x=t.clientX, y=t.clientY;
     function place(){
-      var el=document.elementFromPoint(x,y), ta=el&&el.closest&&el.closest(".srmsheet .srmform textarea");
-      if(!ta){var ln=el&&el.closest&&el.closest(".srmline"); ta=ln&&ln.querySelector("textarea")}
-      if(!ta||ta.readOnly||ta.offsetParent===null)return;
-      var o=offAt(ta,x,y);
+      // 손을 뗀 자리가 윗줄 단추·제목 위나 키보드 쪽(화면 밖)이어도, 지금 보이는 메모 줄 중 그 자리에 가장 가까운 줄로 (2026-12-10 사용자 요청)
+      var p=pick(x,y); if(!p)return; var ta=p.ta, o=offAt(ta,p.x,p.y);
+      var sc=[], q=ta.parentElement; for(;q;q=q.parentElement)if(q.scrollHeight>q.clientHeight+2)sc.push([q,q.scrollTop]);
       try{if(document.activeElement!==ta)ta.focus({preventScroll:true}); ta.setSelectionRange(o,o)}catch(err){}
+      var back=function(){sc.forEach(function(v){if(v[0].scrollTop!==v[1])v[0].scrollTop=v[1]})};   // 커서를 옮겨도 화면은 그 자리 그대로
+      back(); requestAnimationFrame(back); setTimeout(back,80);
     }
     // 손을 뗀 뒤에도 미끄러지며 굴러가면 멈춘 다음, 손을 뗀 그 자리에 보이는 줄로
     var last=Date.now(), on=function(){last=Date.now()}; document.addEventListener("scroll",on,true);
