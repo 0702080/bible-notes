@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="nb-20261209d">
+<meta name="app-build" content="nb-20261209e">
 <script>
 /* ✍ 글 칸 높이 맞추기에서 화면이 흔들리지 않게 (2026-11-14 사용자 요청): height=auto로 잠깐 줄어들 때 굴림 상자가 위로 튀었다가 다시 내려오던 것 — 줄이기 전 바깥 굴림 위치를 적어 두었다가 그대로 되돌림 */
 function taAuto(t,calc){
@@ -25887,4 +25887,81 @@ body .icv .icform.icfbelow>.icfbtn>span:last-child{display:flex;gap:6px}
 .saycard.hv .sayhvtag{display:none!important}
 .saycard.hv.sayfolded .sayccp:not(.sayshot){display:inline-grid!important}
 </style>
+<style>
+/* 🎙 기도 창에서 설교 녹음 (2026-12-09 사용자 요청) */
+.icv .icform .icftrow{align-items:center;gap:8px}
+.icrecb{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;font-size:13.5px;font-weight:700;color:#FFD9E0;border:1px solid #7A3A4A;background:linear-gradient(180deg,#4A2A34,#341C24);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 0 #1E0F14,0 5px 10px rgba(0,0,0,.35);-webkit-user-select:none;user-select:none}
+.icrecb:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 1px 0 #1E0F14}
+.icrecb i{width:10px;height:10px;border-radius:50%;background:#FF5A6E;flex:none}
+.icrecb.on{color:#fff;background:linear-gradient(180deg,#B8283E,#8A1A2C);border-color:#E05068}
+.icrecb.on i{border-radius:2px;background:#fff}
+.icrecb.on b{font-variant-numeric:tabular-nums;font-weight:700}
+.icrecb.on::before{content:"";width:8px;height:8px;border-radius:50%;background:#FF9AA8;animation:recBlink 1.1s infinite}
+@keyframes recBlink{50%{opacity:.15}}
+#recPill{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-radius:999px;background:rgba(40,16,22,.94);border:1px solid #B0405A;color:#FFE3E8;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+#recPill[hidden]{display:none}
+#recPill .rpdot{width:9px;height:9px;border-radius:50%;background:#FF5A6E;animation:recBlink 1.1s infinite}
+#recPill b{font-variant-numeric:tabular-nums}
+#recPill button{height:32px;padding:0 14px;border-radius:999px;border:1px solid #E05068;background:linear-gradient(180deg,#B8283E,#8A1A2C);color:#fff;font-weight:700;font-size:13px;box-shadow:0 3px 0 #4A0F1A}
+#recPill button.rpx{background:#3A2A30;border-color:#6A4A55;box-shadow:0 3px 0 #1E1418}
+</style>
+<script>
+/* 🎙 설교 받아 적으며 녹음: 🙏 기도 쓰기·고치기 칸 🕯 옆 '● 녹음' → 누르는 동안 소리를 받아 두고, '■ 끝내기'를 누르면 이 휴대폰에 파일로 내려받음(다운로드 폴더). 녹음 조각은 5초마다 이 기기 IndexedDB에도 남겨 앱이 꺼져도 다음에 열면 '저장 안 된 녹음'으로 저장 (2026-12-09 사용자 요청) */
+(function(){
+  var R=null, DB="bible-rec", ST="c";
+  function db(){return new Promise(function(ok,no){try{var q=indexedDB.open(DB,1); q.onupgradeneeded=function(){q.result.createObjectStore(ST,{autoIncrement:true})}; q.onsuccess=function(){ok(q.result)}; q.onerror=function(){no(q.error)}}catch(e){no(e)}})}
+  function put(b){db().then(function(d){try{var t=d.transaction(ST,"readwrite"); t.objectStore(ST).add({b:b,t:b.type,at:Date.now()})}catch(e){}}).catch(function(){})}
+  function all(){return db().then(function(d){return new Promise(function(ok){var out=[]; try{var c=d.transaction(ST).objectStore(ST).openCursor(); c.onsuccess=function(){var k=c.result; if(k){out.push(k.value); k.continue()}else ok(out)}; c.onerror=function(){ok(out)}}catch(e){ok(out)}})}).catch(function(){return []})}
+  function clear(){return db().then(function(d){return new Promise(function(ok){try{var t=d.transaction(ST,"readwrite"); t.objectStore(ST).clear(); t.oncomplete=ok; t.onerror=ok}catch(e){ok()}})}).catch(function(){})}
+  function pad(n){return (n<10?"0":"")+n}
+  function fmt(ms){var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60; return (h?h+":"+pad(m):m)+":"+pad(s%60)}
+  function fname(at,type){var d=new Date(at); return "설교녹음_"+d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"_"+pad(d.getHours())+pad(d.getMinutes())+(/mp4|aac|m4a/.test(type)?".m4a":/ogg/.test(type)?".ogg":".webm")}
+  function save(blob,at){var a=document.createElement("a"), u=URL.createObjectURL(blob); a.href=u; a.download=fname(at,blob.type); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(u)},60000)}
+  function T(m){try{toast(m)}catch(e){}}
+  var wl=null; function lock(on){try{if(on&&navigator.wakeLock&&!wl)navigator.wakeLock.request("screen").then(function(w){wl=w}).catch(function(){}); if(!on&&wl){wl.release(); wl=null}}catch(e){}}
+  document.addEventListener("visibilitychange",function(){if(R&&document.visibilityState==="visible"){wl=null; lock(true)}});
+  function start(){
+    if(!navigator.mediaDevices||!window.MediaRecorder){T("이 브라우저에서는 녹음을 할 수 없어요"); return}
+    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}}).then(function(st){
+      var types=["audio/webm;codecs=opus","audio/mp4","audio/ogg;codecs=opus","audio/webm"], ty=""; for(var i=0;i<types.length;i++)if(MediaRecorder.isTypeSupported(types[i])){ty=types[i];break}
+      var mr; try{mr=new MediaRecorder(st,ty?{mimeType:ty,audioBitsPerSecond:48000}:{})}catch(e){mr=new MediaRecorder(st)}
+      return clear().then(function(){
+        R={mr:mr,st:st,ch:[],at:Date.now()};
+        mr.ondataavailable=function(e){if(e.data&&e.data.size){R&&R.ch.push(e.data); put(e.data)}};
+        mr.onstop=function(){var r=R; R=null; lock(false); try{r.st.getTracks().forEach(function(t){t.stop()})}catch(e){}
+          var b=new Blob(r.ch,{type:(r.ch[0]&&r.ch[0].type)||mr.mimeType||"audio/webm"});
+          if(b.size){save(b,r.at); T("🎙 녹음 파일을 저장했어요 ("+fmt(Date.now()-r.at)+")")} clear(); sync()};
+        mr.start(5000); lock(true); try{buzz([12,40,12])}catch(e){} T("🎙 녹음을 시작했어요"); sync();
+      });
+    }).catch(function(){T("마이크를 쓸 수 없어요 — 브라우저 마이크 권한을 허용해 주세요")});
+  }
+  function stop(){if(R&&R.mr.state!=="inactive"){try{R.mr.requestData()}catch(e){} R.mr.stop()}}
+  function toggle(){if(R)stop(); else start()}
+  window.recToggle=toggle;
+  var pill=document.createElement("div"); pill.id="recPill"; pill.hidden=true; document.body.appendChild(pill);
+  var left=0;
+  function sync(){
+    var on=!!R, el=on?fmt(Date.now()-R.at):"";
+    document.querySelectorAll(".icrecb").forEach(function(b){b.classList.toggle("on",on); b.innerHTML=on?'<b>'+el+'</b><i></i>끝내기':'<i></i>녹음'; b.title=on?"녹음 끝내고 파일로 저장":"설교 녹음 시작 (파일은 휴대폰에 따로 저장돼요)"});
+    var showP=(on&&!document.querySelector(".icrecb"))||(!on&&left);
+    pill.hidden=!showP;
+    if(showP)pill.innerHTML=on?'<span class="rpdot"></span><b>녹음 '+el+'</b><button type="button" class="rpstop">■ 끝내고 저장</button>':'<span>⚠ 저장 안 된 녹음이 있어요</span><button type="button" class="rpsave">저장</button><button type="button" class="rpx">버리기</button>';
+  }
+  setInterval(function(){if(R)sync()},1000);
+  pill.addEventListener("click",function(e){var b=e.target.closest("button"); if(!b)return;
+    if(b.classList.contains("rpstop"))stop();
+    else if(b.classList.contains("rpsave"))all().then(function(a){if(a.length){var b2=new Blob(a.map(function(x){return x.b}),{type:a[0].t||"audio/webm"}); save(b2,a[0].at)} left=0; clear(); sync()});
+    else if(b.classList.contains("rpx")){if(!b.dataset.arm){b.dataset.arm=1; b.textContent="정말 버려요?"; return} left=0; clear(); sync()}});
+  all().then(function(a){if(a.length&&!R){left=1; sync()}});
+  // 🙏 기도 쓰기·고치기 칸의 🕯 줄에 녹음 단추를 붙임
+  function hook(){document.querySelectorAll(".icv .icform .icftrow").forEach(function(rw){if(rw.querySelector(".icrecb"))return; var b=document.createElement("button"); b.type="button"; b.className="icrecb"; rw.appendChild(b)}); sync()}
+  var moT=0; new MutationObserver(function(){if(moT)return; moT=requestAnimationFrame(function(){moT=0; var need=false; document.querySelectorAll(".icv .icform .icftrow").forEach(function(rw){if(!rw.querySelector(".icrecb"))need=true}); if(need)hook(); else if(R||left){var sp=(R&&!document.querySelector(".icrecb"))||(!R&&left); if(pill.hidden===!!sp)sync()}})}).observe(document.body,{childList:true,subtree:true});
+  var tAt=0;
+  document.addEventListener("touchstart",function(e){if(e.target.closest&&e.target.closest(".icrecb"))e.preventDefault()},{capture:true,passive:false});
+  document.addEventListener("touchend",function(e){var b=e.target.closest&&e.target.closest(".icrecb"); if(!b)return; e.preventDefault(); e.stopPropagation(); tAt=Date.now(); toggle()},{capture:true,passive:false});
+  document.addEventListener("mousedown",function(e){if(e.target.closest&&e.target.closest(".icrecb"))e.preventDefault()},true);
+  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".icrecb"); if(!b)return; e.stopPropagation(); e.preventDefault(); if(Date.now()-tAt>700)toggle()},true);
+  window.addEventListener("pagehide",function(){if(R){try{R.mr.requestData()}catch(e){}}});
+})();
+</script>
 </body></html>
