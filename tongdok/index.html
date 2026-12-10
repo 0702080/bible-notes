@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>성경 통독표</title>
-<meta name="app-build" content="td-20261210e">
+<meta name="app-build" content="td-20261210f">
 <script>
 /* 새 버전 확인: 브라우저가 예전 파일(최대 10분)을 쓰고 있으면 새 파일을 받아 한 번 새로고침 (2026-10-24, 고친 것이 바로 보이게) */
 (function(){try{
@@ -1265,9 +1265,10 @@ function chipsHTML(bi){
   var rr=cornerCls(total);   // 모서리 둥글기
   for(var c=1;c<=total;c++){
     var idx=base+c-1, st=chipState(idx), o=(pMode?RB:PB)[idx];   // o: 다른 쪽(통독↔필사)도 했으면 작은 점
-    var rc=rr(c), dpc=Math.max(1,Math.round(total/30)), dy=Math.floor((c-1)/dpc);   // 📅 한 달(30일)로 나눈 하루 몫 — 짝수 날 몫은 원 바탕을 살짝 다르게 (2026-12-10 사용자 요청)
+    var rc=rr(c), mon=/^(시편|잠언)$/.test(BOOKS[bi][0]), dpc=Math.max(1,Math.round(total/30)), dy=mon?Math.floor((c-1)/dpc):-1;   // 한 달 읽기는 시편(하루 5장)·잠언(하루 1장)만 (2026-12-10 사용자 요청)
+      // 📅 한 달(30일)로 나눈 하루 몫 — 짝수 날 몫은 원 바탕을 살짝 다르게 (2026-12-10 사용자 요청)
     s+='<button class="chip'+rc+'" type="button" data-act="chip" data-i="'+idx+'"'
-      +(st?' data-s="'+st+'"':'')+(dy%2?' data-dy':'')+(dy===TODAY_D?' data-td':'')+(c%5===0?' data-five':'')
+      +(st?' data-s="'+st+'"':'')+(dy>=0&&dy%2?' data-dy':'')+(dy===TODAY_D?' data-td':'')+(c%5===0?' data-five':'')
       +' aria-pressed="'+(!!me[idx])+'" aria-label="'+BOOKS[bi][0]+' '+c+'장'+(o?(pMode?' (읽음)':' (필사함)'):'')+'">'+c+(o?'<i class="om" aria-hidden="true"></i>':'')+'</button>';
   }
   for(var e=total%10?10-total%10:0;e>0;e--)s+='<span></span>';   // 마지막 줄을 빈칸으로 채워 표 모양 유지
