@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261210-pnmine">
+<meta name="app-build" content="b20261210-ictopbtn">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6144,6 +6144,7 @@ body.tafocus #toTop{display:none!important}
 .icv .icp.thx .icbtns .icshot.icshotb{display:none!important}
 .icv .icp .icbtns .icshotb svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .icv .icp .icbtns .icshotb.ok{color:#7FD99A!important;border-color:#7FD99A!important}
+.icv .icp .icbtns.ictopbtns{margin-top:8px!important;margin-bottom:12px!important;padding-top:0!important;padding-bottom:10px!important;border-top:0!important;border-bottom:1px solid rgba(255,255,255,.07)!important}   /* 기도 카드 아이콘 줄은 제목 아래 위쪽에 (2026-12-10 사용자 요청) */
 
 /* ⏱ 낭독 시간 단추는 카드를 펼쳤을 때만 (접힌 첫 화면 카드에선 숨김, 📁 칸(축복기도 등)을 골라 열면 접힌 카드에도 보임 body.colsel, 2026-11-26 사용자 요청) */
 body:not(.colsel) .note:not(.open) .chead .timev{display:none!important}
@@ -16566,6 +16567,7 @@ body .prd .prdedb .prdedok{font-weight:700}
     var vn=x.nid&&notes.get(x.nid); if(vn){var v=d.querySelector(".icverse"); v.hidden=false; v.innerHTML='<b></b><span></span>'; v.querySelector("b").textContent="📖 "+vn.ref; v.querySelector("span").textContent=String(vn.text||"").replace(/\s+/g," ").slice(0,140)}
     var bt=d.querySelector(".icbtns");
     if(x.fix&&!x.ans&&!x.no)d.insertBefore(icChkBox(x,today),bt);   // 📅 평생 기도 체크표 (2026-12-10 사용자 요청)
+    bt.classList.add("ictopbtns"); var tp0=d.querySelector(".ictop"); if(tp0)d.insertBefore(bt,tp0.nextSibling);   // 아이콘 줄은 제목 바로 아래 카드 위쪽에 — 긴 기도문 끝까지 내려가지 않게 (2026-12-10 사용자 요청)
     var dt=document.createElement("span"); dt.className="icdate"; var ad=new Date(x.at);   // 기도를 적은 날 (2026-10-24 사용자 요청)
     var adt=(ad.getFullYear()!==new Date().getFullYear()?ad.getFullYear()+". ":"")+dlabel(dkey(x.at))+" 적음";
     var mt=d.querySelector(".icmeta"); mt.textContent+=" · "+adt;   // 적은 날은 정보 줄 끝으로, 아래 줄은 단추만 (2026-11-13 사용자 요청)
