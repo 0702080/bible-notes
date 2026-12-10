@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b-20261210-pname2">
+<meta name="app-build" content="b20261210-pnmine">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6568,7 +6568,9 @@ body .prd .prdedb .prdedok{font-weight:700}
     var base=pnBt(nm)?nm+"이":nm, M={"내가":"가","내게":"에게","나는":"는","나의":"의","나를":"를","나와":"와","나도":"도","내":"의"};
     return String(s).replace(/(^|[^가-힣])(내가|내게|나는|나의|나를|나와|나도|내)(?![가-힣])/g,function(m,pre,w){return pre+base+M[w]});
   }
-  function pnRefOf(n){var r=String(n.ref||""), nm=String(n.pname||"").trim(); if(!nm)return r; if(PN_RF.test(r))return pnSub(r,nm,1); if(pnFirst(n))return r+" ("+nm+"편)"; return r}
+  /* 구절 이름은 '종희의 시편 23:1-6'처럼 이름을 앞에 — '(OOO편)'·'(종희편)' 꼴은 지움 (2026-12-10 사용자 요청) */
+  var PN_PAREN=/\s*[\(（]\s*[○◯〇OＯ]{2,}\s*편?\s*[\)）]/g;
+  function pnRefOf(n){var r=String(n.ref||""), nm=String(n.pname||"").trim(); if(!nm||!pnHas(n))return r; r=r.replace(PN_PAREN,"").trim(); if(PN_RF.test(r))r=pnSub(r,nm,1); return nm+"의 "+r}
   function pnApply(el,n){
     var note=el.closest?(el.classList.contains("note")?el:el.closest(".note")):null; if(note)note.classList.toggle("hasname",pnHas(n));
     var rfe=el.querySelector(".chead .ref"); if(rfe){var oldp=rfe.querySelector(".pnref"); if(oldp)oldp.remove()}
@@ -6589,7 +6591,12 @@ body .prd .prdedb .prdedok{font-weight:700}
       });
     }
     walk(v,false);
-    if(rfe){if(first){var sp=document.createElement("span"); sp.className="pnref"; sp.textContent=" ("+nm+"편)"; var b0=rfe.querySelector("button"); rfe.insertBefore(sp,b0||null)} else walk(rfe,true)}
+    if(rfe){
+      var tw3=document.createTreeWalker(rfe,NodeFilter.SHOW_TEXT,null), t3, l3=[];
+      while((t3=tw3.nextNode()))if(!(t3.parentNode&&t3.parentNode.closest&&t3.parentNode.closest("button,.logcnt,.lcmem,.lclisten")))l3.push(t3);
+      l3.forEach(function(t){var o=t.data.replace(PN_PAREN,""); if(o!==t.data)t.data=o.replace(/\s+$/,"")});
+      walk(rfe,true);
+      var sp=document.createElement("span"); sp.className="pnref"; sp.textContent=nm+"의 "; rfe.insertBefore(sp,rfe.firstChild)}
   }
   var PN_KEY="bible-pnames";
   function pnRecent(){try{var a=JSON.parse(localStorage.getItem(PN_KEY)||"[]");return Array.isArray(a)?a.filter(function(x){return typeof x==="string"&&x}).slice(0,8):[]}catch(e){return []}}
