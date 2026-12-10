@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261210-srmrec">
+<meta name="app-build" content="b20261210-recauto">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -26318,6 +26318,8 @@ body .icv .icform.icfbelow>.icfbtn>span:last-child{display:flex;gap:6px}
 .icv .icform .icftrow .icrecb.on,.srmsheet .srmrecrow .icrecb.on{animation:none!important;color:#FFB4C0!important;border-color:#B8485E!important}
 .icv .icform .icftrow .icrecb.on i,.srmsheet .srmrecrow .icrecb.on i{border-radius:2px;background:#FF5A6E;animation:recPulse 1.4s ease-in-out infinite}   /* 녹음 중엔 빨간 ■만 깜빡임 */
 .icv .icform .icftrow .icrect.off,.srmsheet .srmrecrow .icrect.off{color:#8E8A9A!important}
+.icv .icform .icftrow .icrect.hastime,.srmsheet .srmrecrow .icrect.hastime{width:auto!important;padding:0 12px 0 10px!important;gap:5px;white-space:nowrap;font-size:12.5px!important;font-variant-numeric:tabular-nums}   /* ⏱ 시간이 보일 땐 알약으로 늘어나 한 줄에 — 34px 동그라미에 '지난 1:04:47'이 넘쳐 겹치던 것 (2026-12-10 사용자 요청) */
+.icv .icform .icftrow .icrect span,.srmsheet .srmrecrow .icrect span{white-space:nowrap;line-height:1}
 .srmsheet .srmrecrow{display:flex;align-items:center;gap:8px;margin:0 0 4px}
 .srmsheet .srmrecrow .icrect[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.srmsheet .srmrecrow .icrecb.on i{animation:none}}
@@ -26350,7 +26352,7 @@ body .icv .icform.icfbelow>.icfbtn>span:last-child{display:flex;gap:6px}
       var types=["audio/webm;codecs=opus","audio/mp4","audio/ogg;codecs=opus","audio/webm"], ty=""; for(var i=0;i<types.length;i++)if(MediaRecorder.isTypeSupported(types[i])){ty=types[i];break}
       var mr; try{mr=new MediaRecorder(st,ty?{mimeType:ty,audioBitsPerSecond:48000}:{})}catch(e){mr=new MediaRecorder(st)}
       return clear().then(function(){
-        R={mr:mr,st:st,ch:[],at:Date.now()};
+        R={mr:mr,st:st,ch:[],at:Date.now(),kind:recKind,miss:0};
         mr.ondataavailable=function(e){if(e.data&&e.data.size){R&&R.ch.push(e.data); put(e.data)}};
         mr.onstop=function(){var r=R; R=null; lock(false); try{r.st.getTracks().forEach(function(t){t.stop()})}catch(e){}
           var b=new Blob(r.ch,{type:(r.ch[0]&&r.ch[0].type)||mr.mimeType||"audio/webm"});
@@ -26361,7 +26363,14 @@ body .icv .icform.icfbelow>.icfbtn>span:last-child{display:flex;gap:6px}
     }).catch(function(){T("마이크를 쓸 수 없어요 — 브라우저 마이크 권한을 허용해 주세요")});
   }
   function stop(){if(R&&R.mr.state!=="inactive"){try{R.mr.requestData()}catch(e){} R.mr.stop()}}
-  function toggle(){if(R)stop(); else start()}
+  var recKind="";
+  function toggle(b){if(R)stop(); else{recKind=b&&b.closest&&b.closest(".srmsheet")?"srm":(b&&b.closest&&b.closest(".icv")?"ic":""); start()}}
+  // 💾 녹음을 시작한 기도 쓰기 칸·설교 메모를 닫으면 녹음을 끝내고 파일로 저장 (2026-12-10 사용자 요청) — 다시 그리느라 잠깐 사라진 것은 두 번(약 1.4초) 이어서 없을 때만 셈
+  function hostOpen(){var vis=function(sel){return [].some.call(document.querySelectorAll(sel),function(e){return e.offsetParent!==null})};
+    if(R.kind==="ic")return vis(".icv .icform");
+    if(R.kind==="srm")return vis(".srmsheet .srmform,.srmsheet .srmrv,.srmsheet .srmrsp");
+    return true}
+  function hostCheck(){if(!R||!R.kind||R.mr.state==="inactive")return; if(hostOpen()){R.miss=0;return} if(++R.miss>=2){T("🎙 메모를 닫아 녹음을 끝내고 저장해요"); stop()}}
   window.recToggle=toggle;
   function visRec(){return [].some.call(document.querySelectorAll(".icrecb"),function(b){return b.offsetParent!==null})}   // 숨은 창 안 단추는 안 셈 → 설교 메모를 닫아도 아래 녹음 줄이 보임
   var pill=document.createElement("div"); pill.id="recPill"; pill.hidden=true; document.body.appendChild(pill);
@@ -26375,12 +26384,12 @@ body .icv .icform.icfbelow>.icfbtn>span:last-child{display:flex;gap:6px}
     // ⏱ 녹음 시간 보이기/숨기기 — 녹음 중엔 흐른 시간, 끝낸 뒤엔 마지막 녹음 길이 (2026-12-10 사용자 요청)
     var tv=on?el:(lastLen?fmt(lastLen):"");
     document.querySelectorAll(".icrect").forEach(function(c){c.hidden=!on&&!lastLen; c.classList.toggle("off",!showT);
-      var h=TICO+(showT&&tv?'<span>'+(on?"":"지난 ")+tv+'</span>':""); if(c.innerHTML!==h)c.innerHTML=h; c.title=showT?"녹음 시간 숨기기":"녹음 시간 보이기"});
+      var h=TICO+(showT&&tv?'<span>'+tv+'</span>':""); if(c.innerHTML!==h)c.innerHTML=h; c.classList.toggle("hastime",!!(showT&&tv)); c.title=showT?"녹음 시간 숨기기":"녹음 시간 보이기"});
     var showP=(on&&!visRec())||(!on&&left);
     pill.hidden=!showP;
     if(showP)pill.innerHTML=on?'<span class="rpdot"></span><b>녹음'+(showT?' '+el:' 중')+'</b><button type="button" class="rpstop">■ 끝내고 저장</button>':'<span>⚠ 저장 안 된 녹음이 있어요</span><button type="button" class="rpsave">저장</button><button type="button" class="rpx">버리기</button>';
   }
-  setInterval(function(){if(R)sync()},1000);
+  setInterval(function(){if(R){sync(); hostCheck()}},700);
   pill.addEventListener("click",function(e){var b=e.target.closest("button"); if(!b)return;
     if(b.classList.contains("rpstop"))stop();
     else if(b.classList.contains("rpsave"))all().then(function(a){if(a.length){var b2=new Blob(a.map(function(x){return x.b}),{type:a[0].t||"audio/webm"}); save(b2,a[0].at)} left=0; clear(); sync()});
@@ -26392,9 +26401,9 @@ body .icv .icform.icfbelow>.icfbtn>span:last-child{display:flex;gap:6px}
   var moT=0; new MutationObserver(function(){if(moT)return; moT=requestAnimationFrame(function(){moT=0; var need=false; document.querySelectorAll(".icv .icform .icftrow,.srmsheet .srmrecrow").forEach(function(rw){if(!rw.querySelector(".icrecb"))need=true}); document.querySelectorAll(".srmsheet .srmform .srmlab.srmlabm").forEach(function(lb){var p=lb.previousElementSibling; if(!p||!p.classList.contains("srmrecrow"))need=true}); if(need)hook(); else if(R||left){var sp=(R&&!visRec())||(!R&&left); if(pill.hidden===!!sp)sync()}})}).observe(document.body,{childList:true,subtree:true});
   var tAt=0;
   document.addEventListener("touchstart",function(e){if(e.target.closest&&e.target.closest(".icrecb,.icrect"))e.preventDefault()},{capture:true,passive:false});
-  document.addEventListener("touchend",function(e){var b=e.target.closest&&e.target.closest(".icrecb,.icrect"); if(!b)return; e.preventDefault(); e.stopPropagation(); tAt=Date.now(); if(b.classList.contains("icrect"))tToggle(); else toggle()},{capture:true,passive:false});
+  document.addEventListener("touchend",function(e){var b=e.target.closest&&e.target.closest(".icrecb,.icrect"); if(!b)return; e.preventDefault(); e.stopPropagation(); tAt=Date.now(); if(b.classList.contains("icrect"))tToggle(); else toggle(b)},{capture:true,passive:false});
   document.addEventListener("mousedown",function(e){if(e.target.closest&&e.target.closest(".icrecb,.icrect"))e.preventDefault()},true);
-  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".icrecb,.icrect"); if(!b)return; e.stopPropagation(); e.preventDefault(); if(Date.now()-tAt>700){if(b.classList.contains("icrect"))tToggle(); else toggle()}},true);
+  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".icrecb,.icrect"); if(!b)return; e.stopPropagation(); e.preventDefault(); if(Date.now()-tAt>700){if(b.classList.contains("icrect"))tToggle(); else toggle(b)}},true);
   window.addEventListener("pagehide",function(){if(R){try{R.mr.requestData()}catch(e){}}});
 })();
 </script>
