@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261210-comfort">
+<meta name="app-build" content="b20261210-comfort2">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6554,7 +6554,9 @@ body .prd .prdedb .prdedok{font-weight:700}
   var PN_TX=/[○◯〇]{2,}/, PN_RF=/[○◯〇OＯ]{2,}/;
   function pnHasTx(n){return PN_TX.test(String(n.text||""))}
   function pnFirst(n){return !pnHasTx(n)&&/시편\s*23(?!\d)/.test(String(n.ref||""))}   // 시편 23편: 나·내 자리에 이름 (2026-12-10 사용자 요청)
-  function pnHas(n){return pnHasTx(n)||PN_RF.test(String(n.ref||""))||pnFirst(n)}
+  function pnHasOwn(n){return pnHasTx(n)||PN_RF.test(String(n.ref||""))||pnFirst(n)}
+  function pnThey(n){return /(^|[^가-힣])그들/.test(String(n.text||""))}   // 그들이 있는 카드도 👤 — 누르면 위로 카드로 복사 (2026-12-10)
+  function pnHas(n){return pnHasOwn(n)||pnThey(n)}
   function pnBt(nm){var c=nm.charCodeAt(nm.length-1); return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0}
   function pnSub(s,nm,ref){
     if(!nm)return s; var bt=pnBt(nm);
@@ -10402,9 +10404,9 @@ body .prd .prdedb .prdedok{font-weight:700}
     if(b.classList.contains("grip")){return}
     if(b.classList.contains("copyv")){copyVerse(n,b);return}
     if(b.classList.contains("timev")){rdTimerOpen(n);return}   /* ⏱ 낭독 시간 재기 (2026-11-25) */
-    if(b.classList.contains("namev")){pnDlg(n); return}   // 👤 ○○ 자리에 이름 넣기 (2026-12-10 사용자 요청)
+    if(b.classList.contains("namev")&&(pnHasOwn(n)||!pnThey(n))){pnDlg(n); return}   // 👤 ○○ 자리에 이름 넣기 (2026-12-10 사용자 요청)
     if(b.classList.contains("env")){enToggle(id,card); return}   // 🔤 영어 줄 보이기·숨기기 (2026-12-03 사용자 요청)
-    if(b.classList.contains("colv")){colPick(n,b); return}   // 📁 카드 머리: 칸 칩을 눌러 바로 넣기 (2026-12-03 사용자 요청: 끌기는 번거로움)
+    if(b.classList.contains("colv")&&!b.classList.contains("namev")){colPick(n,b); return}   // 📁 카드 머리: 칸 칩을 눌러 바로 넣기 (2026-12-03 사용자 요청: 끌기는 번거로움)
     if(b.classList.contains("shotv")){shotSel.add(id); if(memOpen.has(id)||focusOpen.has(id)||focusMode.get(id)){memOpen.delete(id);focusOpen.delete(id);focusMode.delete(id);setFmsg(card,"");render()} else{var sv0=(cards.get(id)||card).querySelector(".chead .shotv"); if(sv0)sv0.classList.add("sel")}   // 라디오 단추처럼: 🖼를 고르면 🖼에만 동그라미, 🧠·⌖는 꺼짐 (2026-11-19 사용자 요청)
       b=(cards.get(id)||card).querySelector(".chead .shotv")||b; try{cardShot(n); b.classList.add("ok"); setTimeout(function(){b.classList.remove("ok")},1200)}catch(err){toast("그림을 만들지 못했어요")} return}   // 🖼 카드 머리의 그림 저장 단추 (2026-11-19 사용자 요청)
     if(b.classList.contains("medprog")){openMedProgress();return}
@@ -10501,8 +10503,8 @@ body .prd .prdedb .prdedok{font-weight:700}
       if(ft0&&ft0.id!==id)lmApply(null,[id],ft0.id,null);
       window.scrollTo({top:0,behavior:"smooth"}); toast("맨 위로 옮겼어요"); return;
     }
-    if(b.classList.contains("mcomfort")){   // 👤 위로 카드로 복사: 그들·그들에게·그들을… 자리를 ○○로 바꾼 새 카드를 바로 아래에 만들고 이름 넣기 창 (2026-12-10 사용자 요청)
-      b.closest("details").open=false;
+    if(b.classList.contains("mcomfort")||b.classList.contains("namev")&&!pnHasOwn(n)&&pnThey(n)){   // 👤 위로 카드로 복사: 그들·그들에게·그들을… 자리를 ○○로 바꾼 새 카드를 바로 아래에 만들고 이름 넣기 창 (2026-12-10 사용자 요청) — '그들' 있는 카드의 👤도 이것 (2026-12-10)
+      var dd=b.closest("details"); if(dd)dd.open=false;
       var src=String(n.text||""), cnt=0, tx=src.replace(/(^|[^가-힣])그들/g,function(m,pre){cnt++; return pre+"○○"});
       var nn=cleanNote({id:uid(),ref:n.ref,text:tx,book:n.book,chapter:n.chapter,verse:n.verse,meds:[{id:mid(),text:"",at:Date.now()}],qs:[],col:n.col||"",topics:(n.topics||[]).slice(),tw:{},createdAt:Date.now()});
       notes.set(nn.id,nn); openIds.add(nn.id); render(); scheduleSave(nn.id,0);
