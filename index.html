@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261210-sowverse">
+<meta name="app-build" content="b20261210-rdpick">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -5345,6 +5345,8 @@ body.glassopen #fab{visibility:hidden}
 @keyframes srmPgFlash{0%{box-shadow:0 0 0 0 transparent}30%{box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 55%,transparent),0 0 18px color-mix(in srgb,var(--gold) 35%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
 .srmrv .srmrlines .srmline{--pgc:rgba(0,0,0,.2);background:var(--pgc)}
 .srmrv .srmrlines .srmline:not(:last-child){box-shadow:0 4px 0 0 var(--pgc)}   /* 줄 사이 틈은 윗줄 색으로 메움 → 쪽 경계 색이 다음 줄 점선과 딱 맞음 (2026-11-08 사용자 요청) */
+.srmrv .srmrlines .srmline.rdsel{--pgc:color-mix(in srgb,var(--sky) 34%,#14202A)!important}   /* ☑ 읽기에서 고른 문장 (2026-12-10) */
+.srmrv .srmrlines .srmline.rdsel .srmrli{color:#fff}
 .srmrv .srmrlines .srmline.srmpg2{--pgc:rgba(0,0,0,.36)}   /* 짝수 쪽만 아주 살짝 더 어둡게 (2026-11-08 사용자 요청) */   /* 줄 사이 4px 틈도 같은 색으로 메워 줄 위아래에 어두운 띠가 안 생기게 */   /* 줄 바탕은 모두 같은 어두운 색(쪽마다 번갈아 칠하던 것은 2026-11-08 사용자 요청으로 통일) */
 .srmrv .srmlab .srmshot{margin-left:6px}
 /* 한 마디·은혜 카드 ▾ 접기 단추: 입체, 오른쪽 끝을 아래 '삭제' 단추와 같은 줄에 (2026-11-08 사용자 요청) */
@@ -14965,7 +14967,7 @@ body .prd .prdedb .prdedok{font-weight:700}
         if(srmRead&&srmReadAt){var at=srmReadAt; srmReadAt=null; srmGoReadLine(at); requestAnimationFrame(function(){srmGoReadLine(at)}); [120,450,900].forEach(function(ms){setTimeout(function(){srmGoReadLine(at)},ms)})} else srmReadAt=null;
       });
       srm.addEventListener("focusin",function(e){if(e.target.classList&&e.target.classList.contains("srmli")){var al=[].slice.call(srm.querySelectorAll(".srmform .srmlines .srmli")); srmLastLi=al.indexOf(e.target)}});
-      srm.addEventListener("click",srmClick); srmDragInit(); srmReadDragInit();
+      srm.addEventListener("click",srmClick); srmDragInit(); srmReadDragInit(); srmReadPickInit();
       // 📖 성경 본문: 줄 칸에 장 전체를 붙여넣으면 절마다 한 줄로 나눠 넣음 (2026-11-12 사용자 요청)
       srm.addEventListener("paste",function(e){
         var t=e.target; if(!t||!t.classList||!t.classList.contains("srmli")||!srm.querySelector(".srmform.srmbform"))return;
@@ -15975,6 +15977,53 @@ body .prd .prdedb .prdedok{font-weight:700}
     }
     document.addEventListener("pointerup",end); document.addEventListener("pointercancel",end);
     srm.addEventListener("contextmenu",function(e){if(e.target.closest&&e.target.closest(".srmrv .srmrlines"))e.preventDefault()});
+  }
+  // ☑ 📖 읽기에서 여러 문장 고르기 (2026-12-10 사용자 요청): 문장을 꾹(0.45초) 누르면 고르기 시작 → 다른 문장을 누를 때마다 고르기/풀기(넘어간 줄까지 한 문장) → 아래 줄 📋 복사
+  function srmReadPickInit(){
+    if(srm._rpOn)return; srm._rpOn=1;
+    var hold=0, sx=0, sy=0, P=null, lpAt=0;
+    function rows(bd,li){return [].slice.call(bd.querySelectorAll('.srmline[data-li="'+li+'"]'))}
+    function lineOf(t){var ln=t&&t.closest&&t.closest(".srmrv .srmrlines .srmline"); return ln&&ln.dataset.li!=null?ln:null}
+    function cnt(){if(!P)return; var n=P.set.size, c=P.bar.querySelector(".lncnt"); c.textContent=n?n+"문장":"문장을 눌러 고르세요"; P.bar.querySelector('[data-a="copy"]').disabled=!n}
+    function tog(li){if(!P)return; var on=!P.set.has(li); if(on)P.set.add(li); else P.set.delete(li); rows(P.bd,li).forEach(function(r){r.classList.toggle("rdsel",on)}); buzz(8); cnt()}
+    function end(){if(!P)return; var p=P; P=null; clearInterval(p.iv); p.bar.remove(); document.body.classList.remove("lnpicking"); if(p.bd.isConnected)p.bd.querySelectorAll(".rdsel").forEach(function(r){r.classList.remove("rdsel")})}
+    function text(){
+      var o=srmData(), x=o.items.find(function(y){return y.id===srmEdit}); if(!x)return "";
+      var L=String(x.body||"").split("\n");
+      return Array.from(P.set).sort(function(a,b){return a-b}).map(function(li){return hlStrip?hlStrip(L[li]||""):(L[li]||"")}).join("\n");
+    }
+    function copy(t){function old(){var x=document.createElement("textarea"); x.value=t; x.style.cssText="position:fixed;left:-9999px;top:0"; document.body.appendChild(x); x.select(); try{document.execCommand("copy")}catch(e){} x.remove()} if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(old); else old()}
+    function start(bd,li){
+      end(); try{window.getSelection().removeAllRanges()}catch(e){}
+      var bar=document.createElement("div"); bar.className="lnbar";
+      bar.innerHTML='<span class="lncnt"></span><button type="button" data-a="all">모두</button><button type="button" data-a="copy">📋 복사</button><button type="button" data-a="end">✕</button>';
+      document.body.appendChild(bar); document.body.classList.add("lnpicking");
+      P={bd:bd,bar:bar,set:new Set()};
+      P.iv=setInterval(function(){if(P&&(!P.bd.isConnected||!srmRead||srmResp||srm.hidden||!srm.isConnected))end()},400);   // 고치기·목록·뒷면으로 가거나 창을 닫으면 끝
+      bar.addEventListener("pointerdown",function(e){e.preventDefault()});
+      bar.addEventListener("click",function(e){
+        var b=e.target.closest("button"); if(!b||!P)return; e.stopPropagation(); var A=b.dataset.a;
+        if(A==="end"){end();return}
+        if(A==="all"){var all=[]; P.bd.querySelectorAll(".srmline[data-li]").forEach(function(r){var v=+r.dataset.li; if(all.indexOf(v)<0)all.push(v)}); var on=!all.every(function(v){return P.set.has(v)}); all.forEach(function(v){if(on!==P.set.has(v))tog(v)}); return}
+        if(A==="copy"){var t=text(); if(t)copy(t); end(); return}
+      });
+      tog(li);
+    }
+    srm.addEventListener("pointerdown",function(e){
+      var ln=lineOf(e.target); if(!ln||e.button>0||!srmRead||srmResp)return;
+      sx=e.clientX; sy=e.clientY; clearTimeout(hold);
+      if(P)return;   // 고르는 중엔 짧게 누르기(click)로 더함
+      hold=setTimeout(function(){hold=0; if(!ln.isConnected)return; lpAt=Date.now(); buzz(15); start(ln.parentNode,+ln.dataset.li)},450);
+    });
+    srm.addEventListener("pointermove",function(e){if(hold&&(Math.abs(e.clientX-sx)>8||Math.abs(e.clientY-sy)>8)){clearTimeout(hold); hold=0}});
+    ["pointerup","pointercancel"].forEach(function(t){srm.addEventListener(t,function(){clearTimeout(hold); hold=0})});
+    srm.addEventListener("click",function(e){
+      if(!P)return; var ln=lineOf(e.target); if(!ln||ln.parentNode!==P.bd)return;
+      e.preventDefault(); e.stopPropagation();
+      if(Date.now()-lpAt<700)return;   // 꾹 누른 뒤 따라오는 click은 버림
+      tog(+ln.dataset.li);
+    },true);
+    srm.addEventListener("contextmenu",function(e){if(lineOf(e.target))e.preventDefault()});
   }
   // 🔍 읽기 중인 설교 메모 안에서 낱말 찾기: 찾은 자리 금빛 표시, ▲▼로 다음·앞 자리 (2026-11-11 사용자 요청)
   function srmFindToggle(){
