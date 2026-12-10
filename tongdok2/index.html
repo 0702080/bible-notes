@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>성경 통독표</title>
-<meta name="app-build" content="td-20261210j">
+<meta name="app-build" content="td-20261210k">
 <script>
 /* 새 버전 확인: 브라우저가 예전 파일(최대 10분)을 쓰고 있으면 새 파일을 받아 한 번 새로고침 (2026-10-24, 고친 것이 바로 보이게) */
 (function(){try{
@@ -13,12 +13,14 @@
     if(Date.now()-last<60000)return; last=Date.now();
     fetch(location.href.split("#")[0],{cache:"reload"}).then(function(r){return r.text()}).then(function(t){
       var m=t.match(/name="app-build" content="([^"]+)"/); if(!m||m[1]===mine)return;
-      var k="bible-td-reloaded-"+m[1]; try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}
-      var a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
+      var k="bible-td-reloaded-"+m[1]; try{if(sessionStorage.getItem(k))return}catch(e){}
+      var a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){last=0;return}
+      try{sessionStorage.setItem(k,"1")}catch(e){}
       location.reload();
     }).catch(function(){});
   }
   check();
+  document.addEventListener("focusout",function(){setTimeout(check,400)});
   document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")check()});
 }catch(e){}})();
 </script>

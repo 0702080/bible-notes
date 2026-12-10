@@ -3,7 +3,7 @@
      새 버전이면 화면 안의 버전 확인이 받아 둔 것을 바꾼 뒤 한 번 새로고침함
    - 아이콘·글꼴 같은 파일은 받아 둔 것을 먼저 쓰고 뒤에서 새로 받아 둠
    - 로그인·동기화(Supabase)와 다른 사이트 요청은 건드리지 않음 */
-var CACHE = "bible-notes-v7";
+var CACHE = "bible-notes-v8";
 var CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./tongdok/", "./tongdok2/"];
 
 self.addEventListener("install", function (e) {
