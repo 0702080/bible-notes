@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b-20261210-icchk2">
+<meta name="app-build" content="b-20261210-icths2">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6389,9 +6389,9 @@ body .prd .prdedb .prdedok{font-weight:700}
 @media (max-width:380px){.icckst{gap:6px;font-size:11.5px}.icck{font-size:11.5px}}
 
 /* ＋ 기도 카드 뒷면에 새로 더 적기 (2026-12-10 사용자 요청) */
-.icthe{margin-top:18px;padding-top:12px;border-top:1px dashed color-mix(in srgb,var(--ic0) 40%,transparent)}
+.icthe{margin-bottom:18px;padding-bottom:14px;border-bottom:1px dashed color-mix(in srgb,var(--ic0) 40%,transparent)}
 .icthed{margin:0 0 6px;font-size:12.5px;font-weight:700;color:color-mix(in srgb,var(--ic0) 60%,#fff);opacity:.85}
-.icthadd{display:block;margin:16px auto 4px;height:34px;padding:0 18px;border-radius:17px;border:1px solid color-mix(in srgb,var(--ic0) 55%,#3A3944);background:color-mix(in srgb,var(--ic0) 18%,#1B1A21);color:color-mix(in srgb,var(--ic0) 55%,#fff);font-size:13.5px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 rgba(0,0,0,.45),0 5px 9px rgba(0,0,0,.35)}
+.icthadd{display:block;margin:2px auto 16px;height:34px;padding:0 18px;border-radius:17px;border:1px solid color-mix(in srgb,var(--ic0) 55%,#3A3944);background:color-mix(in srgb,var(--ic0) 18%,#1B1A21);color:color-mix(in srgb,var(--ic0) 55%,#fff);font-size:13.5px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 rgba(0,0,0,.45),0 5px 9px rgba(0,0,0,.35)}
 .icthadd:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
 </style>
 </head>
@@ -16462,14 +16462,16 @@ body .prd .prdedb .prdedok{font-weight:700}
     bk.innerHTML='<div class="icthxh"><b>🙏 응답 감사 기도</b><button type="button" class="icthback">← 기도문</button></div>';
     var ed=!x.th.trim()||icThxEd[x.id];
     if(!x.ans){var nt=document.createElement("p"); nt.className="icthn"; nt.textContent="아직 응답 표시 전이에요. 응답해 주신 것을 미리 감사로 적어도 좋아요."; bk.appendChild(nt)}
+    var thTop=bk.lastChild;   // ↑ 더 적은 글은 처음 글 위에 (최근 것이 맨 위, 2026-12-10 사용자 요청)
     if(ed){var ta=document.createElement("textarea"); ta.className="ictht"; ta.maxLength=4000; ta.placeholder="응답해 주신 하나님께 감사 기도를 적어 보세요"; ta.value=x.th; bk.appendChild(ta)}
     else{var tv=document.createElement("p"); tv.className="icthv"; tv.textContent=x.th; bk.appendChild(tv)}
     // ＋ 뒷면에 새로 더 적기 (2026-12-10 사용자 요청: 한 번만 적게 되어 있어서) — 더 적은 글은 x.ths [{id,t,at}], 날짜와 함께 아래로 이어짐
-    (x.ths||[]).forEach(function(e){var w=document.createElement("div"); w.className="icthe"; var hd=document.createElement("div"); hd.className="icthed"; var ed2=new Date(e.at); hd.textContent=(ed2.getFullYear()!==new Date().getFullYear()?ed2.getFullYear()+". ":"")+dlabel(dkey(e.at)); w.appendChild(hd);
+    var thFirst=thTop.nextSibling;
+    if(x.th.trim()&&!ed){var ad=document.createElement("button"); ad.type="button"; ad.className="icthadd"; ad.textContent="＋ 새로 적기"; bk.insertBefore(ad,thFirst)}
+    (x.ths||[]).slice().reverse().forEach(function(e){var w=document.createElement("div"); w.className="icthe"; var hd=document.createElement("div"); hd.className="icthed"; var ed2=new Date(e.at); hd.textContent=(ed2.getFullYear()!==new Date().getFullYear()?ed2.getFullYear()+". ":"")+dlabel(dkey(e.at)); w.appendChild(hd);
       if(!e.t.trim()||icThmEd[e.id]){var t2=document.createElement("textarea"); t2.className="ictht icthm"; t2.dataset.k=e.id; t2.maxLength=4000; t2.placeholder="새로 받은 은혜·응답·감사를 적어 보세요"; t2.value=e.t; w.appendChild(t2)}
       else{var v2=document.createElement("p"); v2.className="icthv"; v2.dataset.k=e.id; v2.textContent=e.t; w.appendChild(v2)}
-      bk.appendChild(w)});
-    if(x.th.trim()&&!ed){var ad=document.createElement("button"); ad.type="button"; ad.className="icthadd"; ad.textContent="＋ 새로 적기"; bk.appendChild(ad)}
+      bk.insertBefore(w,thFirst)});
     var tip=document.createElement("p"); tip.className="icthtip"; tip.textContent=ed?"적는 대로 저장돼요 · 옆으로 밀면 기도문":"두 번 누르면 고치기 · 옆으로 밀면 기도문"; bk.appendChild(tip);
     d.appendChild(bk);
     if(icThx[x.id])d.classList.add("thx");
