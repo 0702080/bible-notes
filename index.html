@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261210-hymverse">
+<meta name="app-build" content="b20261210ckfix">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -16349,7 +16349,7 @@ body .prd .prdedb .prdedok{font-weight:700}
       '<span class="icckst"><em>오늘 <b>'+tn+'</b>번</em>'+(st?'<em>🔥 <b>'+st+'</b>일째</em>':'')+'</span></div>'+
       '<div class="icckg"><span class="icckw">일</span><span class="icckw">월</span><span class="icckw">화</span><span class="icckw">수</span><span class="icckw">목</span><span class="icckw">금</span><span class="icckw">토</span>'+cells+'</div>'+
       (function(){var sd=icChkSel[x.id]; if(!sd||sd.slice(0,7)!==mk)return ""; var sn=icCntOf(x,sd);   // ✏️ 고른 날 바로잡기 (2026-12-10 사용자 요청)
-        return '<div class="icckfix"><b>'+(+sd.slice(5,7))+'월 '+(+sd.slice(8,10))+'일 · <em>'+sn+'</em>번</b><button type="button" class="icckfx" data-k="-1" aria-label="한 번 빼기"'+(sn?'':' disabled')+'>−</button><button type="button" class="icckfx" data-k="1" aria-label="한 번 더하기">＋</button><button type="button" class="icckfx icckclr" data-k="0"'+(sn?'':' disabled')+'>지우기</button><button type="button" class="icckfx icckx" data-k="x" aria-label="닫기"></button></div>'})()+
+        return '<div class="icckfix"><b>'+(+sd.slice(5,7))+'월 '+(+sd.slice(8,10))+'일 · <em>'+sn+'</em>번</b><button type="button" class="icckfx" data-k="-1" aria-label="한 번 빼기"'+(sn?'':' disabled')+'>−</button><button type="button" class="icckfx" data-k="1" aria-label="한 번 더하기">＋</button><button type="button" class="icckfx icckclr" data-k="0" aria-label="이 날 지우기" title="이 날 지우기"'+(sn?'':' disabled')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l1 12.2h9L17.5 7M10.2 10.5v5.5M13.8 10.5v5.5"/></svg></button><button type="button" class="icckfx icckx" data-k="x" aria-label="닫기"></button></div>'})()+
       '<p class="icckf"><em>이 달 <b>'+mDays+'</b>일 · <b>'+mTot+'</b>번 · 모두 <b>'+all+'</b>번</em><span>체크한 칸 누르면 고치기</span></p>';
     return w;
   }
@@ -26344,6 +26344,14 @@ body .icv .icform.icfbelow>.icfbtn>span:last-child{display:flex;gap:6px}
 #recPill b{font-variant-numeric:tabular-nums}
 #recPill button{height:32px;padding:0 14px;border-radius:999px;border:1px solid #E05068;background:linear-gradient(180deg,#B8283E,#8A1A2C);color:#fff;font-weight:700;font-size:13px;box-shadow:0 3px 0 #4A0F1A}
 #recPill button.rpx{background:#3A2A30;border-color:#6A4A55;box-shadow:0 3px 0 #1E1418}
+
+/* ✏️ 평생 기도 바로잡기 줄 다듬기: 지우기 글자 대신 휴지통 그림, 단추 넷은 같은 34px 동그라미 (2026-12-10 사용자 요청) */
+.icckfix{gap:10px!important;padding:8px 10px 8px 14px!important}
+.icckfix>b{font-size:13.5px!important}
+.icckfix .icckfx{width:34px!important;height:34px!important;min-width:34px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center!important;flex:0 0 auto;font-size:18px!important}
+.icckfix .icckclr{color:#FF9FB8!important;border-color:rgba(255,143,184,.45)!important}
+.icckfix .icckclr svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icckfix .icckfx:disabled{opacity:.35}
 </style>
 <script>
 /* 🎙 설교 받아 적으며 녹음: 🙏 기도 쓰기·고치기 칸 🕯 옆 '● 녹음' → 누르는 동안 소리를 받아 두고, '■ 끝내기'를 누르면 이 휴대폰에 파일로 내려받음(다운로드 폴더). 녹음 조각은 5초마다 이 기기 IndexedDB에도 남겨 앱이 꺼져도 다음에 열면 '저장 안 된 녹음'으로 저장 (2026-12-09 사용자 요청) */
