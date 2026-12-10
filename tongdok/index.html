@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>성경 통독표</title>
-<meta name="app-build" content="td-20261210i">
+<meta name="app-build" content="td-20261210j">
 <script>
 /* 새 버전 확인: 브라우저가 예전 파일(최대 10분)을 쓰고 있으면 새 파일을 받아 한 번 새로고침 (2026-10-24, 고친 것이 바로 보이게) */
 (function(){try{
@@ -1177,7 +1177,7 @@ function renderBooks(){
     var h='<section class="bk'+(done===total?" full":"")+(shut?" shut":"")+'" data-b="'+bi+'" data-g="'+bookGroup(bi)+'"'+rcAttr(bi)+'>'
       +'<div class="bk-h"><button class="bk-tg" type="button" data-act="fold" data-b="'+bi+'" aria-expanded="'+(!shut)+'"><span class="bk-chev" aria-hidden="true"></span><span class="bk-name">'+name+'</span>'
       +'<span class="bk-cnt">'+cntText(bi,done,total)+'</span></button>'
-      +'<button class="bk-pin" type="button" data-act="pin" data-b="'+bi+'" aria-pressed="'+(!!pins[bi])+'" aria-label="'+name+(pins[bi]?" 고정 풀기":" 위에 고정")+'">📌</button>'
+      +'<button class="bk-pin" type="button" data-act="pin" data-b="'+bi+'" aria-pressed="'+(!!pins[bi])+'" aria-label="'+name+(pins[bi]?" 고정 풀기":" 위에 고정")+'"><svg class="pinv" viewBox="0 0 24 24" aria-hidden="true"><g><rect x="7.6" y="2" width="8.8" height="3.2" rx="1.6" class="pc"/><path d="M9.2 5h5.6l-.5 5.2H9.7z" class="pb"/><rect x="5.8" y="10" width="12.4" height="2.8" rx="1.4" class="pc"/><path d="M12 12.8v8.6" class="pn"/><rect x="10.2" y="5.6" width="1.1" height="4" rx=".5" fill="#fff" opacity=".55"/></g></svg></button>'
       +progBadge(done,total,rndOf(bi))+'</div>'
       +'<div class="bk-body">'+bodyHTML(bi)+'</div></section>';
     if(pins[bi])pinHtml[pins[bi]]=h; else html[bi<OT_N?0:1]+=h;
@@ -2517,6 +2517,17 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
 .chips .chip[data-td]:not([data-s])::before{background:#9FD3F5!important;border-color:#2A9D8F!important}
 .chips .chip[data-td]:not([data-s]){color:#0B3550!important;font-weight:800}
 .chips .chip[data-td]::before{box-shadow:0 0 0 1.5px #2A9D8F,0 0 5px 1px rgba(42,157,143,.5)!important}
+
+/* 📍 책 줄 오른쪽 핀: 둥근 입체 단추 위 예쁜 SVG 핀 (2026-12-10 사용자 요청) */
+body .bk-h button.bk-pin[aria-pressed]{width:30px;height:30px;padding:0;border-radius:50%;border:1px solid rgba(255,226,180,.28)!important;background:linear-gradient(180deg,#54493D,#2E2721)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 0 #15110D,0 3px 7px rgba(0,0,0,.35)!important;filter:none!important;opacity:1!important;display:grid;place-items:center;font-size:0;transition:transform .12s,box-shadow .12s}
+body .bk-h button.bk-pin[aria-pressed]:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 #15110D,0 1px 3px rgba(0,0,0,.3)!important}
+.bk-pin .pinv{width:19px;height:19px;display:block;overflow:visible}
+.bk-pin .pinv g{transform:rotate(38deg);transform-origin:12px 12px;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.bk-pin .pinv .pc{fill:#E5675C}.bk-pin .pinv .pb{fill:#B8423A}.bk-pin .pinv .pn{stroke:#D9DDE3;stroke-width:1.6;stroke-linecap:round;fill:none}
+body .bk-h button.bk-pin[aria-pressed="false"] .pinv{opacity:.72}
+body .bk-h button.bk-pin[aria-pressed="true"]{border-color:#C99A3A!important;background:linear-gradient(180deg,#FFEDB3,#E6B54A)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 0 #8A6420,0 3px 8px rgba(0,0,0,.35)!important}
+body .bk-h button.bk-pin[aria-pressed="true"] .pinv g{transform:rotate(0deg)}
+body .bk-h button.bk-pin[aria-pressed="true"] .pinv .pc{fill:#E0362C}body .bk-h button.bk-pin[aria-pressed="true"] .pinv .pb{fill:#A3211B}body .bk-h button.bk-pin[aria-pressed="true"] .pinv .pn{stroke:#6E6A64}
 </style>
 <script>
 /* ---------- 🎨 밝은 크림 테마 — 묵상 노트(index.html)와 같은 변환, 켜고 끄기는 노트에서 ----------
