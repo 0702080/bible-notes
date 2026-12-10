@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b-20261210-icchk3">
+<meta name="app-build" content="b-20261210-pname1">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6286,6 +6286,15 @@ body .prd .prdedb .prdedok{font-weight:700}
 
 /* 🔤 말씀 카드 영어 줄 보이기·숨기기 (2026-12-03 사용자 요청) */
 .note:not(.hasen) .chead .env{display:none!important}
+.note:not(.hasname) .chead .namev{display:none!important}
+.chead .namev svg{width:15px;height:15px;fill:none;stroke:#F2C46B;stroke-width:2.2;stroke-linecap:round}
+.note:not(.open) .chead .namev svg{width:12px;height:12px}
+.pndlg .pnform{display:flex;gap:8px;margin:2px 0 6px}
+.pndlg .pnin{flex:1;min-width:0;height:44px;box-sizing:border-box;border-radius:12px;border:1px solid #4A4760;background:#1B1A22;color:#F2EEF8;font:inherit;font-size:16px;padding:0 14px;outline:none}
+.pndlg .pnin:focus{border-color:#B79BEB}
+.pndlg .pnok{flex:0 0 auto;height:44px;padding:0 18px;border-radius:12px;border:1px solid #C9A04A;background:linear-gradient(180deg,#F2C46B,#D9A443);color:#2A1F08;font-weight:800;box-shadow:0 3px 0 #8A6420}
+.pndlg .pnok:active{transform:translateY(3px);box-shadow:none}
+.pndlg .pntip{margin:0 0 10px;font-size:12px;color:var(--faint)}
 .note.enoff .verse .enl,.note.enoff .verse .enb{display:none!important}
 .note.enoff .verse .enl+.vl:not(.enl):not(.enb){margin-top:0}
 .chead .env b{font-size:11px;font-weight:800;letter-spacing:.2px;line-height:1;color:#7FD1F5}
@@ -6536,6 +6545,59 @@ body .prd .prdedb .prdedok{font-weight:700}
   var focusMode=new Map();      // id -> "S"|"V"|"O"
   /* 🔤 말씀 카드 영어 줄 보이기·숨기기 — 카드마다, 이 기기에 기억 (2026-12-03 사용자 요청) */
   var enOff=new Set(); try{JSON.parse(localStorage.getItem("bible-en-off")||"[]").forEach(function(x){enOff.add(String(x))})}catch(e){}
+  /* 👤 ○○ 자리에 이름 넣기 — 시편 91·23처럼 ○○아·○○이는… 이 있는 말씀을 그 이름으로 보여 줌. 저장된 말씀은 그대로 (2026-12-10 사용자 요청) */
+  function pnHas(n){return /○{2,}/.test(String(n.text||"")+String(n.ref||""))}
+  function pnSub(s,nm){
+    if(!nm)return s; var c=nm.charCodeAt(nm.length-1), bt=c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0;
+    return String(s).replace(/○{2,}(이(?=에게|여|는|를|가|의|와|도|라|며|만)|이(?![가-힣])|[아야은는을를과와])?/g,function(m,p,off,all){
+      if(!p)return nm;
+      if(p==="이"){if(bt)return nm+"이"; return /[가-힣]/.test(all.charAt(off+m.length))?nm:nm+"가"}   // 이름 꼬리 '이' (영준이는 / 철수는, 홀로 쓴 '○○이'는 철수가)
+      if(p==="아"||p==="야")return nm+(bt?"아":"야");
+      if(p==="은"||p==="는")return nm+(bt?"은":"는");
+      if(p==="을"||p==="를")return nm+(bt?"을":"를");
+      if(p==="과"||p==="와")return nm+(bt?"과":"와");
+      return nm+p;
+    });
+  }
+  function pnApply(el,n){
+    var note=el.closest?(el.classList.contains("note")?el:el.closest(".note")):null; if(note)note.classList.toggle("hasname",pnHas(n));
+    var nm=String(n.pname||"").trim(); if(!nm||!pnHas(n))return;
+    var v=el.querySelector(".verse"); if(v&&(v.classList.contains("focus")||v.classList.contains("picking")))v=null;
+    [v,el.querySelector(".chead .ref")].forEach(function(box){if(!box)return;
+      var tw=document.createTreeWalker(box,NodeFilter.SHOW_TEXT,null), t, list=[];
+      while((t=tw.nextNode()))if(t.data.indexOf("○○")>=0&&!(t.parentNode&&t.parentNode.closest&&t.parentNode.closest("button")))list.push(t);
+      list.forEach(function(t){
+        // '○○' 바로 뒤 글자가 다음 조각(줄·강조)으로 넘어가도 조사를 맞게 고르도록 뒤 글자를 붙여서 봄
+        var nx=""; var w2=document.createTreeWalker(box,NodeFilter.SHOW_TEXT,null); w2.currentNode=t; var u=w2.nextNode(); if(u)nx=u.data.slice(0,4);
+        var src=t.data, out=pnSub(src+"\u0001"+nx,nm); out=out.slice(0,out.indexOf("\u0001")); if(out!==src){t.data=out; var p=t.parentNode; if(p&&p.classList)p.classList.add("pnamed")}
+      });
+    });
+  }
+  var PN_KEY="bible-pnames";
+  function pnRecent(){try{var a=JSON.parse(localStorage.getItem(PN_KEY)||"[]");return Array.isArray(a)?a.filter(function(x){return typeof x==="string"&&x}).slice(0,8):[]}catch(e){return []}}
+  function pnDlg(n){
+    var old=document.querySelector(".colpick"); if(old)old.remove();
+    var esc=function(x){return String(x).replace(/[&<>"]/g,function(c){return {"&":"&#38;","<":"&#60;",">":"&#62;",'"':"&#34;"}[c]})};
+    var cur=String(n.pname||""), rec=pnRecent().filter(function(x){return x!==cur});
+    var d=document.createElement("div"); d.className="colpick pndlg";
+    d.innerHTML='<div class="cpkbox" role="dialog" aria-modal="true"><div class="cpkhd"><b>👤 이름 넣기</b><span>'+esc(n.ref||"")+'</span></div>'+
+      '<form class="pnform"><input class="pnin" maxlength="20" autocomplete="off" placeholder="이름 (예: 혜진, 영준)" value="'+esc(cur)+'"><button type="submit" class="pnok">넣기</button></form>'+
+      '<p class="pntip">○○ 자리에 이 이름이 들어가요 · ○○아 → 혜진아 / 철수야</p>'+
+      (rec.length?'<div class="cpkchips">'+rec.map(function(x){return '<button type="button" class="cpkchip pnchip" data-n="'+esc(x)+'">'+esc(x)+'</button>'}).join("")+'</div>':'')+
+      '<div class="cpkfoot">'+(cur?'<button type="button" class="cpkout pnoff">원래대로 (○○)</button>':'')+'<button type="button" class="cpkx">닫기</button></div></div>';
+    document.body.appendChild(d);
+    var inp=d.querySelector(".pnin"); setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);
+    function close(){d.classList.add("out"); setTimeout(function(){d.remove()},160)}
+    function put(v){v=String(v||"").replace(/\s+/g," ").trim().slice(0,20); n.pname=v; n.pnameAt=Math.max(Date.now(),(+n.pnameAt||0)+1);
+      if(v){var r=pnRecent().filter(function(x){return x!==v}); r.unshift(v); try{localStorage.setItem(PN_KEY,JSON.stringify(r.slice(0,8)))}catch(e){}}
+      scheduleSave(n.id); var c=cards.get(n.id); if(c)updateCard(c,n); else render(); close(); toast(v?"👤 '"+v+"' 이름으로 보여요":"○○ 원래대로")}
+    d.querySelector(".pnform").addEventListener("submit",function(e){e.preventDefault(); put(inp.value)});
+    d.addEventListener("click",function(e){
+      if(e.target===d||e.target.closest(".cpkx")){close();return}
+      if(e.target.closest(".pnoff")){put("");return}
+      var c=e.target.closest(".pnchip"); if(c)put(c.dataset.n);
+    });
+  }
   function enToggle(id,card){
     if(enOff.has(id))enOff.delete(id); else enOff.add(id);
     try{localStorage.setItem("bible-en-off",JSON.stringify(Array.from(enOff)))}catch(e){}
@@ -6662,7 +6724,7 @@ body .prd .prdedb .prdedok{font-weight:700}
       marks:(n.marks&&typeof n.marks.src==="string"&&Array.isArray(n.marks.idx))?{src:n.marks.src,idx:n.marks.idx.map(Number).filter(function(x){return x>=0&&x<2000}),rng:Array.isArray(n.marks.rng)?n.marks.rng.filter(function(r){return Array.isArray(r)&&r.length===2}).slice(0,200).map(function(r){return [+r[0]||0,+r[1]||0]}):[]}:null,
       parse:(n.parse&&typeof n.parse.src==="string"&&Array.isArray(n.parse.labels))?{src:n.parse.src,labels:n.parse.labels.map(function(x){return String(x)}),v:+n.parse.v||1}:null,
       after:typeof n.after==="string"?n.after.slice(0,200):"",
-      bk:typeof n.bk==="string"?n.bk.slice(0,20000):"", bkAt:+n.bkAt||0,   /* 카드 뒷면 기도·묵상 (2026-12-03 사용자 요청) */
+      bk:typeof n.bk==="string"?n.bk.slice(0,20000):"", bkAt:+n.bkAt||0, pname:typeof n.pname==="string"?n.pname.slice(0,20):"", pnameAt:+n.pnameAt||0,   /* ○○ 자리에 넣을 이름 (2026-12-10) */   /* 카드 뒷면 기도·묵상 (2026-12-03 사용자 요청) */
       ladder:(n.ladder&&Array.isArray(n.ladder.steps)&&typeof n.ladder.src==="string")?{src:n.ladder.src,steps:n.ladder.steps.filter(function(x){return x&&x.a}).slice(0,12).map(function(x){return {q:String(x.q||"").slice(0,40),a:String(x.a).slice(0,120)}})}:null,
       hooks:Array.isArray(n.hooks)?n.hooks.filter(function(h){return h&&h.w}).slice(0,12).map(function(h){return {w:String(h.w).slice(0,40),h:String(h.h||"").slice(0,160)}}):[],
       artReq:typeof n.artReq==="string"?n.artReq.slice(0,200):"",
@@ -8500,7 +8562,7 @@ body .prd .prdedb .prdedok{font-weight:700}
     var el=document.createElement("article");
     el.className="note"; el.dataset.id=n.id;
     el.innerHTML=
-      '<div class="chead"><button type="button" class="grip" aria-label="길게 끌어서 순서 바꾸기 (위아래 화살표 키로도 옮길 수 있어요)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button><div class="ref"></div><span class="saved" aria-live="polite"></span><button type="button" class="copyv" aria-label="말씀 복사" title="말씀 복사"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button><button type="button" class="memopen" aria-expanded="false" aria-label="말씀 암송" title="말씀 암송"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4.5a3 3 0 0 0-3 2.6A3 3 0 0 0 4.5 10a3 3 0 0 0 .8 2.1A3.2 3.2 0 0 0 5 13.5a3 3 0 0 0 2 2.8A3 3 0 0 0 10 19.5h.2a1.8 1.8 0 0 0 1.8-1.8V6.3a1.8 1.8 0 0 0-1.8-1.8z"/><path d="M14.5 4.5a3 3 0 0 1 3 2.6 3 3 0 0 1 2 2.9 3 3 0 0 1-.8 2.1 3.2 3.2 0 0 1 .3 1.4 3 3 0 0 1-2 2.8 3 3 0 0 1-3 3.2h-.2a1.8 1.8 0 0 1-1.8-1.8"/></svg></button><button type="button" class="fopen" aria-expanded="false" aria-label="집중해서 보기" title="집중해서 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><circle cx="12" cy="12" r="2.6"/></svg></button><button type="button" class="colv env" aria-label="영어 보이기·숨기기" title="영어 보이기·숨기기"><b>EN</b></button><button type="button" class="timev" aria-label="낭독 시간 재기" title="낭독 시간 재기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.8M9.5 2.8h5M12 2.8v3"/></svg></button><button type="button" class="colv" aria-label="칸에 넣기" title="칸에 넣기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg></button><button type="button" class="shotv" aria-label="이미지로 저장" title="이미지로 저장"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 15.5l-5-5-9 9"/></svg></button><button type="button" class="pinbtn" aria-pressed="false" aria-label="맨 위에 고정"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4v2h-5v6l-1 1-1-1v-6H6v-2l4-4z"/></svg></button><button type="button" class="hcal" aria-label="구글 캘린더로 암송 알림" title="구글 캘린더로 암송 알림"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M10 14.8l1.6 1.6 3-3"/></svg></button><button type="button" class="hchev" aria-label="펼치기"><span class="chev" aria-hidden="true"></span></button>'+
+      '<div class="chead"><button type="button" class="grip" aria-label="길게 끌어서 순서 바꾸기 (위아래 화살표 키로도 옮길 수 있어요)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button><div class="ref"></div><span class="saved" aria-live="polite"></span><button type="button" class="copyv" aria-label="말씀 복사" title="말씀 복사"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button><button type="button" class="memopen" aria-expanded="false" aria-label="말씀 암송" title="말씀 암송"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4.5a3 3 0 0 0-3 2.6A3 3 0 0 0 4.5 10a3 3 0 0 0 .8 2.1A3.2 3.2 0 0 0 5 13.5a3 3 0 0 0 2 2.8A3 3 0 0 0 10 19.5h.2a1.8 1.8 0 0 0 1.8-1.8V6.3a1.8 1.8 0 0 0-1.8-1.8z"/><path d="M14.5 4.5a3 3 0 0 1 3 2.6 3 3 0 0 1 2 2.9 3 3 0 0 1-.8 2.1 3.2 3.2 0 0 1 .3 1.4 3 3 0 0 1-2 2.8 3 3 0 0 1-3 3.2h-.2a1.8 1.8 0 0 1-1.8-1.8"/></svg></button><button type="button" class="fopen" aria-expanded="false" aria-label="집중해서 보기" title="집중해서 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><circle cx="12" cy="12" r="2.6"/></svg></button><button type="button" class="colv namev" aria-label="이름 넣기" title="○○ 자리에 이름 넣기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg></button><button type="button" class="colv env" aria-label="영어 보이기·숨기기" title="영어 보이기·숨기기"><b>EN</b></button><button type="button" class="timev" aria-label="낭독 시간 재기" title="낭독 시간 재기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.8M9.5 2.8h5M12 2.8v3"/></svg></button><button type="button" class="colv" aria-label="칸에 넣기" title="칸에 넣기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg></button><button type="button" class="shotv" aria-label="이미지로 저장" title="이미지로 저장"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 15.5l-5-5-9 9"/></svg></button><button type="button" class="pinbtn" aria-pressed="false" aria-label="맨 위에 고정"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4v2h-5v6l-1 1-1-1v-6H6v-2l4-4z"/></svg></button><button type="button" class="hcal" aria-label="구글 캘린더로 암송 알림" title="구글 캘린더로 암송 알림"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M10 14.8l1.6 1.6 3-3"/></svg></button><button type="button" class="hchev" aria-label="펼치기"><span class="chev" aria-hidden="true"></span></button>'+
         '<details class="menu cmenu"><summary class="more" aria-label="노트 메뉴">⋯</summary><div class="pop">'+
           '<button type="button" class="medit">본문 고치기</button>'+
           '<button type="button" class="mcopy">말씀 복사</button>'+
@@ -10309,6 +10371,7 @@ body .prd .prdedb .prdedok{font-weight:700}
     if(b.classList.contains("grip")){return}
     if(b.classList.contains("copyv")){copyVerse(n,b);return}
     if(b.classList.contains("timev")){rdTimerOpen(n);return}   /* ⏱ 낭독 시간 재기 (2026-11-25) */
+    if(b.classList.contains("namev")){pnDlg(n); return}   // 👤 ○○ 자리에 이름 넣기 (2026-12-10 사용자 요청)
     if(b.classList.contains("env")){enToggle(id,card); return}   // 🔤 영어 줄 보이기·숨기기 (2026-12-03 사용자 요청)
     if(b.classList.contains("colv")){colPick(n,b); return}   // 📁 카드 머리: 칸 칩을 눌러 바로 넣기 (2026-12-03 사용자 요청: 끌기는 번거로움)
     if(b.classList.contains("shotv")){shotSel.add(id); if(memOpen.has(id)||focusOpen.has(id)||focusMode.get(id)){memOpen.delete(id);focusOpen.delete(id);focusMode.delete(id);setFmsg(card,"");render()} else{var sv0=(cards.get(id)||card).querySelector(".chead .shotv"); if(sv0)sv0.classList.add("sel")}   // 라디오 단추처럼: 🖼를 고르면 🖼에만 동그라미, 🧠·⌖는 꺼짐 (2026-11-19 사용자 요청)
@@ -22463,7 +22526,8 @@ body .prd .prdedb .prdedok{font-weight:700}
       rs.appendChild(rb); rs.appendChild(document.createTextNode(" "+it.k)); el.appendChild(rs);
     });
   }
-  function renderVerse(el,n){
+  function renderVerse(el,n){renderVerse0(el,n); pnApply(el,n)}
+  function renderVerse0(el,n){
     var v=el.querySelector(".verse"), mode=focusMode.get(n.id);
     v.classList.remove("memv");
     var mv=memOpen.has(n.id)&&memView.get(n.id);
@@ -22944,7 +23008,8 @@ body .prd .prdedb .prdedok{font-weight:700}
     if(older.mem&&newer.mem&&Array.isArray(older.mem.s)){m.mem={s:(newer.mem.s||[0,0,0,0]).map(function(t,i){return t||older.mem.s[i]||0})}}
     if((older.drill||[]).length){var seen={};m.drill=(newer.drill||[]).concat(older.drill).filter(function(d){var k=d.at+"|"+d.b;if(seen[k])return false;seen[k]=1;return true}).sort(function(a,b){return a.at-b.at}).slice(-300)}
     m.topics=(newer.topics||[]).concat((older.topics||[]).filter(function(t){return (newer.topics||[]).indexOf(t)<0}));
-    if((+older.bkAt||0)>(+newer.bkAt||0)){m.bk=older.bk||""; m.bkAt=+older.bkAt}   // 카드 뒷면 글은 늦게 고친 쪽
+    if((+older.bkAt||0)>(+newer.bkAt||0)){m.bk=older.bk||""; m.bkAt=+older.bkAt}
+    if((+older.pnameAt||0)>(+newer.pnameAt||0)){m.pname=older.pname||""; m.pnameAt=+older.pnameAt}   // 카드 뒷면 글은 늦게 고친 쪽
     m.mcnt=Math.max(+older.mcnt||0,+newer.mcnt||0);
     m.lcnt=Math.max(+older.lcnt||0,+newer.lcnt||0);
     var sd={}; [older.subDel,newer.subDel].forEach(function(o){if(o)Object.keys(o).forEach(function(k){if(!(sd[k]>=+o[k]))sd[k]=+o[k]})});
