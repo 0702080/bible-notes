@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>성경 통독표</title>
-<meta name="app-build" content="td-20261210c">
+<meta name="app-build" content="td-20261210d">
 <script>
 /* 새 버전 확인: 브라우저가 예전 파일(최대 10분)을 쓰고 있으면 새 파일을 받아 한 번 새로고침 (2026-10-24, 고친 것이 바로 보이게) */
 (function(){try{
@@ -1259,6 +1259,7 @@ function cornerCls(total){
     return s;
   };
 }
+var TODAY_D=new Date().getDate()-1;   // 📅 오늘 몫 = 이 달 며칠째 (2026-12-10 사용자 요청: 10일이면 10일째 몫)
 function chipsHTML(bi){
   var total=BOOKS[bi][1], base=OFF[bi], s='<div class="chips">';
   var rr=cornerCls(total);   // 모서리 둥글기
@@ -1266,7 +1267,7 @@ function chipsHTML(bi){
     var idx=base+c-1, st=chipState(idx), o=(pMode?RB:PB)[idx];   // o: 다른 쪽(통독↔필사)도 했으면 작은 점
     var rc=rr(c), dpc=Math.max(1,Math.round(total/30)), dy=Math.floor((c-1)/dpc);   // 📅 한 달(30일)로 나눈 하루 몫 — 짝수 날 몫은 원 바탕을 살짝 다르게 (2026-12-10 사용자 요청)
     s+='<button class="chip'+rc+'" type="button" data-act="chip" data-i="'+idx+'"'
-      +(st?' data-s="'+st+'"':'')+(dy%2?' data-dy':'')+(c%5===0?' data-five':'')
+      +(st?' data-s="'+st+'"':'')+(dy%2?' data-dy':'')+(dy===TODAY_D?' data-td':'')+(c%5===0?' data-five':'')
       +' aria-pressed="'+(!!me[idx])+'" aria-label="'+BOOKS[bi][0]+' '+c+'장'+(o?(pMode?' (읽음)':' (필사함)'):'')+'">'+c+(o?'<i class="om" aria-hidden="true"></i>':'')+'</button>';
   }
   for(var e=total%10?10-total%10:0;e>0;e--)s+='<span></span>';   // 마지막 줄을 빈칸으로 채워 표 모양 유지
@@ -2511,6 +2512,10 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
 </script>
 <style>h2.tg .tg-all{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}h2.tg .tg-all.tgall66{color:#5A3A08;background-color:#F3DFAE!important;border-color:#D9B45C!important}/* 📅 한 달 읽기 하루 몫: 안 읽은 원만 날마다 번갈아 살짝 진한 크림 (2026-12-10 사용자 요청) */
 .chips .chip[data-dy]:not([data-s])::before{background:#D9B87A!important;border-color:#B8955A!important}
+/* 📅 오늘(이 달 N일째) 읽을 몫: 하늘색 원 + 바깥 고리, 읽은 장도 고리 (2026-12-10 사용자 요청) */
+.chips .chip[data-td]:not([data-s])::before{background:#9FD3F5!important;border-color:#2F86C8!important}
+.chips .chip[data-td]:not([data-s]){color:#0B3550!important;font-weight:800}
+.chips .chip[data-td]::before{box-shadow:0 0 0 2.5px #2F86C8,0 0 10px 2px rgba(79,168,232,.7)!important}
 </style>
 <script>
 /* ---------- 🎨 밝은 크림 테마 — 묵상 노트(index.html)와 같은 변환, 켜고 끄기는 노트에서 ----------
