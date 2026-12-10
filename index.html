@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b-20261210-pname1">
+<meta name="app-build" content="b-20261210-pname2">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6546,10 +6546,15 @@ body .prd .prdedb .prdedok{font-weight:700}
   /* 🔤 말씀 카드 영어 줄 보이기·숨기기 — 카드마다, 이 기기에 기억 (2026-12-03 사용자 요청) */
   var enOff=new Set(); try{JSON.parse(localStorage.getItem("bible-en-off")||"[]").forEach(function(x){enOff.add(String(x))})}catch(e){}
   /* 👤 ○○ 자리에 이름 넣기 — 시편 91·23처럼 ○○아·○○이는… 이 있는 말씀을 그 이름으로 보여 줌. 저장된 말씀은 그대로 (2026-12-10 사용자 요청) */
-  function pnHas(n){return /○{2,}/.test(String(n.text||"")+String(n.ref||""))}
-  function pnSub(s,nm){
-    if(!nm)return s; var c=nm.charCodeAt(nm.length-1), bt=c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0;
-    return String(s).replace(/○{2,}(이(?=에게|여|는|를|가|의|와|도|라|며|만)|이(?![가-힣])|[아야은는을를과와])?/g,function(m,p,off,all){
+  var PN_TX=/[○◯〇]{2,}/, PN_RF=/[○◯〇OＯ]{2,}/;
+  function pnHasTx(n){return PN_TX.test(String(n.text||""))}
+  function pnFirst(n){return !pnHasTx(n)&&/시편\s*23(?!\d)/.test(String(n.ref||""))}   // 시편 23편: 나·내 자리에 이름 (2026-12-10 사용자 요청)
+  function pnHas(n){return pnHasTx(n)||PN_RF.test(String(n.ref||""))||pnFirst(n)}
+  function pnBt(nm){var c=nm.charCodeAt(nm.length-1); return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0}
+  function pnSub(s,nm,ref){
+    if(!nm)return s; var bt=pnBt(nm);
+    var re=ref?/[○◯〇OＯ]{2,}(이(?=에게|여|는|를|가|의|와|도|라|며|만)|이(?![가-힣])|[아야은는을를과와])?/g:/[○◯〇]{2,}(이(?=에게|여|는|를|가|의|와|도|라|며|만)|이(?![가-힣])|[아야은는을를과와])?/g;
+    return String(s).replace(re,function(m,p,off,all){
       if(!p)return nm;
       if(p==="이"){if(bt)return nm+"이"; return /[가-힣]/.test(all.charAt(off+m.length))?nm:nm+"가"}   // 이름 꼬리 '이' (영준이는 / 철수는, 홀로 쓴 '○○이'는 철수가)
       if(p==="아"||p==="야")return nm+(bt?"아":"야");
@@ -6559,19 +6564,32 @@ body .prd .prdedb .prdedok{font-weight:700}
       return nm+p;
     });
   }
+  function pnMe(s,nm){   // 1인칭(나·내)을 이름으로: 나의→혜진이의, 내게→혜진이에게, 내 잔→혜진이의 잔
+    var base=pnBt(nm)?nm+"이":nm, M={"내가":"가","내게":"에게","나는":"는","나의":"의","나를":"를","나와":"와","나도":"도","내":"의"};
+    return String(s).replace(/(^|[^가-힣])(내가|내게|나는|나의|나를|나와|나도|내)(?![가-힣])/g,function(m,pre,w){return pre+base+M[w]});
+  }
+  function pnRefOf(n){var r=String(n.ref||""), nm=String(n.pname||"").trim(); if(!nm)return r; if(PN_RF.test(r))return pnSub(r,nm,1); if(pnFirst(n))return r+" ("+nm+"편)"; return r}
   function pnApply(el,n){
     var note=el.closest?(el.classList.contains("note")?el:el.closest(".note")):null; if(note)note.classList.toggle("hasname",pnHas(n));
+    var rfe=el.querySelector(".chead .ref"); if(rfe){var oldp=rfe.querySelector(".pnref"); if(oldp)oldp.remove()}
     var nm=String(n.pname||"").trim(); if(!nm||!pnHas(n))return;
     var v=el.querySelector(".verse"); if(v&&(v.classList.contains("focus")||v.classList.contains("picking")))v=null;
-    [v,el.querySelector(".chead .ref")].forEach(function(box){if(!box)return;
+    var first=pnFirst(n);
+    function walk(box,isRef){if(!box)return;
       var tw=document.createTreeWalker(box,NodeFilter.SHOW_TEXT,null), t, list=[];
-      while((t=tw.nextNode()))if(t.data.indexOf("○○")>=0&&!(t.parentNode&&t.parentNode.closest&&t.parentNode.closest("button")))list.push(t);
+      while((t=tw.nextNode()))if(!(t.parentNode&&t.parentNode.closest&&t.parentNode.closest("button")))list.push(t);
       list.forEach(function(t){
-        // '○○' 바로 뒤 글자가 다음 조각(줄·강조)으로 넘어가도 조사를 맞게 고르도록 뒤 글자를 붙여서 봄
-        var nx=""; var w2=document.createTreeWalker(box,NodeFilter.SHOW_TEXT,null); w2.currentNode=t; var u=w2.nextNode(); if(u)nx=u.data.slice(0,4);
-        var src=t.data, out=pnSub(src+"\u0001"+nx,nm); out=out.slice(0,out.indexOf("\u0001")); if(out!==src){t.data=out; var p=t.parentNode; if(p&&p.classList)p.classList.add("pnamed")}
+        var src=t.data, out;
+        if(first&&!isRef)out=pnMe(src,nm);
+        else{if(!(isRef?PN_RF:PN_TX).test(src))return;
+          // '○○' 바로 뒤 글자가 다음 조각(줄·강조)으로 넘어가도 조사를 맞게 고르도록 뒤 글자를 붙여서 봄
+          var nx=""; var w2=document.createTreeWalker(box,NodeFilter.SHOW_TEXT,null); w2.currentNode=t; var u=w2.nextNode(); if(u)nx=u.data.slice(0,4);
+          out=pnSub(src+"\u0001"+nx,nm,isRef); out=out.slice(0,out.indexOf("\u0001"))}
+        if(out!==src){t.data=out; var p=t.parentNode; if(p&&p.classList)p.classList.add("pnamed")}
       });
-    });
+    }
+    walk(v,false);
+    if(rfe){if(first){var sp=document.createElement("span"); sp.className="pnref"; sp.textContent=" ("+nm+"편)"; var b0=rfe.querySelector("button"); rfe.insertBefore(sp,b0||null)} else walk(rfe,true)}
   }
   var PN_KEY="bible-pnames";
   function pnRecent(){try{var a=JSON.parse(localStorage.getItem(PN_KEY)||"[]");return Array.isArray(a)?a.filter(function(x){return typeof x==="string"&&x}).slice(0,8):[]}catch(e){return []}}
@@ -6582,15 +6600,15 @@ body .prd .prdedb .prdedok{font-weight:700}
     var d=document.createElement("div"); d.className="colpick pndlg";
     d.innerHTML='<div class="cpkbox" role="dialog" aria-modal="true"><div class="cpkhd"><b>👤 이름 넣기</b><span>'+esc(n.ref||"")+'</span></div>'+
       '<form class="pnform"><input class="pnin" maxlength="20" autocomplete="off" placeholder="이름 (예: 혜진, 영준)" value="'+esc(cur)+'"><button type="submit" class="pnok">넣기</button></form>'+
-      '<p class="pntip">○○ 자리에 이 이름이 들어가요 · ○○아 → 혜진아 / 철수야</p>'+
+      '<p class="pntip">'+(pnFirst(n)?'나·내 자리에 이 이름이 들어가요 · 나의 → 혜진이의 / 내게 → 혜진이에게':'○○ 자리에 이 이름이 들어가요 · ○○아 → 혜진아 / 철수야')+'</p>'+
       (rec.length?'<div class="cpkchips">'+rec.map(function(x){return '<button type="button" class="cpkchip pnchip" data-n="'+esc(x)+'">'+esc(x)+'</button>'}).join("")+'</div>':'')+
-      '<div class="cpkfoot">'+(cur?'<button type="button" class="cpkout pnoff">원래대로 (○○)</button>':'')+'<button type="button" class="cpkx">닫기</button></div></div>';
+      '<div class="cpkfoot">'+(cur?'<button type="button" class="cpkout pnoff">원래대로</button>':'')+'<button type="button" class="cpkx">닫기</button></div></div>';
     document.body.appendChild(d);
     var inp=d.querySelector(".pnin"); setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);
     function close(){d.classList.add("out"); setTimeout(function(){d.remove()},160)}
     function put(v){v=String(v||"").replace(/\s+/g," ").trim().slice(0,20); n.pname=v; n.pnameAt=Math.max(Date.now(),(+n.pnameAt||0)+1);
       if(v){var r=pnRecent().filter(function(x){return x!==v}); r.unshift(v); try{localStorage.setItem(PN_KEY,JSON.stringify(r.slice(0,8)))}catch(e){}}
-      scheduleSave(n.id); var c=cards.get(n.id); if(c)updateCard(c,n); else render(); close(); toast(v?"👤 '"+v+"' 이름으로 보여요":"○○ 원래대로")}
+      scheduleSave(n.id); var c=cards.get(n.id); if(c)updateCard(c,n); else render(); close(); toast(v?"👤 '"+v+"' 이름으로 보여요":"원래대로 보여요")}
     d.querySelector(".pnform").addEventListener("submit",function(e){e.preventDefault(); put(inp.value)});
     d.addEventListener("click",function(e){
       if(e.target===d||e.target.closest(".cpkx")){close();return}
@@ -15542,7 +15560,7 @@ body .prd .prdedb .prdedok{font-weight:700}
         for(var ci=0;ci<tv.length;){
           var cp=tv.codePointAt(ci), len=cp>0xFFFF?2:1, ch=tv.substr(ci,len);
           if(!/\s/.test(ch)){rg.setStart(tn,ci); rg.setEnd(tn,ci+len); var rs=rg.getClientRects(), r0=rs[rs.length-1];
-            if(r0&&r0.width){var x0=r0.left-vr.left, y0=r0.top-vr.top; dom.push({t:ch,x:x0,y:y0+r0.height/2,f:f2,c:domCol(cs2.color)}); dTop=Math.min(dTop,y0); dBot=Math.max(dBot,y0+r0.height); dL=Math.min(dL,x0); dR=Math.max(dR,r0.right-vr.left)}}
+            if(r0&&r0.width){var x0=r0.left-vr.left, y0=r0.top-vr.top; dom.push({t:ch,x:x0,y:y0+r0.height/2,h:r0.height,f:f2,c:domCol(cs2.color)}); dTop=Math.min(dTop,y0); dBot=Math.max(dBot,y0+r0.height); dL=Math.min(dL,x0); dR=Math.max(dR,r0.right-vr.left)}}
           ci+=len;
         }
       }
@@ -15561,33 +15579,63 @@ body .prd .prdedb .prdedok{font-weight:700}
     })});
     while(rows.length>1&&!rows[rows.length-1].length)rows.pop();
     while(rows.length>1&&!rows[0].length)rows.shift();
-    var refH=34, top=mar+pad, bodyH=dom.length?Math.ceil(dBot-dTop):rows.length*lh, H=Math.round(top+refH+14+bodyH+pad-6+mar+(dom.length?6:0));
-    var c=document.createElement("canvas"); c.width=W*sc; c.height=H*sc; var g=c.getContext("2d"); g.scale(sc,sc);
-    g.fillStyle="#15131A"; g.fillRect(0,0,W,H);
-    var ecs=el?getComputedStyle(el):null, rr=function(){g.beginPath(); if(g.roundRect)g.roundRect(mar,mar,W-mar*2,H-mar*2,18); else g.rect(mar,mar,W-mar*2,H-mar*2)};
-    g.fillStyle="#2A2733"; try{if(ecs&&domCol(ecs.backgroundColor)&&!/rgba\(0, 0, 0, 0\)|transparent/.test(domCol(ecs.backgroundColor)))g.fillStyle=domCol(ecs.backgroundColor)}catch(e){}
-    rr(); g.fill();
-    g.strokeStyle="rgba(255,255,255,.14)"; try{if(ecs&&domCol(ecs.borderTopColor))g.strokeStyle=domCol(ecs.borderTopColor)}catch(e){} g.lineWidth=1.5; rr(); g.stroke();
-    g.textBaseline="middle";
+    var refH=34, top=mar+pad;
+    /* 📱 긴 말씀은 휴대폰 화면 비율로 쪽을 나눠 여러 장 — 줄 경계에서 자르고 절 사이 빈 줄 근처면 거기서 (2026-12-10 사용자 요청) */
+    var L=[];   // 화면 줄: 몸통 기준 t(위)·b(아래)
+    if(dom.length){dom.forEach(function(k){var t0=k.y-k.h/2-dTop, b0=k.y+k.h/2-dTop, ln=null; for(var q=L.length-1;q>=0&&q>=L.length-3;q--){if(Math.abs(L[q].c-(k.y-dTop))<Math.max(4,k.h*.35)){ln=L[q];break}} if(!ln){ln={c:k.y-dTop,t:t0,b:b0}; L.push(ln)} else {ln.t=Math.min(ln.t,t0); ln.b=Math.max(ln.b,b0)}}); L.sort(function(x,y){return x.c-y.c})}
+    else rows.forEach(function(r,i){L.push({c:i*lh+lh/2,t:i*lh,b:(i+1)*lh,i:i})});
+    var bodyH=dom.length?Math.ceil(dBot-dTop):rows.length*lh, natH=Math.round(top+refH+14+bodyH+pad-6+mar+(dom.length?6:0));
+    var ratio=Math.max(1.6,Math.min(2.4,(screen.height||innerHeight)/(screen.width||innerWidth)||2.1)), PH=Math.round(W*ratio), pages=[];
+    if(natH<=PH||L.length<2)pages.push({a:0,z:L.length,H:natH});
+    else{
+      var gaps=[]; for(var q=1;q<L.length;q++)gaps.push(L[q].t-L[q-1].b); var gs=gaps.slice().sort(function(x,y){return x-y}), gmed=gs[Math.floor(gs.length/2)]||0;
+      var st=0;
+      while(st<L.length){
+        var cTop=pages.length?mar+pad:top+refH+14, avail=PH-cTop-pad-mar-22, p0=L[st].t, en=st;
+        while(en<L.length&&L[en].b-p0<=avail)en++;
+        if(en===st)en=st+1;
+        if(en<L.length){for(var k=en-1;k>st;k--){if(L[k].t-p0<avail*.72)break; if(L[k].t-L[k-1].b>gmed+8){en=k;break}}}
+        pages.push({a:st,z:en,H:PH}); st=en;
+      }
+    }
     var rcol="#B79CFF"; try{if(rf)rcol=domCol(getComputedStyle(rf).color)}catch(e){}
-    g.fillStyle=rcol; g.font=fnt("700",19); var rt=String(n.ref||"").trim()||"말씀"; while(g.measureText(rt).width>maxW&&rt.length>2)rt=rt.slice(0,-2)+"…"; g.fillText(rt,mar+pad,top+refH/2);
-    var bxp=mar+pad+g.measureText(rt).width+12;   // 구절 이름 옆 '암송 N'·'듣기 N' 알약도 화면처럼 (2026-11-19 사용자 요청)
-    (rf?[].slice.call(rf.querySelectorAll(".logcnt")):[]).forEach(function(bd){
-      var bcs=getComputedStyle(bd); if(bcs.display==="none")return;
-      var nEl=bd.querySelector(".lcn"), num=nEl?nEl.textContent.trim():"", lab=bd.textContent.replace(num,"").trim();
-      g.font=fnt("600",16); var lw=g.measureText(lab).width, nw=num?g.measureText(" "+num).width:0, w2=lw+nw+24, h2=28, y0=top+refH/2-h2/2;
-      if(bxp+w2>W-mar-pad+4)return;
-      g.beginPath(); if(g.roundRect)g.roundRect(bxp,y0,w2,h2,h2/2); else g.rect(bxp,y0,w2,h2);
-      try{g.fillStyle="rgba(0,0,0,0)"; g.fillStyle=domCol(bcs.backgroundColor)}catch(e){} g.fill();
-      g.save(); g.globalAlpha=.6; g.strokeStyle=domCol(bcs.color); g.lineWidth=1.3; g.stroke(); g.restore();
-      g.fillStyle=domCol(bcs.color); g.fillText(lab,bxp+12,top+refH/2+1);
-      if(num){g.fillStyle=nEl?domCol(getComputedStyle(nEl).color):"#fff"; g.fillText(" "+num,bxp+12+lw,top+refH/2+1)}
-      bxp+=w2+8;
+    var ecs=el?getComputedStyle(el):null, cbg="#2A2733", cbd="rgba(255,255,255,.14)";
+    try{if(ecs&&domCol(ecs.backgroundColor)&&!/rgba\(0, 0, 0, 0\)|transparent/.test(domCol(ecs.backgroundColor)))cbg=domCol(ecs.backgroundColor)}catch(e){}
+    try{if(ecs&&domCol(ecs.borderTopColor))cbd=domCol(ecs.borderTopColor)}catch(e){}
+    var rt0=(typeof pnRefOf==="function"?pnRefOf(n):String(n.ref||"")).trim()||"말씀", rt=rt0, files=[];
+    var base=(rt0.replace(/[\\/:*?"<>|\s]+/g,"_")).slice(0,40);
+    pages.forEach(function(pg,pi){
+      var H=pg.H, c=document.createElement("canvas"); c.width=W*sc; c.height=H*sc; var g=c.getContext("2d"); g.scale(sc,sc);
+      g.fillStyle="#15131A"; g.fillRect(0,0,W,H);
+      var rr=function(){g.beginPath(); if(g.roundRect)g.roundRect(mar,mar,W-mar*2,H-mar*2,18); else g.rect(mar,mar,W-mar*2,H-mar*2)};
+      g.fillStyle=cbg; rr(); g.fill(); g.strokeStyle=cbd; g.lineWidth=1.5; rr(); g.stroke();
+      g.textBaseline="middle";
+      var cTop=top;
+      if(pi===0){
+        g.fillStyle=rcol; g.font=fnt("700",19); while(g.measureText(rt).width>maxW&&rt.length>2)rt=rt.slice(0,-2)+"…"; g.fillText(rt,mar+pad,top+refH/2);
+        var bxp=mar+pad+g.measureText(rt).width+12;   // 구절 이름 옆 '암송 N'·'듣기 N' 알약도 화면처럼 (2026-11-19 사용자 요청)
+        (rf?[].slice.call(rf.querySelectorAll(".logcnt")):[]).forEach(function(bd){
+          var bcs=getComputedStyle(bd); if(bcs.display==="none")return;
+          var nEl=bd.querySelector(".lcn"), num=nEl?nEl.textContent.trim():"", lab=bd.textContent.replace(num,"").trim();
+          g.font=fnt("600",16); var lw=g.measureText(lab).width, nw=num?g.measureText(" "+num).width:0, w2=lw+nw+24, h2=28, y0=top+refH/2-h2/2;
+          if(bxp+w2>W-mar-pad+4)return;
+          g.beginPath(); if(g.roundRect)g.roundRect(bxp,y0,w2,h2,h2/2); else g.rect(bxp,y0,w2,h2);
+          try{g.fillStyle="rgba(0,0,0,0)"; g.fillStyle=domCol(bcs.backgroundColor)}catch(e){} g.fill();
+          g.save(); g.globalAlpha=.6; g.strokeStyle=domCol(bcs.color); g.lineWidth=1.3; g.stroke(); g.restore();
+          g.fillStyle=domCol(bcs.color); g.fillText(lab,bxp+12,top+refH/2+1);
+          if(num){g.fillStyle=nEl?domCol(getComputedStyle(nEl).color):"#fff"; g.fillText(" "+num,bxp+12+lw,top+refH/2+1)}
+          bxp+=w2+8;
+        });
+        cTop=top+refH+14;
+      }
+      if(!L.length)return;
+      var p0=L[pg.a].t, p1=L[pg.z-1].b;
+      if(dom.length){var ox=mar+pad-Math.max(0,dL), oy=cTop-p0-dTop; dom.forEach(function(k){var yy=k.y-dTop; if(yy<p0-1||yy>p1+1)return; g.font=k.f; g.fillStyle=k.c; g.fillText(k.t,ox+k.x,oy+k.y)})}
+      else for(var j=pg.a;j<pg.z;j++){var y=cTop+(j-pg.a)*lh+lh/2; rows[L[j].i].forEach(function(k){g.font=fnt(k.w,fs); g.fillStyle=k.c; g.fillText(k.t,mar+pad+k.x,y)})}
+      if(pages.length>1){g.save(); g.globalAlpha=.55; g.fillStyle=rcol; g.font=fnt("400",12); g.textAlign="right"; g.fillText((pi+1)+" / "+pages.length,W-mar-pad,H-mar-pad/2-4); g.restore()}
+      files.push(srmPngFile(c,base+(pages.length>1?"_"+(pi+1):"")+".png"));
     });
-    if(dom.length){var ox=mar+pad-Math.max(0,dL), oy=top+refH+14-dTop; dom.forEach(function(k){g.font=k.f; g.fillStyle=k.c; g.fillText(k.t,ox+k.x,oy+k.y)})}
-    else rows.forEach(function(r,i){var y=top+refH+14+i*lh+lh/2; r.forEach(function(k){g.font=fnt(k.w,fs); g.fillStyle=k.c; g.fillText(k.t,mar+pad+k.x,y)})});
-    var nm=(String(n.ref||"말씀").replace(/[\\/:*?"<>|\s]+/g,"_"))+".png";
-    srmShotsSave([srmPngFile(c,nm)],rt);
+    if(files.length>1)srmShotsDownload(files); else srmShotsSave(files,rt0);
   }
   // 🖼 짧은 말씀 카드 하나를 그림으로 — 카드 색·왼쪽 띠·말씀 줄·— 구절 이름 그대로 (2026-11-19 사용자 요청)
   /* 🖼 화면에 보이는 카드를 그대로 그림으로 (2026-11-26 사용자 요청: 카드와 그대로) — 바탕·테두리(왼쪽 띠·점선)·둥근 모서리·글자 자리를 화면에서 재서 캔버스에 옮김, 단추는 뺌 */
