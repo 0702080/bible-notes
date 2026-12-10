@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>성경 통독표</title>
-<meta name="app-build" content="td-20261210k">
+<meta name="app-build" content="td-20261210l">
 <script>
 /* 새 버전 확인: 브라우저가 예전 파일(최대 10분)을 쓰고 있으면 새 파일을 받아 한 번 새로고침 (2026-10-24, 고친 것이 바로 보이게) */
 (function(){try{
@@ -1179,7 +1179,7 @@ function renderBooks(){
     var h='<section class="bk'+(done===total?" full":"")+(shut?" shut":"")+'" data-b="'+bi+'" data-g="'+bookGroup(bi)+'"'+rcAttr(bi)+'>'
       +'<div class="bk-h"><button class="bk-tg" type="button" data-act="fold" data-b="'+bi+'" aria-expanded="'+(!shut)+'"><span class="bk-chev" aria-hidden="true"></span><span class="bk-name">'+name+'</span>'
       +'<span class="bk-cnt">'+cntText(bi,done,total)+'</span></button>'
-      +'<button class="bk-pin" type="button" data-act="pin" data-b="'+bi+'" aria-pressed="'+(!!pins[bi])+'" aria-label="'+name+(pins[bi]?" 고정 풀기":" 위에 고정")+'"><svg class="pinv" viewBox="0 0 24 24" aria-hidden="true"><g><rect x="7.6" y="2" width="8.8" height="3.2" rx="1.6" class="pc"/><path d="M9.2 5h5.6l-.5 5.2H9.7z" class="pb"/><rect x="5.8" y="10" width="12.4" height="2.8" rx="1.4" class="pc"/><path d="M12 12.8v8.6" class="pn"/><rect x="10.2" y="5.6" width="1.1" height="4" rx=".5" fill="#fff" opacity=".55"/></g></svg></button>'
+      +'<button class="bk-pin" type="button" data-act="pin" data-b="'+bi+'" aria-pressed="'+(!!pins[bi])+'" aria-label="'+name+(pins[bi]?" 고정 풀기":" 위에 고정")+'"><svg class="pinv" viewBox="0 0 24 24" aria-hidden="true"><g><path class="pp" d="M9 3h6l-1 6 4 4v2h-5v6l-1 1-1-1v-6H6v-2l4-4z"/></g></svg></button>'
       +progBadge(done,total,rndOf(bi))+'</div>'
       +'<div class="bk-body">'+bodyHTML(bi)+'</div></section>';
     if(pins[bi])pinHtml[pins[bi]]=h; else html[bi<OT_N?0:1]+=h;
@@ -2592,3 +2592,17 @@ body .bk-h button.bk-pin[aria-pressed="true"] .pinv .pc{fill:#E0362C}body .bk-h 
 })();
 </script>
 </body></html>
+
+<style>
+/* 📍 핀 단추: 묵상 노트 카드 머리 단추(🖼·📁)와 같은 어두운 입체 동그라미 위 보라 핀 (2026-12-10 사용자 요청) */
+body .bk-h button.bk-pin[aria-pressed]{width:30px;height:30px;border:1px solid #4A4856!important;background-color:#2A2933!important;background-image:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.07) 45%,rgba(0,0,0,.08) 55%,rgba(0,0,0,.24) 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 0 rgba(0,0,0,.45),0 3px 6px rgba(0,0,0,.3)!important;filter:none!important;opacity:1!important}
+body .bk-h button.bk-pin[aria-pressed]:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 rgba(0,0,0,.4)!important}
+body .bk-h button.bk-pin[aria-pressed="true"]{border-color:#8E78C8!important;background-color:#2A2933!important;background-image:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.07) 45%,rgba(0,0,0,.08) 55%,rgba(0,0,0,.24) 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 0 rgba(0,0,0,.45),0 3px 6px rgba(0,0,0,.3),0 0 0 2px rgba(183,156,240,.25)!important}
+.bk-pin .pinv{width:16px;height:16px}
+.bk-pin .pinv g{transform:rotate(38deg)}
+.bk-pin .pinv .pp{fill:#B79CF0;stroke:#B79CF0;stroke-width:1;stroke-linejoin:round}
+body .bk-h button.bk-pin[aria-pressed="false"] .pinv{opacity:.85}
+body .bk-h button.bk-pin[aria-pressed="true"] .pinv{opacity:1}
+body .bk-h button.bk-pin[aria-pressed="true"] .pinv g{transform:rotate(0deg)}
+body .bk-h button.bk-pin[aria-pressed="true"] .pinv .pp{fill:#C9B2FF;stroke:#C9B2FF}
+</style>
