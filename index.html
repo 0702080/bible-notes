@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b-20261210-icchk">
+<meta name="app-build" content="b-20261210-icths">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6387,6 +6387,12 @@ body .prd .prdedb .prdedok{font-weight:700}
 .icckf b{color:#F4E8D0}
 .icckf span{margin-left:auto;font-size:11px;opacity:.7}
 @media (max-width:380px){.icckst{gap:6px;font-size:11.5px}.icck{font-size:11.5px}}
+
+/* ＋ 기도 카드 뒷면에 새로 더 적기 (2026-12-10 사용자 요청) */
+.icthe{margin-top:18px;padding-top:12px;border-top:1px dashed color-mix(in srgb,var(--ic0) 40%,transparent)}
+.icthed{margin:0 0 6px;font-size:12.5px;font-weight:700;color:color-mix(in srgb,var(--ic0) 60%,#fff);opacity:.85}
+.icthadd{display:block;margin:16px auto 4px;height:34px;padding:0 18px;border-radius:17px;border:1px solid color-mix(in srgb,var(--ic0) 55%,#3A3944);background:color-mix(in srgb,var(--ic0) 18%,#1B1A21);color:color-mix(in srgb,var(--ic0) 55%,#fff);font-size:13.5px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 rgba(0,0,0,.45),0 5px 9px rgba(0,0,0,.35)}
+.icthadd:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
 </style>
 </head>
 <body><div id="appbg" aria-hidden="true"></div>
@@ -16087,7 +16093,7 @@ body .prd .prdedb .prdedok{font-weight:700}
     if(!o.del||typeof o.del!=="object")o.del={};
     o.per=Math.max(1,Math.min(10,+o.per||3));
     o.items=o.items.filter(function(x){return x&&x.id&&String(x.name||"").trim()}).map(function(x){return {id:String(x.id),name:String(x.name).trim().slice(0,100),memo:(function(m){m=prayMig(m);return m.trim()?(x.tk?m.replace(/\r/g,"").trim():icHead(m).trim()):""})(x.memo).slice(0,8000),tk:x.tk?1:0,nid:String(x.nid||""),at:+x.at||Date.now(),u:+x.u||+x.at||0,
-      log:Array.isArray(x.log)?x.log.filter(function(d,i,a){return /^\d{4}-\d{2}-\d{2}$/.test(d)&&a.indexOf(d)===i}).sort().slice(-400):[],ans:+x.ans||0,no:+x.no||0,an:String(x.an||"").slice(0,1000),th:String(x.th||"").slice(0,4000),ord:(x.ord==null||!isFinite(+x.ord))?null:+x.ord,fix:x.fix?1:0,cnt:icCntClean(x.cnt),rest:x.rest?1:0,pinDay:/^\d{4}-\d{2}-\d{2}$/.test(x.pinDay||"")?x.pinDay:undefined,skipDay:/^\d{4}-\d{2}-\d{2}$/.test(x.skipDay||"")?x.skipDay:undefined}});
+      log:Array.isArray(x.log)?x.log.filter(function(d,i,a){return /^\d{4}-\d{2}-\d{2}$/.test(d)&&a.indexOf(d)===i}).sort().slice(-400):[],ans:+x.ans||0,no:+x.no||0,an:String(x.an||"").slice(0,1000),th:String(x.th||"").slice(0,4000),ord:(x.ord==null||!isFinite(+x.ord))?null:+x.ord,fix:x.fix?1:0,cnt:icCntClean(x.cnt),ths:Array.isArray(x.ths)?x.ths.filter(function(e){return e&&e.id}).slice(-200).map(function(e){return {id:String(e.id),t:String(e.t||"").slice(0,4000),at:+e.at||Date.now()}}):[],rest:x.rest?1:0,pinDay:/^\d{4}-\d{2}-\d{2}$/.test(x.pinDay||"")?x.pinDay:undefined,skipDay:/^\d{4}-\d{2}-\d{2}$/.test(x.skipDay||"")?x.skipDay:undefined}});
     return o;
   }
   function icSave(o){try{localStorage.setItem(IC_KEY,JSON.stringify(o))}catch(e){toast("저장 공간이 부족해요")} if(typeof sbMark==="function")sbMark("__icp")}
@@ -16154,6 +16160,7 @@ body .prd .prdedb .prdedok{font-weight:700}
     var i=x.log.indexOf(day); if(i>=0)x.log.splice(i,1); else{x.log.push(day);x.log.sort()}
     icTouch(x); icSave(o); return i<0;
   }
+  var icThmEd={};
   var icShowAns=false, icv=null, icEdit="", icOpen={}, icThx={}, icThxEd={}, icSwAt=0, icThxT=0;   // 펼친 카드 (기본은 접힘: 기도 제목 3줄만)
   // 기도는 열 때마다 모두 접힌 채로 시작 (2026-11-20 사용자 요청)
   function openIntercede(){
@@ -16179,21 +16186,27 @@ body .prd .prdedb .prdedok{font-weight:700}
       // 🙏 응답 감사 기도: 카드를 옆으로 밀면 뒷면 (2026-11-06 사용자 요청)
       function thxSave(ta,now){
         var c=ta.closest(".icp"); if(!c)return; var id=c.dataset.id, v=ta.value.replace(/\s+$/,"");
-        var o=icData(), x=o.items.find(function(y){return y.id===id}); if(!x||x.th===v)return;
+        var o=icData(), x=o.items.find(function(y){return y.id===id}); if(!x)return;
+        var k=ta.dataset.k; if(k){var i=x.ths.findIndex(function(e){return e.id===k}); if(i<0)return;   // 더 적은 글
+          if(!v.trim()){if(now){x.ths.splice(i,1); delete icThmEd[k]; icTouch(x); icSave(o)} return}
+          if(x.ths[i].t===v)return; x.ths[i].t=v; icTouch(x); icSave(o); if(now)toast("저장했어요"); return}
+        if(x.th===v)return;
         x.th=v; icTouch(x); icSave(o); if(now)toast("감사 기도를 저장했어요");
       }
       icv.addEventListener("input",function(e){var ta=e.target; if(!ta.classList||!ta.classList.contains("ictht"))return; grow(ta); clearTimeout(icThxT); icThxT=setTimeout(function(){thxSave(ta)},500)});
       icv.addEventListener("focusout",function(e){var ta=e.target; if(!ta.classList||!ta.classList.contains("ictht"))return; clearTimeout(icThxT); thxSave(ta,true);
-        var c=ta.closest(".icp"); if(c){var id=c.dataset.id; if(ta.value.trim())delete icThxEd[id]; setTimeout(function(){if(!icv.hidden&&!(document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains("ictht")))icDraw()},0)}});
+        var c=ta.closest(".icp"); if(c){var id=c.dataset.id; if(ta.dataset.k){if(ta.value.trim())delete icThmEd[ta.dataset.k]} else if(ta.value.trim())delete icThxEd[id]; setTimeout(function(){if(!icv.hidden&&!(document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains("ictht")))icDraw()},0)}});
       icv.addEventListener("click",function(e){
         var bb=e.target.closest(".icthback"); if(bb){var c0=bb.closest(".icp"); delete icThx[c0.dataset.id]; icDraw(); return}
-        var tv=e.target.closest(".icthv"); if(!tv)return; var c1=tv.closest(".icp"), id1=c1.dataset.id, now=Date.now();
-        if(icThxTap.id===id1&&now-icThxTap.t<350){icThxTap={id:"",t:0}; icThxEd[id1]=1; icDraw(); var ta=icv.querySelector('.icp[data-id="'+id1+'"] textarea.ictht'); if(ta){grow(ta); try{ta.focus({preventScroll:true}); ta.setSelectionRange(ta.value.length,ta.value.length)}catch(err){}}}
-        else icThxTap={id:id1,t:now};
+        var adb=e.target.closest(".icthadd"); if(adb){var ca=adb.closest(".icp"), oa=icData(), xa=oa.items.find(function(y){return y.id===ca.dataset.id}); if(!xa)return; var nk="t"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+          xa.ths.push({id:nk,t:"",at:Date.now()}); icThmEd[nk]=1; icTouch(xa); icSave(oa); icDraw(); var na=icv.querySelector('textarea.icthm[data-k="'+nk+'"]'); if(na){grow(na); try{na.focus({preventScroll:true})}catch(err){} var bd=icv.querySelector(".icbody"), r=na.getBoundingClientRect(); if(bd&&r.bottom>bd.getBoundingClientRect().bottom-40)bd.scrollTop+=r.bottom-bd.getBoundingClientRect().bottom+80} return}
+        var tv=e.target.closest(".icthv"); if(!tv)return; var c1=tv.closest(".icp"), id1=c1.dataset.id, now=Date.now(), tk=tv.dataset.k||"";
+        if(icThxTap.id===id1+tk&&now-icThxTap.t<350){icThxTap={id:"",t:0}; if(tk)icThmEd[tk]=1; else icThxEd[id1]=1; icDraw(); var ta=icv.querySelector('.icp[data-id="'+id1+'"] textarea.ictht'+(tk?'[data-k="'+tk+'"]':':not(.icthm)')); if(ta){grow(ta); try{ta.focus({preventScroll:true}); ta.setSelectionRange(ta.value.length,ta.value.length)}catch(err){}}}
+        else icThxTap={id:id1+tk,t:now};
       });
       // 감사 기도 적는 칸을 두 번 누르면 저장하고 읽기로 (휴대폰은 손가락 뗄 때 셈, 키보드로 밀려도 가로 60·세로 80px 안이면 두 번, 2026-11-18 사용자 요청)
       (function(){var lt=0,lx=0,ly=0;
-        function done(ta){if(!ta.value.trim())return; try{var sl=window.getSelection(); if(sl)sl.removeAllRanges()}catch(err){} var c=ta.closest(".icp"); clearTimeout(icThxT); thxSave(ta); if(c)delete icThxEd[c.dataset.id]; ta.blur(); icDraw()}
+        function done(ta){if(!ta.value.trim())return; try{var sl=window.getSelection(); if(sl)sl.removeAllRanges()}catch(err){} var c=ta.closest(".icp"); clearTimeout(icThxT); thxSave(ta); if(ta.dataset.k)delete icThmEd[ta.dataset.k]; else if(c)delete icThxEd[c.dataset.id]; ta.blur(); icDraw()}
         icv.addEventListener("touchend",function(e){var ta=e.target; if(!ta.classList||!ta.classList.contains("ictht")||e.changedTouches.length!==1)return; var t=e.changedTouches[0], now=Date.now();
           if(now-lt<450&&Math.abs(t.clientX-lx)<60&&Math.abs(t.clientY-ly)<80){lt=0; if(e.cancelable)e.preventDefault(); done(ta)} else {lt=now; lx=t.clientX; ly=t.clientY}},{passive:false});
         icv.addEventListener("dblclick",function(e){var ta=e.target; if(ta.classList&&ta.classList.contains("ictht"))done(ta)});
@@ -16451,6 +16464,12 @@ body .prd .prdedb .prdedok{font-weight:700}
     if(!x.ans){var nt=document.createElement("p"); nt.className="icthn"; nt.textContent="아직 응답 표시 전이에요. 응답해 주신 것을 미리 감사로 적어도 좋아요."; bk.appendChild(nt)}
     if(ed){var ta=document.createElement("textarea"); ta.className="ictht"; ta.maxLength=4000; ta.placeholder="응답해 주신 하나님께 감사 기도를 적어 보세요"; ta.value=x.th; bk.appendChild(ta)}
     else{var tv=document.createElement("p"); tv.className="icthv"; tv.textContent=x.th; bk.appendChild(tv)}
+    // ＋ 뒷면에 새로 더 적기 (2026-12-10 사용자 요청: 한 번만 적게 되어 있어서) — 더 적은 글은 x.ths [{id,t,at}], 날짜와 함께 아래로 이어짐
+    (x.ths||[]).forEach(function(e){var w=document.createElement("div"); w.className="icthe"; var hd=document.createElement("div"); hd.className="icthed"; var ed2=new Date(e.at); hd.textContent=(ed2.getFullYear()!==new Date().getFullYear()?ed2.getFullYear()+". ":"")+dlabel(dkey(e.at)); w.appendChild(hd);
+      if(!e.t.trim()||icThmEd[e.id]){var t2=document.createElement("textarea"); t2.className="ictht icthm"; t2.dataset.k=e.id; t2.maxLength=4000; t2.placeholder="새로 받은 은혜·응답·감사를 적어 보세요"; t2.value=e.t; w.appendChild(t2)}
+      else{var v2=document.createElement("p"); v2.className="icthv"; v2.dataset.k=e.id; v2.textContent=e.t; w.appendChild(v2)}
+      bk.appendChild(w)});
+    if(x.th.trim()&&!ed){var ad=document.createElement("button"); ad.type="button"; ad.className="icthadd"; ad.textContent="＋ 새로 적기"; bk.appendChild(ad)}
     var tip=document.createElement("p"); tip.className="icthtip"; tip.textContent=ed?"적는 대로 저장돼요 · 옆으로 밀면 기도문":"두 번 누르면 고치기 · 옆으로 밀면 기도문"; bk.appendChild(tip);
     d.appendChild(bk);
     if(icThx[x.id])d.classList.add("thx");
@@ -16506,11 +16525,11 @@ body .prd .prdedb .prdedok{font-weight:700}
     var kf=icv.querySelector(".icform"), keep=null;
     if(kf){keep={id:kf.dataset.id,v:{},foc:""}; [".icfn",".icfm",".icfv",".icfa"].forEach(function(s){var el=kf.querySelector(s); if(el){keep.v[s]=el.value; if(document.activeElement===el){keep.foc=s; try{keep.ss=el.selectionStart;keep.se=el.selectionEnd}catch(e){}}}}); keep.st=icv.querySelector(".icbody").scrollTop}
     var kt=document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains("ictht")?document.activeElement:null, ktk=null;
-    if(kt){var kc=kt.closest(".icp"); ktk={id:kc&&kc.dataset.id,v:kt.value,s:kt.selectionStart,e:kt.selectionEnd,st:icv.querySelector(".icbody").scrollTop}}
+    if(kt){var kc=kt.closest(".icp"); ktk={id:kc&&kc.dataset.id,k:kt.dataset.k||"",v:kt.value,s:kt.selectionStart,e:kt.selectionEnd,st:icv.querySelector(".icbody").scrollTop}}
     icDrawInner();
     icv.querySelectorAll(".icbody>.icform").forEach(function(f){var k=0, e=f.previousElementSibling; while(e){if(e.tagName==="ARTICLE")k++; e=e.previousElementSibling} f.style.setProperty("--ic0",["var(--sky)","var(--green)","var(--violet)","var(--gold)","var(--pink)","var(--orange)"][k%6])});   // 고치는 칸도 그 카드 색 (2026-12-10)
     icv.querySelectorAll(".icp.thx textarea.ictht").forEach(grow);
-    if(ktk){var nc=icv.querySelector('.icp[data-id="'+ktk.id+'"] textarea.ictht'); if(nc){nc.value=ktk.v; grow(nc); icv.querySelector(".icbody").scrollTop=ktk.st; try{nc.focus({preventScroll:true}); nc.setSelectionRange(ktk.s,ktk.e)}catch(e){}}}
+    if(ktk){var nc=icv.querySelector('.icp[data-id="'+ktk.id+'"] textarea.ictht'+(ktk.k?'[data-k="'+ktk.k+'"]':':not(.icthm)')); if(nc){nc.value=ktk.v; grow(nc); icv.querySelector(".icbody").scrollTop=ktk.st; try{nc.focus({preventScroll:true}); nc.setSelectionRange(ktk.s,ktk.e)}catch(e){}}}
     var inl=icv.querySelector(".icinline .icfm"); if(inl)grow(inl);
     var nf=keep&&icv.querySelector(".icform");
     if(nf&&nf.dataset.id===keep.id){Object.keys(keep.v).forEach(function(s){var el=nf.querySelector(s); if(el)el.value=keep.v[s]}); var ntf=nf.querySelector(".ntfind"); if(ntf&&ntf._sync)ntf._sync(); icv.querySelector(".icbody").scrollTop=keep.st;
@@ -16577,7 +16596,7 @@ body .prd .prdedb .prdedok{font-weight:700}
     var body=(x.tk?String(x.memo||""):icHeadOff(x.memo)).replace(/\r/g,"").trim();
     var isRef=/\d+\s*[:장]\s*\d+/.test(nm)&&nm.length<=40;
     var who=""; try{var last=so.items.filter(function(y){return y&&y.cat!=="b"}).sort(function(a,b){return (b.at||0)-(a.at||0)})[0]; if(last)who=String(last.who||"")}catch(e){}
-    so.items.push({id:sid,d:dkey(+x.at||now),who:who,title:nm,ref:isRef?nm:"",nid:String(x.nid||""),body:body,apply:"",resp:x.th?String(x.th):"",cat:"",at:+x.at||now,u:now});
+    so.items.push({id:sid,d:dkey(+x.at||now),who:who,title:nm,ref:isRef?nm:"",nid:String(x.nid||""),body:body,apply:"",resp:[String(x.th||"")].concat((x.ths||[]).map(function(e){return e.t})).filter(function(t){return t.trim()}).join("\n\n"),cat:"",at:+x.at||now,u:now});
     try{localStorage.setItem(SK,JSON.stringify(so))}catch(e){toast("저장 공간이 부족해요"); return}
     if(typeof sbMark==="function")sbMark("__sermons");
     icMoved[x.id]=sid; icDelete(x.id); toast("🎤 설교 메모로 옮겼어요");
