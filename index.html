@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261210-icbtnuni">
+<meta name="app-build" content="b20261210-srmrec">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6275,6 +6275,8 @@ body .prd .prdedb .prdedok{font-weight:700}
 /* 📋·🕯 구함을 기도문 아래 크기 조절 줄 오른쪽 안에 (2026-12-03 사용자 요청) */
 .prays>.pri.editing>textarea.pt.tagrip+.tagripbar{height:46px!important}
 .tagripbar.hascpy{height:46px!important}   /* 📋가 들어가도록 (2026-12-03) */
+.cpybtn.typing:not(.inbar){opacity:0!important;pointer-events:none!important;transition:opacity .15s}
+.cpybtn:not(.typing){transition:opacity .25s}
 .cpybtn.inbar{width:34px!important;height:34px!important;border-radius:17px!important}
 .cpybtn.inbar svg{width:17px;height:17px}
 .prays>.pri.editing>.ptense.inbar{height:34px!important;padding:0 10px!important;font-size:12px!important;border-radius:17px!important}
@@ -8239,7 +8241,7 @@ body .prd .prdedb .prdedok{font-weight:700}
       if(hd){var hr=hd.getBoundingClientRect(); if(getComputedStyle(hd).position==="sticky")hb=Math.max(0,Math.min(hr.height,hr.bottom-vtop))}
       // 칸 아래 끝이 키보드 바로 위(10px 띄움)에 오게. 날짜·응답 줄은 적는 동안 키보드 아래로 감 (2026-10-23 사용자 요청)
       var room=Math.round(vh-hb-12-10);
-      var gbar=cur.nextElementSibling; if(gbar&&gbar.classList.contains("tagripbar"))room-=gbar.offsetHeight;   // 아래 크기 조절 띠까지 키보드 위에 다 보이게 — 둥근 아래 모서리가 키보드에 가려지던 것 (2026-11-19 사용자 요청)
+      var gbar=cur.nextElementSibling; while(gbar&&gbar.classList.contains("icttlov"))gbar=gbar.nextElementSibling; if(gbar&&gbar.classList.contains("tagripbar"))room-=gbar.offsetHeight;   // 아래 크기 조절 띠까지 키보드 위에 다 보이게 — 둥근 아래 모서리가 키보드에 가려지던 것 (2026-11-19 사용자 요청)
       var hpx=Math.max(140,room)+"px"; if(cur.style.height!==hpx)cur.style.height=hpx;
       // 기도 칸 위 메뉴 줄(+ 기도·읽기 모드·친구 공개)이 카드 머리 밑에 반쯤 가려지지 않게: 첫 기도면 메뉴 줄까지 다 보이게, 아니면 칸만 (2026-10-25 사용자 요청)
       var gap=4, pane=cur.closest(".pane"), qb=pane&&pane.querySelector(".qbtns"), fp=pane&&pane.querySelector(".pri");
@@ -9734,7 +9736,7 @@ body .prd .prdedb .prdedok{font-weight:700}
       }
       if(vb-vt<48){cb.hidden=true;return}
       cb.hidden=false;
-      var gb=ta.nextElementSibling, inBar=false;   /* 📋를 아래 크기 조절 줄 오른쪽에 — 말씀 카드 기도문(2026-12-03), 모든 글 칸으로 넓힘(2026-12-03 사용자 요청) */
+      var gb=ta.nextElementSibling, inBar=false; while(gb&&!gb.classList.contains("tagripbar")&&(gb.classList.contains("icttlov")||gb.getAttribute("aria-hidden")==="true"))gb=gb.nextElementSibling;   /* 제목 겹침 칸(.icttlov)이 사이에 끼어 📋가 줄 안으로 못 가던 것 (2026-12-10) */   /* 📋를 아래 크기 조절 줄 오른쪽에 — 말씀 카드 기도문(2026-12-03), 모든 글 칸으로 넓힘(2026-12-03 사용자 요청) */
       if(cb._gb&&cb._gb!==gb){cb._gb.classList.remove("hascpy"); cb._gb=null}
       if(gb&&gb.classList.contains("tagripbar")){if(!gb.classList.contains("hascpy")){gb.classList.add("hascpy"); cb._gb=gb} var br=gb.getBoundingClientRect(), vh=Math.min(innerHeight,(window.visualViewport&&visualViewport.height)||innerHeight); if(br.height&&br.top>=0&&br.top+22<=vh){inBar=true; cb.classList.add("inbar"); cb.style.left=(br.right-10-34)+"px"; cb.style.top=Math.min(br.top+(br.height-34)/2-2,vh-38)+"px"}}   /* 줄 아래끝이 키보드에 조금 걸려도 줄 안에 — 46px로 커진 줄이 화면 밖으로 넘쳐 칸 안으로 되돌아가던 것 (2026-12-04 사용자 요청: 🙏 기도 고치기) */
       if(inBar){if(window.__cpyMoved)window.__cpyMoved(); return}
@@ -9748,7 +9750,7 @@ body .prd .prdedb .prdedok{font-weight:700}
     window.__cpyPlace=function(){if(ta)place()};
     document.addEventListener("focusin",function(e){var t=e.target; if(skip(t))return; ta=t; setTimeout(place,0); setTimeout(place,380)});   // 크기 조절 줄이 붙은 뒤 한 번 더
     document.addEventListener("focusout",function(e){if(e.target===ta)setTimeout(function(){if(document.activeElement!==ta){cb.hidden=true; ta=null}},150)});
-    var plT=0; document.addEventListener("input",function(e){if(e.target===ta){clearTimeout(plT); plT=setTimeout(place,300)}},true);   // 글자마다 자리를 재지 않고 손을 멈추면 (2026-11-20 타이핑 느림)
+    var plT=0, tyT=0; document.addEventListener("input",function(e){if(e.target===ta){clearTimeout(plT); plT=setTimeout(place,300); cb.classList.add("typing"); clearTimeout(tyT); tyT=setTimeout(function(){cb.classList.remove("typing")},1500)}},true);   /* 칸 안에 떠 있을 땐 적는 동안 숨겨 글을 가리지 않게, 손을 멈추고 1.5초 뒤 다시 (2026-12-10 사용자 요청) */   // 글자마다 자리를 재지 않고 손을 멈추면 (2026-11-20 타이핑 느림)
     window.addEventListener("scroll",function(){if(ta)place()},true);
     window.addEventListener("resize",function(){if(ta)setTimeout(place,60)});
     cb.addEventListener("pointerdown",function(e){e.preventDefault()});   // 글 칸 커서를 잃지 않게
@@ -16690,7 +16692,13 @@ body .prd .prdedb .prdedok{font-weight:700}
       if(!ta.isConnected){if(ov.parentNode)ov.remove(); return seen?false:(++wait<120)}
       seen=1;
       if(ov.parentNode!==ta.parentNode||ov.previousSibling!==ta)ta.parentNode.insertBefore(ov,ta.nextSibling);
-      if(!col){ta.classList.remove("icttlta"); col=getComputedStyle(ta).color; ta.classList.add("icttlta")}
+      if(!col){ta.classList.remove("icttlta"); col=getComputedStyle(ta).color}
+      // ✍ 제목 아래(기도문)에 커서가 있으면 겹침 칸을 끄고 글 칸 글자를 그대로 보임 — 긴 글을 받아 적다 겹친 글자가 커서보다 아래로 밀려 보이던 것 (2026-12-10 사용자 요청)
+      var v0=ta.value, L0=v0.split("\n"), i0=0; while(i0<L0.length&&!L0[i0].trim())i0++; var j0=i0; while(j0<L0.length&&L0[j0].trim())j0++;
+      var tEnd=L0.slice(0,Math.min(L0.length,i0+((j0-i0)<=2?(j0-i0):1))).join("\n").length;
+      var plain=document.activeElement===ta&&(ta.selectionEnd>tEnd+1);
+      if(plain){if(ta.classList.contains("icttlta"))ta.classList.remove("icttlta"); if(ov.style.display!=="none")ov.style.display="none"; last=""; return true}
+      if(ov.style.display==="none")ov.style.display=""; if(!ta.classList.contains("icttlta"))ta.classList.add("icttlta");
       var cs=getComputedStyle(ta), st=ov.style;
       var key=ta.value+"|"+ta.offsetLeft+","+ta.offsetTop+","+ta.offsetWidth+","+ta.offsetHeight+","+ta.scrollTop+","+cs.paddingLeft+cs.paddingTop+cs.fontSize;
       if(key===last)return true; last=key;
@@ -26300,16 +26308,19 @@ body .icv .icform.icfbelow>.icfbtn>span:last-child{display:flex;gap:6px}
 .icrect.off{color:#8E9A78}
 /* 🧊 기도 쓰기 줄 단추 통일 (2026-12-10 사용자 요청): 🕯 구함·● 녹음·⏱ 모두 같은 어두운 입체 알약 — 높이 34px·같은 바탕·테두리·아래 3px 두께, 누르면 2px 눌림 */
 .icv .icform .icftrow{align-items:center;gap:8px}
-.icv .icform .icftrow .icftense,.icv .icform .icftrow .icrecb,.icv .icform .icftrow .icrect{height:34px!important;margin:0!important;border-radius:999px!important;border:1px solid #6E6A82!important;color:#E8E2D6!important;font-size:13px!important;font-weight:600!important;background:linear-gradient(180deg,#4A4658,#2C2A36)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 #1A1920,0 5px 10px rgba(0,0,0,.3)!important;filter:none!important;transition:transform .08s,box-shadow .08s}
+.icv .icform .icftrow .icftense,.icv .icform .icftrow .icrecb,.srmsheet .srmrecrow .icrecb,.icv .icform .icftrow .icrect,.srmsheet .srmrecrow .icrect{height:34px!important;margin:0!important;border-radius:999px!important;border:1px solid #6E6A82!important;color:#E8E2D6!important;font-size:13px!important;font-weight:600!important;background:linear-gradient(180deg,#4A4658,#2C2A36)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 #1A1920,0 5px 10px rgba(0,0,0,.3)!important;filter:none!important;transition:transform .08s,box-shadow .08s}
 .icv .icform .icftrow .icftense{padding:0 14px!important}
-.icv .icform .icftrow .icrecb{padding:0 14px!important}
-.icv .icform .icftrow .icrect{width:34px;min-width:34px;padding:0!important}
-.icv .icform .icftrow .icftense:active,.icv .icform .icftrow .icrecb:active,.icv .icform .icftrow .icrect:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 0 #1A1920!important}
+.icv .icform .icftrow .icrecb,.srmsheet .srmrecrow .icrecb{padding:0 14px!important}
+.icv .icform .icftrow .icrect,.srmsheet .srmrecrow .icrect{width:34px;min-width:34px;padding:0!important}
+.icv .icform .icftrow .icftense:active,.icv .icform .icftrow .icrecb:active,.srmsheet .srmrecrow .icrecb:active,.icv .icform .icftrow .icrect:active,.srmsheet .srmrecrow .icrect:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 0 #1A1920!important}
 .icv .icform .icftrow .icftense.on{color:#F6D77A!important}   /* ✨ 고백일 땐 글자만 금빛 */
-.icv .icform .icftrow .icrecb i{background:#FF5A6E}
-.icv .icform .icftrow .icrecb.on{animation:none!important;color:#FFB4C0!important;border-color:#B8485E!important}
-.icv .icform .icftrow .icrecb.on i{border-radius:2px;background:#FF5A6E;animation:recPulse 1.4s ease-in-out infinite}   /* 녹음 중엔 빨간 ■만 깜빡임 */
-.icv .icform .icftrow .icrect.off{color:#8E8A9A!important}
+.icv .icform .icftrow .icrecb i,.srmsheet .srmrecrow .icrecb i{background:#FF5A6E}
+.icv .icform .icftrow .icrecb.on,.srmsheet .srmrecrow .icrecb.on{animation:none!important;color:#FFB4C0!important;border-color:#B8485E!important}
+.icv .icform .icftrow .icrecb.on i,.srmsheet .srmrecrow .icrecb.on i{border-radius:2px;background:#FF5A6E;animation:recPulse 1.4s ease-in-out infinite}   /* 녹음 중엔 빨간 ■만 깜빡임 */
+.icv .icform .icftrow .icrect.off,.srmsheet .srmrecrow .icrect.off{color:#8E8A9A!important}
+.srmsheet .srmrecrow{display:flex;align-items:center;gap:8px;margin:0 0 4px}
+.srmsheet .srmrecrow .icrect[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.srmsheet .srmrecrow .icrecb.on i{animation:none}}
 @media (prefers-reduced-motion:reduce){.icv .icform .icftrow .icrecb.on i{animation:none}}
 #recPill{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-radius:999px;background:rgba(40,16,22,.94);border:1px solid #B0405A;color:#FFE3E8;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
 #recPill[hidden]{display:none}
@@ -26352,6 +26363,7 @@ body .icv .icform.icfbelow>.icfbtn>span:last-child{display:flex;gap:6px}
   function stop(){if(R&&R.mr.state!=="inactive"){try{R.mr.requestData()}catch(e){} R.mr.stop()}}
   function toggle(){if(R)stop(); else start()}
   window.recToggle=toggle;
+  function visRec(){return [].some.call(document.querySelectorAll(".icrecb"),function(b){return b.offsetParent!==null})}   // 숨은 창 안 단추는 안 셈 → 설교 메모를 닫아도 아래 녹음 줄이 보임
   var pill=document.createElement("div"); pill.id="recPill"; pill.hidden=true; document.body.appendChild(pill);
   var left=0, TK="bible-rec-showt", LK="bible-rec-last";
   var showT=false, lastLen=0; try{showT=localStorage.getItem(TK)==="1"; lastLen=+localStorage.getItem(LK)||0}catch(e){}
@@ -26364,7 +26376,7 @@ body .icv .icform.icfbelow>.icfbtn>span:last-child{display:flex;gap:6px}
     var tv=on?el:(lastLen?fmt(lastLen):"");
     document.querySelectorAll(".icrect").forEach(function(c){c.hidden=!on&&!lastLen; c.classList.toggle("off",!showT);
       var h=TICO+(showT&&tv?'<span>'+(on?"":"지난 ")+tv+'</span>':""); if(c.innerHTML!==h)c.innerHTML=h; c.title=showT?"녹음 시간 숨기기":"녹음 시간 보이기"});
-    var showP=(on&&!document.querySelector(".icrecb"))||(!on&&left);
+    var showP=(on&&!visRec())||(!on&&left);
     pill.hidden=!showP;
     if(showP)pill.innerHTML=on?'<span class="rpdot"></span><b>녹음'+(showT?' '+el:' 중')+'</b><button type="button" class="rpstop">■ 끝내고 저장</button>':'<span>⚠ 저장 안 된 녹음이 있어요</span><button type="button" class="rpsave">저장</button><button type="button" class="rpx">버리기</button>';
   }
@@ -26375,8 +26387,9 @@ body .icv .icform.icfbelow>.icfbtn>span:last-child{display:flex;gap:6px}
     else if(b.classList.contains("rpx")){if(!b.dataset.arm){b.dataset.arm=1; b.textContent="정말 버려요?"; return} left=0; clear(); sync()}});
   all().then(function(a){if(a.length&&!R){left=1; sync()}});
   // 🙏 기도 쓰기·고치기 칸의 🕯 줄에 녹음 단추를 붙임
-  function hook(){document.querySelectorAll(".icv .icform .icftrow").forEach(function(rw){if(rw.querySelector(".icrecb"))return; var b=document.createElement("button"); b.type="button"; b.className="icrecb"; rw.appendChild(b); var c=document.createElement("button"); c.type="button"; c.className="icrect"; c.setAttribute("aria-label","녹음 시간 보이기·숨기기"); rw.appendChild(c)}); sync()}
-  var moT=0; new MutationObserver(function(){if(moT)return; moT=requestAnimationFrame(function(){moT=0; var need=false; document.querySelectorAll(".icv .icform .icftrow").forEach(function(rw){if(!rw.querySelector(".icrecb"))need=true}); if(need)hook(); else if(R||left){var sp=(R&&!document.querySelector(".icrecb"))||(!R&&left); if(pill.hidden===!!sp)sync()}})}).observe(document.body,{childList:true,subtree:true});
+  function srmRow(){document.querySelectorAll(".srmsheet .srmform .srmlab.srmlabm").forEach(function(lb){var p=lb.previousElementSibling; if(p&&p.classList.contains("srmrecrow"))return; var rw=document.createElement("div"); rw.className="srmrecrow"; lb.parentNode.insertBefore(rw,lb)})}   // 🎤 설교 메모·성경 본문 고치기에도 같은 녹음 단추 줄 — 위 칸 접기(⌃⌃) 때도 보임 (2026-12-10 사용자 요청)
+  function hook(){srmRow(); document.querySelectorAll(".icv .icform .icftrow,.srmsheet .srmrecrow").forEach(function(rw){if(rw.querySelector(".icrecb"))return; var b=document.createElement("button"); b.type="button"; b.className="icrecb"; rw.appendChild(b); var c=document.createElement("button"); c.type="button"; c.className="icrect"; c.setAttribute("aria-label","녹음 시간 보이기·숨기기"); rw.appendChild(c)}); sync()}
+  var moT=0; new MutationObserver(function(){if(moT)return; moT=requestAnimationFrame(function(){moT=0; var need=false; document.querySelectorAll(".icv .icform .icftrow,.srmsheet .srmrecrow").forEach(function(rw){if(!rw.querySelector(".icrecb"))need=true}); document.querySelectorAll(".srmsheet .srmform .srmlab.srmlabm").forEach(function(lb){var p=lb.previousElementSibling; if(!p||!p.classList.contains("srmrecrow"))need=true}); if(need)hook(); else if(R||left){var sp=(R&&!visRec())||(!R&&left); if(pill.hidden===!!sp)sync()}})}).observe(document.body,{childList:true,subtree:true});
   var tAt=0;
   document.addEventListener("touchstart",function(e){if(e.target.closest&&e.target.closest(".icrecb,.icrect"))e.preventDefault()},{capture:true,passive:false});
   document.addEventListener("touchend",function(e){var b=e.target.closest&&e.target.closest(".icrecb,.icrect"); if(!b)return; e.preventDefault(); e.stopPropagation(); tAt=Date.now(); if(b.classList.contains("icrect"))tToggle(); else toggle()},{capture:true,passive:false});
