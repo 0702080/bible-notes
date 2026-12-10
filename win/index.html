@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="win-2026-12-10-c">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="app-build" content="win-2026-12-10-d">
 <script>
 /* 새 버전 확인: 예전 파일을 쓰고 있으면 한 번 새로고침 */
 (function(){try{
@@ -295,6 +295,24 @@ body{background:linear-gradient(180deg,#FBF7EF 0,#F5EEE1 100%) fixed;color:var(-
 .mc.full .o{--mc:#4FA874}.mc.full .o b{color:#fff}
 .chart em{color:var(--ink)}
 .undo{border-color:var(--line);color:var(--muted)}
+
+/* 📱 휴대폰 크기 맞춤·확대 막기 (2026-12-10 사용자 요청: 아내 폰에서 달력이 칸 밖으로 넘침) */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+html,body{overflow-x:hidden;max-width:100%}
+.wrap{width:100%;max-width:520px}
+.grid,.wk,.wchips{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+.mgrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.stats,.ysum{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ysum{grid-template-columns:repeat(3,minmax(0,1fr))}
+.day{min-width:0;overflow:hidden;aspect-ratio:auto;height:clamp(44px,12.5vw,58px);font-size:clamp(11px,3.4vw,13px)}
+.day .c{min-width:0;max-width:92%;padding:2px 5px;font-size:clamp(10px,3.2vw,13px)}
+.wchips div,.wchips i{min-width:0}
+.wchips i{width:min(32px,8.5vw);height:min(32px,8.5vw)}
+.mc .o{width:min(62px,17vw);height:min(62px,17vw)}
+.mc .o b{width:78%;height:78%}
+.cal{padding:10px 6px 12px}
+.day.today{padding:4px 0 0!important;border:0!important;border-radius:12px!important;background:transparent;box-shadow:inset 0 0 0 1.5px #C99D52!important;color:inherit}
+.day.today.sel{background:rgba(201,157,82,.14)}
 </style>
 </head>
 <body>
