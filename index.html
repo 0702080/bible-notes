@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261210-rdpick">
+<meta name="app-build" content="b20261210-icbtnuni">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -26298,6 +26298,19 @@ body .icv .icform.icfbelow>.icfbtn>span:last-child{display:flex;gap:6px}
 .icrect[hidden]{display:none}
 .icrect svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .icrect.off{color:#8E9A78}
+/* 🧊 기도 쓰기 줄 단추 통일 (2026-12-10 사용자 요청): 🕯 구함·● 녹음·⏱ 모두 같은 어두운 입체 알약 — 높이 34px·같은 바탕·테두리·아래 3px 두께, 누르면 2px 눌림 */
+.icv .icform .icftrow{align-items:center;gap:8px}
+.icv .icform .icftrow .icftense,.icv .icform .icftrow .icrecb,.icv .icform .icftrow .icrect{height:34px!important;margin:0!important;border-radius:999px!important;border:1px solid #6E6A82!important;color:#E8E2D6!important;font-size:13px!important;font-weight:600!important;background:linear-gradient(180deg,#4A4658,#2C2A36)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 #1A1920,0 5px 10px rgba(0,0,0,.3)!important;filter:none!important;transition:transform .08s,box-shadow .08s}
+.icv .icform .icftrow .icftense{padding:0 14px!important}
+.icv .icform .icftrow .icrecb{padding:0 14px!important}
+.icv .icform .icftrow .icrect{width:34px;min-width:34px;padding:0!important}
+.icv .icform .icftrow .icftense:active,.icv .icform .icftrow .icrecb:active,.icv .icform .icftrow .icrect:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 0 #1A1920!important}
+.icv .icform .icftrow .icftense.on{color:#F6D77A!important}   /* ✨ 고백일 땐 글자만 금빛 */
+.icv .icform .icftrow .icrecb i{background:#FF5A6E}
+.icv .icform .icftrow .icrecb.on{animation:none!important;color:#FFB4C0!important;border-color:#B8485E!important}
+.icv .icform .icftrow .icrecb.on i{border-radius:2px;background:#FF5A6E;animation:recPulse 1.4s ease-in-out infinite}   /* 녹음 중엔 빨간 ■만 깜빡임 */
+.icv .icform .icftrow .icrect.off{color:#8E8A9A!important}
+@media (prefers-reduced-motion:reduce){.icv .icform .icftrow .icrecb.on i{animation:none}}
 #recPill{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-radius:999px;background:rgba(40,16,22,.94);border:1px solid #B0405A;color:#FFE3E8;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
 #recPill[hidden]{display:none}
 #recPill .rpdot{width:9px;height:9px;border-radius:50%;background:#FF5A6E;animation:recBlink 1.1s infinite}
