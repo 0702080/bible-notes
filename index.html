@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261210-comfort2">
+<meta name="app-build" content="b20261210-hymverse">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -5860,6 +5860,7 @@ body .hymnsheet .dlbar .dlclose.hymclose:active{box-shadow:inset 0 2px 3px rgba(
 .hymbtns svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
 .hymsearch{width:100%;margin-bottom:10px}
 .hymbox{display:flex;flex-direction:column;gap:10px}
+.hymverse{white-space:pre-line;margin:2px 0 14px;font-family:var(--serif);font-size:15px;font-weight:700;line-height:1.45;letter-spacing:.2px;color:var(--gold);text-align:center;word-break:keep-all}
 .hymcard{--hc:var(--pink);display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:left;padding:14px 16px;border:1px solid color-mix(in srgb,var(--hc) 40%,#2A2930);border-left:3px solid var(--hc);border-radius:14px;background:color-mix(in srgb,var(--hc) 14%,#18171B);color:var(--ink);font:inherit}
 .hymct{font-size:16px;color:color-mix(in srgb,var(--hc) 75%,#fff);font-weight:600}
 .hymcp{font-size:13.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -25214,6 +25215,7 @@ body .prd .prdedb .prdedok{font-weight:700}
     if(hymView||hymEdit){hym.querySelector(".hymsearch").hidden=true; var hk=hym.querySelector(".hymkb"); if(hk)hk.hidden=true}
     if(hymEdit){hymForm(box,o);return}
     if(hymView){var x=o.items.filter(function(i){return i.id===hymView})[0]; if(!x){hymView="";return hymDraw()} hymRead(box,x);return}
+    var hv=document.createElement("p"); hv.className="hymverse"; hv.textContent="찬송하라 하나님을 찬송하라\n찬송하라 우리 왕을 찬송하라"; hv.title="시편 47:6"; box.appendChild(hv);   // 맨 위 말씀 한 줄 — 첫 화면 '주의 말씀은 내 발에 등이요'처럼 (2026-12-10 사용자 요청)
     var items=o.items.slice().sort(function(a,b){var na=parseInt(a.no,10),nb=parseInt(b.no,10); if(a.kind!==b.kind)return a.kind==="h"?-1:1; if(!isNaN(na)&&!isNaN(nb)&&na!==nb)return na-nb; return hymBare(a.title).localeCompare(hymBare(b.title),"ko")}).filter(function(x){return hymMatch(x,hymQ)});
     if(!items.length){var em=document.createElement("p"); em.className="sayempty"; em.textContent=hymQ?"“"+hymQ+"”이(가) 든 찬양이 없어요.":"아직 담은 찬양이 없어요. 위 ＋로 찬양·찬송가 가사와 악보 사진을 담아 보세요."; box.appendChild(em); return}
     items.forEach(function(x,i){
