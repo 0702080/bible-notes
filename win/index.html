@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="win-2026-11-27-a">
+<meta name="app-build" content="win-2026-12-10-a">
 <script>
 /* 새 버전 확인: 예전 파일을 쓰고 있으면 한 번 새로고침 */
 (function(){try{
@@ -195,12 +195,76 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .set .row2 button{flex:1;height:40px;font-size:13.5px;background:linear-gradient(180deg,#FFFDF8,#EFDDB8);color:#4A3214;box-shadow:0 3px 0 #B8986A}
 .set .close{margin-top:12px}
 .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+
+/* ✨ 심플·고급 (2026-12-10 사용자 요청): 짙은 에스프레소 바탕 + 가는 금빛 선, 이모지·두꺼운 입체 줄임 */
+:root{--bg:#15110E;--card:#1E1915;--line:rgba(214,178,112,.16);--ink:#F3EADB;--muted:#9C8C78;--gold:#D9B36C;--gold2:#B8914A}
+body{background:radial-gradient(90% 40% at 50% 0,#2A2119 0,#15110E 70%) fixed}
+.wrap{padding-left:20px;padding-right:20px}
+.top{margin:6px 0 18px}
+.top h1{font-size:21px;font-weight:700;letter-spacing:-.4px}
+.top h1 small{font-size:12px;font-weight:500;letter-spacing:.2px;margin-top:4px}
+.rbtn{width:38px;height:38px;font-size:16px;background:transparent;border:1px solid var(--line);box-shadow:none;filter:grayscale(1) brightness(1.4);opacity:.85}
+.rbtn:active{transform:none;box-shadow:none;background:rgba(214,178,112,.08)}
+.today{background:linear-gradient(180deg,#221C17,#1B1612);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:20px 20px 18px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.ring{width:104px;height:104px;background:conic-gradient(var(--rc,var(--gold)) calc(var(--p)*1%),rgba(214,178,112,.12) 0)}
+.ring::before{width:96px;height:96px;background:#1E1915;box-shadow:none}
+.ring b{font-size:36px;font-weight:700;color:var(--ink)}
+.ring b small{color:var(--muted);font-weight:500;font-size:11.5px}
+.ring.done{--rc:#7FC49A}
+.tinfo .lbl{color:var(--muted);font-weight:500;font-size:12px;letter-spacing:.3px}
+.tinfo .msg{font-size:16.5px;font-weight:600;color:var(--ink)}
+.tinfo .sub{color:var(--muted)}
+.undo{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:500;padding:4px 10px}
+.addbig{height:54px;margin-top:18px;border-radius:14px;font-size:17px;font-weight:700;letter-spacing:.2px;color:#1E1608;
+  background:linear-gradient(180deg,#E6C27E,#C99D52);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 16px rgba(201,157,82,.22)}
+.addbig .plus{display:inline-block;margin-left:6px;padding:1px 9px;border-radius:999px;background:rgba(30,22,8,.14);font-weight:800}
+.addbig:active{transform:scale(.985);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 8px rgba(201,157,82,.2)}
+.stats{gap:10px;margin:14px 0 6px}
+.st{background:var(--card);border-radius:16px;padding:14px 16px;box-shadow:none}
+.st .k{font-size:12px;font-weight:500;letter-spacing:.2px}
+.st .v{font-size:26px;font-weight:700;margin-top:6px;color:var(--ink)}
+.st .v small{font-weight:500}
+.st.fire .v,.st.best .v{color:var(--ink)}
+.bar{height:4px;background:rgba(214,178,112,.12);margin-top:10px}
+.bar i{background:var(--gold)}
+.bar.ok i{background:#7FC49A}
+.sec{margin:22px 0 10px}
+.sec h2{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:.3px}
+.bd{font-size:10.5px}
+.bd i{width:46px;height:46px;font-size:19px;border:1px solid var(--line);background:transparent;opacity:.35}
+.bd.on{color:var(--gold)}
+.bd.on i{background:rgba(214,178,112,.1);border:1px solid rgba(214,178,112,.55);box-shadow:none;filter:none}
+.tabs{background:transparent;border-bottom:1px solid var(--line);border-radius:0;padding:0;gap:0;margin:22px 0 14px}
+.tabs button{height:40px;border-radius:0;font-weight:500;font-size:14px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{background:transparent;color:var(--ink);font-weight:700;border-bottom-color:var(--gold);box-shadow:none}
+.cal,.dayp,.wcard,.ysum div,.chart{background:var(--card);box-shadow:none}
+.day{background:transparent;font-weight:500}
+.day .c{font-weight:700}
+.day.goal .c{background:#7FC49A;color:#0E2A18}
+.day.goal::after{content:"";top:5px;right:6px;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.day.today{box-shadow:inset 0 0 0 1px var(--gold)}
+.day.sel{background:rgba(214,178,112,.12);box-shadow:inset 0 0 0 1px var(--gold)}
+.dayp .addday{background:transparent;border:1px solid var(--gold);color:var(--gold);box-shadow:none;font-weight:600}
+.wchips{background:rgba(255,255,255,.03)}
+.wchips i.g{background:#7FC49A}
+.wh em{color:var(--gold);font-weight:700}
+.mgrid{background:var(--card);border:1px solid var(--line);box-shadow:none}
+.mc{color:var(--ink)}
+.mc .o{background:conic-gradient(var(--mc,var(--gold)) calc(var(--p)*1%),rgba(214,178,112,.12) 0)}
+.mc .o b{background:var(--card);font-weight:700}
+.mc.full .o{--mc:#7FC49A}
+.mc.full .o b{color:#0E2A18}
+.mc.now small{color:var(--gold)}
+.ysum b{font-weight:700}
+.chart i{background:var(--gold)}
+.chart div.ok i{background:#7FC49A}
+.foot{display:none}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <h1 id="hello">💪 나의 성공 노트<small id="dateLbl"></small></h1>
+    <h1 id="hello">나의 성공 노트<small id="dateLbl"></small></h1>
     <button class="rbtn" id="setBtn" aria-label="설정">⚙️</button>
   </div>
 
@@ -214,23 +278,23 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
         <div class="sub" id="todaySub"></div>
       </div>
     </div>
-    <button class="addbig" id="addBtn" type="button">🎉 가입 성공! ＋1</button>
+    <button class="addbig" id="addBtn" type="button">가입 성공 <span class="plus">＋1</span></button>
   </section>
 
   <div class="stats">
     <div class="st"><div class="k">이번 주</div><div class="v" id="wN"></div><div class="bar" id="wBar"><i></i></div></div>
     <div class="st"><div class="k">이번 달</div><div class="v" id="mN"></div><div class="bar" id="mBar"><i></i></div></div>
-    <div class="st fire"><div class="k">🔥 연속 성공</div><div class="v" id="streak"></div></div>
-    <div class="st best"><div class="k">🏆 하루 최고 기록</div><div class="v" id="best"></div></div>
+    <div class="st fire"><div class="k">연속 성공</div><div class="v" id="streak"></div></div>
+    <div class="st best"><div class="k">하루 최고 기록</div><div class="v" id="best"></div></div>
   </div>
 
-  <div class="sec"><h2>🏅 모은 배지</h2><span id="totalLbl"></span></div>
+  <div class="sec"><h2>배지</h2><span id="totalLbl"></span></div>
   <div class="badges" id="badges"></div>
 
   <div class="tabs" id="tabs">
-    <button data-t="cal" class="on">📅 달력</button>
-    <button data-t="week">🗓 주별</button>
-    <button data-t="month">📊 월별</button>
+    <button data-t="cal" class="on">달력</button>
+    <button data-t="week">주별</button>
+    <button data-t="month">월별</button>
   </div>
   <div id="view"></div>
   <div class="foot">이 휴대폰에 저장돼요 · ⚙️에서 백업할 수 있어요</div>
@@ -243,8 +307,10 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 <script>
 (function(){
 var KEY="win-notes-v1";
-var S={wins:[],goal:{d:3,w:15,m:60},name:"혜진",badges:{}};
+var S={wins:[],goal:{d:3,w:7,m:20},name:"혜진",badges:{}};
 try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o){S.wins=o.wins||[];S.goal=Object.assign(S.goal,o.goal||{});S.name=o.name||S.name;S.badges=o.badges||{}}}catch(e){}
+/* 목표 바꿈: 한 주 15→7건, 한 달 60→20건 (2026-12-10 사용자 요청) — 한 번만 */
+try{if(!localStorage.getItem("win-goal-mig1")){if(S.goal.w===15)S.goal.w=7;if(S.goal.m===60)S.goal.m=20;localStorage.setItem("win-goal-mig1","1");localStorage.setItem(KEY,JSON.stringify(S))}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 var $=function(id){return document.getElementById(id)};
 function pad(n){return(n<10?"0":"")+n}
@@ -274,7 +340,7 @@ function streak(m){var d=new Date(),n=0,first=true;d=new Date(d.getFullYear(),d.
 
 function render(){
   var m=byDay(),t=new Date(),tk=dk(t),tn=m[tk]||0;
-  $("hello").firstChild.nodeValue="💪 "+S.name+"의 성공 노트";
+  $("hello").firstChild.nodeValue=S.name+"의 성공 노트";
   $("dateLbl").textContent=(t.getMonth()+1)+"월 "+t.getDate()+"일 "+WD[t.getDay()]+"요일";
   var ring=$("ring"),p=Math.min(100,tn/Math.max(1,S.goal.d)*100);
   ring.style.setProperty("--p",p);ring.classList.toggle("done",tn>=S.goal.d);
