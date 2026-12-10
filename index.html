@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b-20261210-icths2">
+<meta name="app-build" content="b-20261210-icchk3">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6393,6 +6393,19 @@ body .prd .prdedb .prdedok{font-weight:700}
 .icthed{margin:0 0 6px;font-size:12.5px;font-weight:700;color:color-mix(in srgb,var(--ic0) 60%,#fff);opacity:.85}
 .icthadd{display:block;margin:2px auto 16px;height:34px;padding:0 18px;border-radius:17px;border:1px solid color-mix(in srgb,var(--ic0) 55%,#3A3944);background:color-mix(in srgb,var(--ic0) 18%,#1B1A21);color:color-mix(in srgb,var(--ic0) 55%,#fff);font-size:13.5px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 rgba(0,0,0,.45),0 5px 9px rgba(0,0,0,.35)}
 .icthadd:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+
+/* ✏️ 체크표 고른 날 바로잡기 줄 (2026-12-10 사용자 요청) */
+.icck.sel::after{content:"";position:absolute;left:50%;top:50%;width:76%;aspect-ratio:1/1;transform:translate(-50%,-50%);border-radius:50%;border:2.5px solid #FF9F43;z-index:-1;pointer-events:none}
+.icckfix{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:8px 10px;border-radius:14px;background:rgba(70,52,36,.62);border:1px solid rgba(255,159,67,.55)}
+.icckfix>b{flex:1;font-size:14px;color:#F4E8D0;white-space:nowrap}
+.icckfix>b em{font-style:normal;color:#FFD43B;font-size:16px}
+.icckfx{height:32px;min-width:38px;padding:0 10px;border-radius:16px;border:1px solid rgba(232,207,170,.3);background:#3A2E22;color:#F4E8D0;font-size:18px;font-weight:700;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 rgba(0,0,0,.45)!important;background-image:linear-gradient(180deg,rgba(255,255,255,.14),rgba(0,0,0,.12))!important}
+.icckfx:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.4)!important}
+.icckfx:disabled{opacity:.35}
+.icckfx.icckclr{font-size:13px;color:#FF9FB8;border-color:rgba(255,143,184,.45)}
+.icckfx.icckx{min-width:32px;padding:0;position:relative;font-size:0}
+.icckfx.icckx::before,.icckfx.icckx::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;background:#C9B99C;border-radius:1px;transform:translate(-50%,-50%) rotate(45deg)}
+.icckfx.icckx::after{transform:translate(-50%,-50%) rotate(-45deg)}
 </style>
 </head>
 <body><div id="appbg" aria-hidden="true"></div>
@@ -16135,7 +16148,7 @@ body .prd .prdedb .prdedok{font-weight:700}
     var i=x.log.indexOf(d); if(n>0&&i<0){x.log.push(d);x.log.sort()} else if(!n&&i>=0)x.log.splice(i,1);
     icTouch(x); icSave(o); return n;
   }
-  var icChkMon={}, icBump=null;
+  var icChkMon={}, icBump=null, icChkSel={};
   function icChkBox(x,today){
     var now=today.slice(0,7), mk=icChkMon[x.id]||now, y=+mk.slice(0,4), m=+mk.slice(5,7);
     var lead=new Date(y,m-1,1).getDay(), dim=new Date(y,m,0).getDate(), pad=function(v){return (v<10?"0":"")+v};
@@ -16143,7 +16156,7 @@ body .prd .prdedb .prdedok{font-weight:700}
     for(var k=0;k<lead;k++)cells+='<span class="icckb"></span>';
     for(var dd=1;dd<=dim;dd++){var key=y+"-"+pad(m)+"-"+pad(dd), n=icCntOf(x,key), fu=key>today; if(n){mDays++; mTot+=n}
       var bump=icBump&&icBump.id===x.id&&icBump.d===key;
-      cells+='<button type="button" class="icck'+(key===today?" tdy":"")+(bump?" bump":"")+'" data-d="'+key+'"'+(n?' data-n="'+Math.min(n,3)+'"':'')+(fu?' disabled':'')+' aria-label="'+m+'월 '+dd+'일 '+(n?n+"번 기도":"기도 전")+'">'+dd+(n>1?'<i>'+n+'</i>':'')+'</button>'}
+      cells+='<button type="button" class="icck'+(key===today?" tdy":"")+(bump?" bump":"")+(icChkSel[x.id]===key?" sel":"")+'" data-d="'+key+'"'+(n?' data-n="'+Math.min(n,3)+'"':'')+(fu?' disabled':'')+' aria-label="'+m+'월 '+dd+'일 '+(n?n+"번 기도":"기도 전")+'">'+dd+(n>1?'<i>'+n+'</i>':'')+'</button>'}
     var tl=(lead+dim)%7; if(tl)for(var k2=tl;k2<7;k2++)cells+='<span class="icckb"></span>';
     var st=0, t=new Date(), cur=new Date(t.getFullYear(),t.getMonth(),t.getDate()); if(!icCntOf(x,dkey(cur.getTime())))cur.setDate(cur.getDate()-1);
     while(icCntOf(x,dkey(cur.getTime()))&&st<4000){st++; cur.setDate(cur.getDate()-1)}
@@ -16152,7 +16165,9 @@ body .prd .prdedb .prdedok{font-weight:700}
     w.innerHTML='<div class="icckh"><button type="button" class="icckn" data-m="-1" aria-label="앞 달">‹</button><b>'+(y!==t.getFullYear()?y+"년 ":"")+m+'월</b><button type="button" class="icckn" data-m="1" aria-label="다음 달"'+(mk>=now?' disabled':'')+'>›</button>'+
       '<span class="icckst"><em>오늘 <b>'+tn+'</b>번</em>'+(st?'<em>🔥 <b>'+st+'</b>일째</em>':'')+'</span></div>'+
       '<div class="icckg"><span class="icckw">일</span><span class="icckw">월</span><span class="icckw">화</span><span class="icckw">수</span><span class="icckw">목</span><span class="icckw">금</span><span class="icckw">토</span>'+cells+'</div>'+
-      '<p class="icckf"><em>이 달 <b>'+mDays+'</b>일 · <b>'+mTot+'</b>번 · 모두 <b>'+all+'</b>번</em><span>칸 누르면 +1 · 꾹 누르면 −1</span></p>';
+      (function(){var sd=icChkSel[x.id]; if(!sd||sd.slice(0,7)!==mk)return ""; var sn=icCntOf(x,sd);   // ✏️ 고른 날 바로잡기 (2026-12-10 사용자 요청)
+        return '<div class="icckfix"><b>'+(+sd.slice(5,7))+'월 '+(+sd.slice(8,10))+'일 · <em>'+sn+'</em>번</b><button type="button" class="icckfx" data-k="-1" aria-label="한 번 빼기"'+(sn?'':' disabled')+'>−</button><button type="button" class="icckfx" data-k="1" aria-label="한 번 더하기">＋</button><button type="button" class="icckfx icckclr" data-k="0"'+(sn?'':' disabled')+'>지우기</button><button type="button" class="icckfx icckx" data-k="x" aria-label="닫기"></button></div>'})()+
+      '<p class="icckf"><em>이 달 <b>'+mDays+'</b>일 · <b>'+mTot+'</b>번 · 모두 <b>'+all+'</b>번</em><span>체크한 칸 누르면 고치기</span></p>';
     return w;
   }
   function icToggle(id,day){
@@ -16664,7 +16679,11 @@ body .prd .prdedb .prdedok{font-weight:700}
     if(b.classList.contains("icfold"))return;   // 접기·펼치기는 카드 누르기(한 번/두 번 셈)에서
     if(b.classList.contains("icpm")){o.per=Math.max(1,Math.min(10,(o.per||3)+(+b.dataset.d))); o.perSet=1; icSave(o); buzz(6); icDraw(); return}   // 하루 몇 명 (2026-10-24 다듬음)
     if(b.classList.contains("icckn")&&x){var cm=icChkMon[id]||today.slice(0,7), dt=new Date(+cm.slice(0,4),+cm.slice(5,7)-1+(+b.dataset.m),1); icChkMon[id]=dt.getFullYear()+"-"+(dt.getMonth()<9?"0":"")+(dt.getMonth()+1); icDraw(); return}
-    if(b.classList.contains("icck")&&x){if(Date.now()-icCkLP<700)return; var dk=b.dataset.d; if(!dk||dk>today)return; icCntAdd(id,dk,1); icBump={id:id,d:dk}; buzz([12,40,18]); icDraw(); icBump=null; return}   // 📅 체크표 칸 = 그날 +1
+    if(b.classList.contains("icck")&&x){if(Date.now()-icCkLP<700)return; var dk=b.dataset.d; if(!dk||dk>today)return;   // 📅 빈 칸 = 체크(+1), 체크한 칸 = 고르기 → 아래 줄에서 −·＋·지우기 (2026-12-10 사용자 요청)
+      if(!icCntOf(x,dk)){icCntAdd(id,dk,1); icBump={id:id,d:dk}; icChkSel[id]=dk; buzz([12,40,18])} else {icChkSel[id]=icChkSel[id]===dk?"":dk; buzz(8)}
+      icDraw(); icBump=null; return}
+    if(b.classList.contains("icckfx")&&x){var sd=icChkSel[id], k=b.dataset.k; if(!sd)return; if(k==="x"){icChkSel[id]=""; icDraw(); return}
+      var cur=icCntOf(x,sd), d2=k==="0"?-cur:+k; if(!d2)return; icCntAdd(id,sd,d2); if(d2>0)icBump={id:id,d:sd}; buzz(d2>0?[12,40,18]:[8,30,8]); if(k==="0")icChkSel[id]=""; icDraw(); icBump=null; return}
     if(b.classList.contains("icpray")&&x&&x.fix&&!x.ans&&!x.no){icCntAdd(id,today,1); icBump={id:id,d:today}; buzz([12,40,18]); icDraw(); icBump=null; return}
     if(b.classList.contains("icpray")){var on=icToggle(id,today); buzz(on?[12,40,18]:8);   /* 기도했어요 알림은 안 띄움 (2026-11-20 사용자 요청) */ icDraw(); return}
     if(b.classList.contains("icrest")&&x){x.rest=1; x.skipDay=today; delete x.pinDay; icTouch(x); icSave(o); buzz(10); toast("🕘 지난 기도로 내렸어요"); icDraw(); return}   // (2026-11-25 사용자 요청)
