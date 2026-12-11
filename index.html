@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261211icrow2">
+<meta name="app-build" content="b20261211icrd3d2">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -16659,6 +16659,15 @@ body .prd .prdedb .prdedok{font-weight:700}
     try{history.pushState({icrd:1},"")}catch(e){}
     window.addEventListener("popstate",pop); document.addEventListener("keydown",key);
     v.querySelector(".icrdx").addEventListener("click",function(){close()});
+    // 🤏 두 손가락으로 오므리면 작아지며 닫히고 기도 목록으로 (2026-12-11 사용자 요청)
+    (function(){var p=null; function dist(t){var a=t[0],b=t[1];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
+      v.addEventListener("touchstart",function(e){if(e.touches.length===2){p={d0:dist(e.touches),k:1}; v.style.transition="none"}},{passive:true});
+      v.addEventListener("touchmove",function(e){if(!p||e.touches.length!==2)return; e.preventDefault(); var k=Math.min(1,dist(e.touches)/p.d0); p.k=k; v.style.transform="scale("+(.6+.4*k)+")"; v.style.opacity=String(.35+.65*k); v.style.borderRadius=Math.round((1-k)*40)+"px"},{passive:false});
+      function end(e){if(!p)return; if(e.touches&&e.touches.length>=2)return; var k=p.k; p=null; v.style.transition="transform .22s ease, opacity .22s ease";
+        if(k<.62){v.style.transform="scale(.5)"; v.style.opacity="0"; try{buzz(15)}catch(er){} setTimeout(function(){close()},200)}
+        else{v.style.transform=""; v.style.opacity=""; v.style.borderRadius=""}}
+      v.addEventListener("touchend",end); v.addEventListener("touchcancel",end);
+    })();
     v.querySelector(".icrdshot").addEventListener("click",function(){var cd=document.querySelector('.icv .icp[data-id="'+x.id+'"]'); try{icShot(x,cd)}catch(e){toast("이미지를 만들지 못했어요")}});
   }
   function icPerson(x,today,big){
@@ -25741,10 +25750,10 @@ body .prd .prdedb .prdedok{font-weight:700}
   /* 🤏 모든 창: 두 손가락으로 오므리면(62% 아래) 창이 작아지고 흐려지며 따라오다 닫히고 첫 화면으로, 덜 오므리면 제자리 (2026-12-05 사용자 요청)
      암송 코치·설교 메모·달력·할 일·그림 보기는 따로 처리. 펼친 기도 카드·악보 크게 보기·연결 지도처럼 두 손가락을 따로 쓰는 곳은 뺌 */
   (function(){
-    function W(){var L=[];
+    function W(){var L=[]; if(document.getElementById("icrd"))return L;   // 기도 읽기 모드는 자기 오므리기로 닫음 (2026-12-11)
       function add(el,fn,skip){if(el&&!el.hidden&&el.isConnected)L.push({el:el,fn:fn,skip:skip})}
       try{add(say,closeSay)}catch(e){}
-      try{add(icv,closeIntercede,function(){return !!icv.querySelector(".icp.open,.icform")})}catch(e){}
+      try{add(icv,closeIntercede,function(){return !!(icv.querySelector(".icp.open,.icform")||document.getElementById("icrd"))})}catch(e){}
       try{add(prd,closePrayRead)}catch(e){}
       try{add(hym,function(){var b=hym.querySelector(".hymclose"); if(b)b.click()},function(t){return !!(t.closest&&t.closest(".hymzoom"))})}catch(e){}
       try{add(dl,closeDaily)}catch(e){}
@@ -26436,6 +26445,16 @@ body .icv .icform.icfbelow>.icfbtn>span:last-child{display:flex;gap:6px}
 .icrdshot{flex:0 0 34px;width:34px;height:34px;border-radius:50%;border:1px solid #8C6B28;background:linear-gradient(180deg,#4A3E24,#2E2616);color:#F2D27A;box-shadow:0 3px 0 #17120A;padding:0;display:grid;place-items:center}
 .icrdshot:active{transform:translateY(2px);box-shadow:0 1px 0 #17120A}
 .icrdshot svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* 🧊 기도 읽기 모드 윗줄 단추 또렷한 입체 (2026-12-11 사용자 요청) */
+.icrd .icrdshot,.icrd .icrdx{position:relative;width:36px;height:36px;flex:0 0 36px;border-radius:50%;transition:transform .08s,box-shadow .08s}
+.icrd .icrdshot{border:1px solid #B88B2E;background:radial-gradient(circle at 50% 22%,rgba(255,255,255,.38),rgba(255,255,255,0) 58%),linear-gradient(180deg,#7A6232 0%,#4A3A1C 55%,#33270F 100%);color:#FFE29A;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 0 #1E160A,0 6px 10px rgba(0,0,0,.5)}
+.icrd .icrdx{border:1px solid #B5728A;background:radial-gradient(circle at 50% 22%,rgba(255,255,255,.34),rgba(255,255,255,0) 58%),linear-gradient(180deg,#7A4A5E 0%,#4E2C3A 55%,#361C28 100%);color:#FFD0DE;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 0 #1C0E14,0 6px 10px rgba(0,0,0,.5)}
+.icrd .icrdshot:active,.icrd .icrdx:active{transform:translateY(3px)}
+.icrd .icrdshot:active{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 0 #1E160A,0 2px 4px rgba(0,0,0,.45)}
+.icrd .icrdx:active{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 0 #1C0E14,0 2px 4px rgba(0,0,0,.45)}
+.icrd .icrdbar{padding-bottom:14px}
+.icrd{transform-origin:50% 40%}
 </style>
 <script>
 /* 🎙 설교 받아 적으며 녹음: 🙏 기도 쓰기·고치기 칸 🕯 옆 '● 녹음' → 누르는 동안 소리를 받아 두고, '■ 끝내기'를 누르면 이 휴대폰에 파일로 내려받음(다운로드 폴더). 녹음 조각은 5초마다 이 기기 IndexedDB에도 남겨 앱이 꺼져도 다음에 열면 '저장 안 된 녹음'으로 저장 (2026-12-09 사용자 요청) */
