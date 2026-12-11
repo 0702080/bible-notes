@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261212-prdnew2">
+<meta name="app-build" content="b20261212-prdnew3">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6468,9 +6468,9 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .prd .prdq::-webkit-search-cancel-button{display:none}
 .prd .prdq:focus{border-color:var(--gold)}
 .prd .prdqx{position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:var(--muted);font-size:15px;padding:0}
-.prd .prdhd .prdnew{flex:0 0 auto;width:34px;height:34px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:19px;font-weight:700;line-height:1;color:#2A1F08;background:radial-gradient(circle at 35% 30%,#FFE7A6,#E3B65A 60%,#B88A2E)!important;border:1px solid #8A6A28!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #6E521C,0 4px 8px rgba(0,0,0,.4)!important;margin-left:auto}
-.prd .prdhd .prdnew:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 1px 0 #6E521C!important}
-.prd .prdhd .prdnew~.prdfold{margin-left:0!important}
+.prd .prdmeta .prdnew{flex:0 0 auto;margin-left:auto;margin-right:10px;width:32px;height:32px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:19px;font-weight:700;line-height:1;color:#2A1F08;background:radial-gradient(circle at 35% 30%,#FFE7A6,#E3B65A 60%,#B88A2E)!important;border:1px solid #8A6A28!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #6E521C,0 4px 8px rgba(0,0,0,.4)!important;}
+.prd .prdmeta .prdnew:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 1px 0 #6E521C!important}
+.prd .prdmeta .prdnew+.prdtf{margin-left:0!important}
 </style>
 </head>
 <body><div id="appbg" aria-hidden="true"></div>
@@ -8625,7 +8625,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       sec.querySelector(".prdref").textContent=n.ref; vGutFill(sec.querySelector(".prdverse"),n.text,n.id); sec.querySelector(".prdgo").dataset.id=n.id;
       if(prdNote)sec.querySelector(".prdgo").remove();
       var hd0=sec.querySelector(".prdhd"); hd0.insertBefore(prdFoldBtn(sec,n.id,ps.length),hd0.querySelector(".prdgo"));
-      var pnb=document.createElement("button"); pnb.type="button"; pnb.className="prdnew"; pnb.dataset.id=n.id; pnb.setAttribute("aria-label","이 말씀으로 기도 쓰기"); pnb.title="기도 쓰기"; pnb.textContent="＋"; hd0.insertBefore(pnb,hd0.querySelector(".prdfold"));   // ＋ 이 말씀에 바로 기도문 쓰기 (2026-12-12 사용자 요청)
+
       ps.forEach(function(x,pi){
         if(prdThx.nid===n.id&&prdThx.pid===x.id){   // 🙏 뒷면: 응답 감사 기도 적기 (2026-11-12 사용자 요청)
           var bk=document.createElement("article"); bk.className="prdit prdcard prdthx"+(x.ans?" answered":""); bk.dataset.nid=n.id; bk.dataset.pid=x.id;
@@ -8643,6 +8643,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         a.innerHTML='<div class="prdmeta"></div>'+(ed?'<textarea class="prded" aria-label="기도 고치기"></textarea><div class="prdedb"><button type="button" class="prdedno">취소</button><button type="button" class="prdedok">저장</button></div>':'<p class="prdtext"></p>')+(x.ans?'<div class="prdans"><b>🙌 응답 <span></span></b><p></p></div>':'')+(ed?'':'<div class="prdfoot">'+(x.ans?'<button type="button" class="prdthgo">'+((x.th||"").trim()?"🙏 감사 기도 보기":"🙏 감사 기도 쓰기")+'</button>':'')+'<button type="button" class="prdansb"></button></div>');
         a.querySelector(".prdmeta").innerHTML='<span></span>'+(ed?'<span class="prdmode"><button type="button" data-m="sel">✏️ 고치기</button><button type="button" data-m="move">✋ 옮기기</button></span>':'<button type="button" class="prdtf"></button>');
         a.querySelector(".prdmeta span").textContent=dateLabel(x.at)+(x.ans?"":"  ·  기다리는 기도");
+        if(!ed&&pi===0){var pnb=document.createElement("button"); pnb.type="button"; pnb.className="prdnew"; pnb.dataset.id=n.id; pnb.setAttribute("aria-label","이 말씀으로 기도 쓰기"); pnb.title="기도 쓰기"; pnb.textContent="＋"; var tf0=a.querySelector(".prdtf"); tf0.parentNode.insertBefore(pnb,tf0)}   // ＋ 이 말씀에 바로 기도문 쓰기 — 맨 위 기도문 '접기' 왼쪽 (2026-12-12 사용자 요청)
         if(!ed){a.querySelector(".prdtf").textContent=prdTF.has(x.id)?"펼치기 ▾":"접기 ▴"; a.querySelector(".prdansb").textContent=x.ans?"🙌 응답됨 ✓":"응답 표시"}
         if(ed){var te=a.querySelector(".prded"); te.value=x.t; prdModeSet(a,prd._lm||"sel")} else a.querySelector(".prdtext").textContent=x.t;
         if(x.ans){a.querySelector(".prdans span").textContent=dlabel(dkey(x.ans));var ap=a.querySelector(".prdans p");if((x.an||"").trim())ap.textContent=x.an;else ap.remove()}
