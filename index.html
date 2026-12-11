@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261211g">
+<meta name="app-build" content="b20261211i">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -14851,6 +14851,7 @@ body .prd .prdedb .prdedok{font-weight:700}
       try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(old); else old()}catch(e){old()}
     }
   }
+  var srmTapBlock=0;
   function srmDragInit(){
     srm.addEventListener("focusin",function(e){if(e.target.classList&&e.target.classList.contains("srmli"))srmLView(e.target)});
     srm.addEventListener("focusout",function(e){if(e.target.classList&&e.target.classList.contains("srmli"))srmLView(e.target)});
@@ -14944,19 +14945,22 @@ body .prd .prdedb .prdedok{font-weight:700}
     });
     srm.addEventListener("pointermove",function(e){if(srmDrag){srmDrag.lastY=e.clientY; place()}});
     // ✋ 고치기에서 ⠿ 없이 문장을 꾹(0.4초) 누르면 위아래로 끌어 줄 옮기기 (2026-11-12 사용자 요청) — 휴대폰 글 고르기(0.5초)보다 먼저 잡음
-    var lp={t:0,row:null,x:0,y:0,fired:false};
+    var lp={t:0,row:null,x:0,y:0,fired:false,moved:false};
     srm.addEventListener("touchstart",function(e){
       var ta=e.target.closest&&e.target.closest(".srmform .srmlines .srmli"); if(!ta||e.touches.length!==1||srmDrag||srm.classList.contains("hlmulti")||document.body.classList.contains("lnpicking"))return;
       if(ta===document.activeElement)return;   // 커서가 들어가 있는(고치는 중인) 줄은 꾹 누르면 휴대폰 글 고르기 → 강조 색 (2026-11-12 사용자 요청)
-      var t0=e.touches[0]; clearTimeout(lp.t); lp={row:ta.parentNode,x:t0.clientX,y:t0.clientY,fired:false,t:0};
+      var t0=e.touches[0]; clearTimeout(lp.t); lp={row:ta.parentNode,x:t0.clientX,y:t0.clientY,fired:false,moved:false,t:0};
       lp.t=setTimeout(function(){if(!lp.row||!lp.row.isConnected)return; lp.fired=true; try{window.getSelection().removeAllRanges()}catch(err){} start(lp.row,lp.y); srmDrag.lastY=lp.y},400);
     },{passive:true});
     srm.addEventListener("touchmove",function(e){
       var t=e.touches[0]; if(!t)return;
-      if(srmDrag&&lp.fired){if(e.cancelable)e.preventDefault(); srmDrag.lastY=t.clientY; place(); return}
+      if(srmDrag&&lp.fired){if(e.cancelable)e.preventDefault(); if(Math.abs(t.clientY-lp.y)>8)lp.moved=true; srmDrag.lastY=t.clientY; place(); return}
       if(lp.t&&(Math.abs(t.clientX-lp.x)>8||Math.abs(t.clientY-lp.y)>8)){clearTimeout(lp.t); lp.t=0; lp.row=null}
     },{passive:false});
-    function lpEnd(e){clearTimeout(lp.t); lp.t=0; if(lp.fired){lp.fired=false; lp.row=null; if(e&&e.cancelable)e.preventDefault(); end()} else lp.row=null}
+    function lpEnd(e){clearTimeout(lp.t); lp.t=0; if(lp.fired){var r0=lp.row, mv=lp.moved; lp.fired=false; lp.moved=false; lp.row=null; if(e&&e.cancelable)e.preventDefault(); end();
+        // ☑ 꾹 누르고 안 움직였으면 줄 고르기 → 줄을 탁탁 눌러 더 고르고 📋 복사·✂ 잘라내기 (2026-12-11 사용자 요청: 꾹 눌러 여러 줄 복사)
+        if(!mv&&e&&e.type==="touchend"&&r0&&r0.isConnected){var ls=r0.closest(".srmlines"), ta=r0.querySelector(".srmli"); if(ls&&ta&&ta.value.trim()&&typeof lnPickStart==="function"){srmTapBlock=Date.now(); lnPickStart(ls,".srmli",ta); if(lnPick)lnPick.cnt(); buzz(10)}}
+      } else lp.row=null}
     srm.addEventListener("touchend",lpEnd,{passive:false}); srm.addEventListener("touchcancel",lpEnd);
     srm.addEventListener("contextmenu",function(e){if(e.target.closest&&e.target.closest(".srmform .srmlines")&&(srmDrag||lp.fired))e.preventDefault()});
     srm.addEventListener("click",function(e){   // 줄 아래 빈 곳을 누르면 마지막 줄 끝에서 이어 적기
@@ -15020,8 +15024,10 @@ body .prd .prdedb .prdedok{font-weight:700}
         else{srmCommit(); srmEdit=""; srmDraw(); srmSlide("r"); buzz(10)}
       },{passive:true});
       // 휴대폰: 메모를 빠르게 두 번 누르면 고치기 ↔ 읽기 (2026-11-07 사용자 요청)
-      var srmTap={t:0,x:0,y:0};
+      var srmTap={t:0,x:0,y:0}, srmTapDown=0;
+      srm.addEventListener("pointerdown",function(e){srmTapDown=Date.now()},true);   // 꾹 누르기(글 고르기)는 두 번 누르기로 안 셈 (2026-12-11 사용자 요청)
       srm.addEventListener("pointerup",function(e){
+        if(e.pointerType==="touch"&&(Date.now()-srmTapDown>300||Date.now()-srmTapBlock<900||(function(){var a=document.activeElement; return a&&a.tagName==="TEXTAREA"&&srm.contains(a)&&a.selectionStart!==a.selectionEnd})())){srmTap.t=0; return}
         if(e.pointerType==="touch"&&srmEdit&&srmResp&&e.target.closest(".srmrsp")){return}   // 뒷면은 touchend에서 셈
         if(false){   // ✍️ 뒷면: 두 번 누르면 고치기 ↔ 읽기 (2026-11-11 사용자 요청)
           var nw=Date.now(); if(nw-srmTap.t<350&&Math.abs(e.clientX-srmTap.x)<30&&Math.abs(e.clientY-srmTap.y)<40){srmTap.t=0; e.preventDefault(); srmRespToggle(); buzz(10); return}
