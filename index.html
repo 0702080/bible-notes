@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261212-nobuzz">
+<meta name="app-build" content="b20261212-prdfind">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6459,6 +6459,15 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .ldvmdel{flex:0 0 auto;min-width:30px;height:30px;border-radius:15px;border:1px solid #45434F;background:#2A2933;color:#F2A6C4;font-size:13px;padding:0 8px}
 .ldvmdel.ok{background:#5A2238;border-color:#C2527C;color:#FFD4E4}
 .ldvmtip{margin:10px 2px 0;font-size:12px;color:var(--muted);text-align:center}
+.prd .dlbar .prdfind{width:36px;height:36px;border-radius:50%;padding:0;display:grid;place-items:center;flex:0 0 auto;margin-right:8px;color:#E9D7B0;background:radial-gradient(circle at 35% 30%,#4A4658,#2C2A36 70%)!important;border:1px solid #6E6A82!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 0 rgba(0,0,0,.5),0 5px 9px rgba(0,0,0,.4)!important}
+.prd .dlbar .prdfind.on{color:#2A1F08;background:radial-gradient(circle at 35% 30%,#FFE7A6,#E3B65A 60%,#B88A2E)!important;border-color:#8A6A28!important}
+.prd .dlbar .prdfind:active{transform:translateY(2px)}
+.prd .prdsrch{position:relative;margin:2px 0 12px}
+.prd .prdsrch[hidden]{display:none}
+.prd .prdq{width:100%;box-sizing:border-box;height:44px;border-radius:22px;border:1px solid #6E6A82;background:#2C2A36;color:#F3E9D2;font:inherit;font-size:15px;padding:0 44px 0 16px;outline:none;-webkit-appearance:none;appearance:none}
+.prd .prdq::-webkit-search-cancel-button{display:none}
+.prd .prdq:focus{border-color:var(--gold)}
+.prd .prdqx{position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:var(--muted);font-size:15px;padding:0}
 </style>
 </head>
 <body><div id="appbg" aria-hidden="true"></div>
@@ -8409,16 +8418,24 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   }
   function prdTlHide(){if(typeof ans!=="undefined"&&ans&&ans._cb){ans._cb.classList.remove("prdtlbody"); ans.appendChild(ans._cb); ans._cb=null} if(prd)prd.classList.remove("prdtl")}
   function openPrayRead(nid){
-    prdNote=nid; prdFilter="all"; prdTlHide();
+    prdNote=nid; prdFilter="all"; prdTlHide(); prdQ=""; if(prd){var _sr=prd.querySelector(".prdsrch"); if(_sr){_sr.hidden=true; prd.querySelector(".prdq").value=""; prd.querySelector(".prdfind").classList.remove("on")}}
     if(!prd){
       prd=document.createElement("div"); prd.className="rvq prd"; prd.setAttribute("role","dialog"); prd.setAttribute("aria-modal","true"); prd.hidden=true;
-      prd.innerHTML='<div class="dlbar"><b class="dltitle">🙏 기도 읽기</b><span class="rqcnt prdcnt"></span><button type="button" class="prswap prdswap" aria-label="🙏 기도로" title="🙏 기도로">🙏</button><button type="button" class="dlclose prdclose" aria-label="닫기" title="닫기">✕</button></div>'+
-        '<div class="prdbody"><div class="prdfil" role="group" aria-label="보기"><div class="prdseg"><button type="button" data-f="all">전체</button><button type="button" data-f="ans">응답된 기도</button><button type="button" data-f="tl">응답 연표</button></div><button type="button" class="prdall"></button></div>'+
+      prd.innerHTML='<div class="dlbar"><b class="dltitle">🙏 기도 읽기</b><span class="rqcnt prdcnt"></span><button type="button" class="prdfind" aria-label="찾기" title="찾기"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button type="button" class="prswap prdswap" aria-label="🙏 기도로" title="🙏 기도로">🙏</button><button type="button" class="dlclose prdclose" aria-label="닫기" title="닫기">✕</button></div>'+
+        '<div class="prdbody"><div class="prdsrch" hidden><input class="prdq" type="search" enterkeyhint="search" placeholder="기도·말씀에서 찾기" aria-label="기도 찾기"><button type="button" class="prdqx" aria-label="지우기">✕</button></div><div class="prdfil" role="group" aria-label="보기"><div class="prdseg"><button type="button" data-f="all">전체</button><button type="button" data-f="ans">응답된 기도</button><button type="button" data-f="tl">응답 연표</button></div><button type="button" class="prdall"></button></div>'+
         '<form class="p1add" autocomplete="off"><input class="p1in" type="text" maxlength="500" enterkeyhint="done" placeholder="✏️ 한 줄 기도 적기" aria-label="한 줄 기도"><button type="submit" class="p1go" aria-label="한 줄 기도 추가" title="추가">＋</button></form>'+
         '<div class="prdlist"></div></div>';
       document.body.appendChild(prd);
       prd.querySelector(".prdclose").addEventListener("click",closePrayRead);
-      prd.querySelector(".prdswap").addEventListener("click",function(){closePrayRead(); openIntercede()});   // 🙏 기도 ↔ 📜 기도 읽기 한 단추로 오감 (2026-12-04 사용자 요청)
+      prd.querySelector(".prdswap").addEventListener("click",function(){closePrayRead(); openIntercede()});
+      // 🔍 기도 읽기 찾기 (2026-12-12 사용자 요청): 윗줄 🔍로 찾기 칸 열고 닫기, 기도문·한 줄 기도·말씀(구절 이름·본문)에서 거르고 찾은 낱말 노랑 깜빡임
+      (function(){var sr=prd.querySelector(".prdsrch"), qi=prd.querySelector(".prdq"), fb=prd.querySelector(".prdfind"), t=0;
+        function go(){clearTimeout(t); t=setTimeout(function(){prdQ=qi.value.trim(); if(prdFilter==="tl"){prdFilter="all"; prdTlHide()} drawPrayRead()},120)}
+        fb.addEventListener("click",function(){var on=sr.hidden; sr.hidden=!on; fb.classList.toggle("on",on); if(on){qi.focus()} else {qi.value=""; if(prdQ){prdQ=""; drawPrayRead()}}});
+        qi.addEventListener("input",go); qi.addEventListener("compositionend",go);
+        qi.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault(); qi.blur()}});
+        prd.querySelector(".prdqx").addEventListener("click",function(){qi.value=""; prdQ=""; drawPrayRead(); qi.focus()});
+      })();   // 🙏 기도 ↔ 📜 기도 읽기 한 단추로 오감 (2026-12-04 사용자 요청)
       prd.querySelector(".prdfil").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
         if(b.classList.contains("prdall")){   // 모두 접기 / 모두 펼치기
           var secs=prd.querySelectorAll(".prdsec[data-fk]"), shut=!Array.prototype.every.call(secs,function(x){return x.classList.contains("fold")});
@@ -8546,6 +8563,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(t&&x&&t.value!==x.t){x.t=t.value.slice(0,2000); x.tk=(!x.t.trim()||prayTopOwn(x.t))?1:0; scheduleSave(n.id); render(); toast("기도를 고쳤어요")}
     prdEd={nid:"",pid:""}; drawPrayRead();
   }
+  var prdQ="";
+  function prdQm(){var q=prdQ.toLowerCase().split(/\s+/).filter(Boolean); return function(){var h=Array.prototype.join.call(arguments," ").toLowerCase(); return q.every(function(w){return h.indexOf(w)>=0})}}
   function drawPrayRead(){
     var ae=document.activeElement; if(ae&&ae.classList&&ae.classList.contains("prdth")&&prd.contains(ae)){prd._pend=1;return}   // 감사 기도를 적는 중엔 다시 그리지 않음
     prd._pend=0;
@@ -8555,6 +8574,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     {   // 한 줄 기도는 메뉴로 열든, 말씀 카드의 "읽기 모드"로 열든 늘 맨 위에 (2026-10-15)
       var ones=p1Data().items.filter(function(x){return x.t.trim()});
       ones.forEach(function(x){total++;if(x.ans)ansN++});
+      var qm=prdQm(); if(prdQ)ones=ones.filter(function(x){return qm(x.t)});
       ones=ones.filter(function(x){return prdFilter==="all"||(prdFilter==="ans"?!!x.ans:!x.ans)}).sort(function(a,b){return (+b.at||0)-(+a.at||0)});   // 최근 것이 맨 위 (2026-11-12)
       if(ones.length){
         var osec=document.createElement("section"); osec.className="prdsec p1sec";
@@ -8577,6 +8597,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     src.forEach(function(n){
       var ps=(n.prays||[]).filter(function(x){return x.t.trim()});
       ps.forEach(function(x){total++;if(x.ans)ansN++});
+      if(prdQ){var qm2=prdQm(); if(!qm2(n.ref,n.text))ps=ps.filter(function(x){return qm2(x.t,x.an||"",x.th||"")})}
       ps=ps.filter(function(x){return prdFilter==="all"||(prdFilter==="ans"?!!x.ans:!x.ans)}).sort(function(a,b){return (+b.at||0)-(+a.at||0)});
       if(ps.length)groups.push({n:n,ps:ps,t:+ps[0].at||0});
     });
@@ -8614,6 +8635,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     });
     prd.querySelector(".prdcnt").textContent=total?("응답 "+ansN+" / "+total):"";
     prdFoldSync();
+    if(prdQ&&list.children.length&&typeof srmMarkIn==="function")try{srmMarkIn(list,prdQ.split(/\s+/).filter(Boolean))}catch(e){}
+    if(!list.children.length&&prdQ){list.innerHTML='<p class="pempty prdempty">\''+prdQ.replace(/[<&]/g,"")+'\' 이(가) 들어간 기도가 없어요.</p>'; return}
     if(!list.children.length)list.innerHTML='<p class="pempty prdempty">'+(total?"이 보기에 해당하는 기도가 없어요.":"아직 적은 기도가 없어요. 위 칸에 한 줄 기도를 적거나, 말씀 카드의 기도 탭에서 + 기도로 적어 보세요.")+'</p>';
   }
 
