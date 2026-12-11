@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261212-prdbar2">
+<meta name="app-build" content="b20261212-icchk2">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -16813,7 +16813,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var mm=d.querySelector(".icmemo"); if(x.memo.trim())mm.textContent=icTense[x.id]?icConfess(x.memo):x.memo; else mm.remove();
     var vn=x.nid&&notes.get(x.nid); if(vn){var v=d.querySelector(".icverse"); v.hidden=false; v.innerHTML='<b></b><span></span>'; v.querySelector("b").textContent="📖 "+vn.ref; v.querySelector("span").textContent=String(vn.text||"").replace(/\s+/g," ").slice(0,140)}
     var bt=d.querySelector(".icbtns");
-    if(x.fix&&!x.ans&&!x.no)d.insertBefore(icChkBox(x,today),bt);   // 📅 평생 기도 체크표 (2026-12-10 사용자 요청)
+    d.insertBefore(icChkBox(x,today),bt);   // 📅 평생 기도 체크표 (2026-12-10 사용자 요청)
     bt.classList.add("ictopbtns"); var tp0=d.querySelector(".ictop"); if(tp0)d.insertBefore(bt,tp0.nextSibling);   // 아이콘 줄은 제목 바로 아래 카드 위쪽에 — 긴 기도문 끝까지 내려가지 않게 (2026-12-10 사용자 요청)
     var dt=document.createElement("span"); dt.className="icdate"; var ad=new Date(x.at);   // 기도를 적은 날 (2026-10-24 사용자 요청)
     var adt=(ad.getFullYear()!==new Date().getFullYear()?ad.getFullYear()+". ":"")+dlabel(dkey(x.at))+" 적음";
@@ -16834,7 +16834,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   "🙌":'<path d="M3.8 20.5v-4.6c0-1.2.5-2.3 1.3-3.1L6.6 11V6.6c0-.9 1.4-.9 1.4 0V11"/><path d="M8 10.6V5c0-.9 1.4-.9 1.4 0v6.1"/><path d="M9.4 9.6V6.2c0-.9 1.4-.9 1.4 0v6.6c0 3-1.1 5.1-2.8 7.7"/><path d="M20.2 20.5v-4.6c0-1.2-.5-2.3-1.3-3.1L17.4 11V6.6c0-.9-1.4-.9-1.4 0V11"/><path d="M16 10.6V5c0-.9-1.4-.9-1.4 0v6.1"/><path d="M14.6 9.6V6.2c0-.9-1.4-.9-1.4 0v6.6c0 3 1.1 5.1 2.8 7.7"/>'};
   function BI(cls,ic,lb){var sv=IC_SVG[ic]; var b=B(cls+" icico",sv?"":ic); if(sv){b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+sv+'</svg>'; b.classList.add("icsv")} b.setAttribute("aria-label",lb); b.title=lb; return b}
     if(x.th.trim()){var tm=document.createElement("span"); tm.className="icthmark"; tm.textContent="🙏 감사"; tm.title="감사 기도 있음 · 옆으로 밀면 보여요"; bt.appendChild(tm)}
-    if(x.fix&&!x.ans&&!x.no){var tn0=icCntOf(x,today); BI("icpray"+(tn0?" on":""),tn0?(tn0>1?String(tn0):"✓"):"🙏",tn0?"오늘 "+tn0+"번 기도했어요 · 누르면 한 번 더":"기도했어요")}   // 평생 기도는 누를 때마다 +1
+    if(!x.ans&&!x.no){var tn0=icCntOf(x,today); BI("icpray"+(tn0?" on":""),tn0?(tn0>1?String(tn0):"✓"):"🙏",tn0?"오늘 "+tn0+"번 기도했어요 · 누르면 한 번 더":"기도했어요")}   // 평생 기도는 누를 때마다 +1
     else if(big&&!x.ans&&!x.no)BI("icpray"+(did?" on":""),did?"✓":"🙏",did?"오늘 기도했어요 (누르면 취소)":"기도했어요");
     // ↕ 오늘의 기도 ↔ 지난 기도 한 번에 옮기기 (2026-11-25 사용자 요청)
     if(!x.ans&&!x.no){
@@ -17072,7 +17072,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       icDraw(); icBump=null; return}
     if(b.classList.contains("icckfx")&&x){var sd=icChkSel[id], k=b.dataset.k; if(!sd)return; if(k==="x"){icChkSel[id]=""; icDraw(); return}
       var cur=icCntOf(x,sd), d2=k==="0"?-cur:+k; if(!d2)return; icCntAdd(id,sd,d2); if(d2>0)icBump={id:id,d:sd}; buzz(d2>0?[12,40,18]:[8,30,8]); if(k==="0")icChkSel[id]=""; icDraw(); icBump=null; return}
-    if(b.classList.contains("icpray")&&x&&x.fix&&!x.ans&&!x.no){icCntAdd(id,today,1); icBump={id:id,d:today}; buzz([12,40,18]); icDraw(); icBump=null; return}
+    if(b.classList.contains("icpray")&&x&&!x.ans&&!x.no){icCntAdd(id,today,1); icBump={id:id,d:today}; buzz([12,40,18]); icDraw(); icBump=null; return}
     if(b.classList.contains("icpray")){var on=icToggle(id,today); buzz(on?[12,40,18]:8);   /* 기도했어요 알림은 안 띄움 (2026-11-20 사용자 요청) */ icDraw(); return}
     if(b.classList.contains("icrest")&&x){x.rest=1; x.skipDay=today; delete x.pinDay; icTouch(x); icSave(o); buzz(10); toast("🕘 지난 기도로 내렸어요"); icDraw(); return}   // (2026-11-25 사용자 요청)
     if(b.classList.contains("icback")&&x){delete x.rest; delete x.skipDay; x.pinDay=today; icTouch(x); icSave(o); buzz([10,30,10]); toast("🙏 오늘의 기도로 올렸어요"); icDraw(); return}
