@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="app-build" content="win-2026-12-10-f">
+<meta name="app-build" content="win-2026-12-11-face">
 <script>
 /* 새 버전 확인: 예전 파일을 쓰고 있으면 한 번 새로고침 */
 (function(){try{
@@ -317,6 +317,15 @@ html,body{overflow-x:hidden;max-width:100%}
 /* 🌿 가입 성공한 날은 원 바탕 민트 (2026-12-10 사용자 요청), 하루 목표까지 채운 날은 더 진한 민트 */
 .wchips i.h,.day.has .c{background:#BFEBDD!important;color:#1E6B53!important}
 .wchips i.g,.day.goal .c{background:#5CC9A7!important;color:#fff!important}
+/* 😊 가입 성공한 날의 원에 아내 얼굴 사진 (2026-12-11 사용자 요청) — 숫자는 오른쪽 아래 작은 민트 동그라미, 하루 목표 채운 날은 진한 민트 고리 */
+.wchips i.h,.wchips i.g{position:relative;overflow:visible;background:url(face.jpg) center/cover no-repeat #F4E8D0!important;box-shadow:0 0 0 2px #BFEBDD,0 2px 5px rgba(80,60,30,.22)}
+.wchips i.g{box-shadow:0 0 0 2.5px #5CC9A7,0 2px 6px rgba(40,120,90,.3)}
+.wchips i>b,.day .c>b{position:absolute;right:-5px;bottom:-4px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;display:grid;place-items:center;font-size:10px;font-weight:900;line-height:1;background:#BFEBDD;color:#1E6B53;box-shadow:0 0 0 1.5px #fff}
+.wchips i.g>b,.day.goal .c>b{background:#5CC9A7;color:#fff}
+.day.has .c,.day.goal .c{position:relative;overflow:visible;min-width:0!important;max-width:none!important;width:min(28px,7.6vw);height:min(28px,7.6vw);padding:0!important;border-radius:50%;flex:0 0 auto;aspect-ratio:1/1;box-sizing:border-box;line-height:0;font-size:0;background:url(face.jpg) center/cover no-repeat #F4E8D0!important;box-shadow:0 0 0 1.5px #BFEBDD}
+.day.goal .c{box-shadow:0 0 0 2px #5CC9A7}
+.day.has,.day.goal{overflow:visible}
+.day .c>b{right:-6px;bottom:-3px;min-width:14px;height:14px;font-size:9px}
 </style>
 </head>
 <body>
@@ -436,7 +445,7 @@ function drawCal(m){
   var rows=Math.ceil((f.getDay()+new Date(calY,calM+1,0).getDate())/7);
   for(var i=0;i<rows*7;i++){var d=addD(st,i),k=dk(d),n=m[k]||0;
     var cl="day"+(d.getMonth()!==calM?" out":"")+(d.getDay()===0?" sun":"")+(d.getDay()===6?" sat":"")+(n?" has":"")+(n>=S.goal.d&&n?" goal":"")+(k===tk?" today":"")+(k===selK?" sel":"");
-    h+='<button class="'+cl+'" data-k="'+k+'" style="--hc:'+hc(n)+'">'+d.getDate()+(n?'<span class="c">'+n+'</span>':'')+'</button>'}
+    h+='<button class="'+cl+'" data-k="'+k+'" style="--hc:'+hc(n)+'">'+d.getDate()+(n?'<span class="c"><b>'+n+'</b></span>':'')+'</button>'}
   h+='</div></div>';
   var sd=parse(selK),list=S.wins.filter(function(w){return dk(new Date(w.t))===selK}).sort(function(a,b){return a.t-b.t});
   h+='<div class="dayp"><h3>'+(sd.getMonth()+1)+'. '+sd.getDate()+'. '+WD[sd.getDay()]+' <small>'+list.length+'건</small><button class="addday" data-a="addday">＋ 이 날 추가</button></h3>';
@@ -451,7 +460,7 @@ function drawWeek(m){
   var t=new Date(),ws=monStart(t),h="",tk=dk(t);
   for(var w=0;w<10;w++){var s=addD(ws,-7*w),e=addD(s,6),tot=0,ch="";
     for(var i=0;i<7;i++){var d=addD(s,i),k=dk(d),n=m[k]||0;tot+=n;var fut=d>t;
-      ch+='<div class="'+(k===tk?"td":"")+'"><span>'+WD[d.getDay()]+'</span><i class="'+(n>=S.goal.d&&n?"g":n?"h":"")+'" style="--hc:'+hc(n)+'">'+(fut?"":n)+'</i></div>'}
+      ch+='<div class="'+(k===tk?"td":"")+'"><span>'+WD[d.getDay()]+'</span><i class="'+(n>=S.goal.d&&n?"g":n?"h":"")+'" style="--hc:'+hc(n)+'">'+(fut||!n?(fut?"":n):'<b>'+n+'</b>')+'</i></div>'}
     var lbl=w===0?"이번 주":w===1?"지난주":w+"주 전";
     h+='<div class="wcard'+(w===0?" cur":"")+'"><div class="wh"><b>'+lbl+'</b><span>'+(s.getMonth()+1)+'.'+s.getDate()+' ~ '+(e.getMonth()+1)+'.'+e.getDate()+'</span><em>'+tot+'<small> / '+S.goal.w+'건'+(tot>=S.goal.w?' 🎉':'')+'</small></em></div>'+
       '<div class="bar'+(tot>=S.goal.w?" ok":"")+'"><i style="width:'+Math.min(100,tot/S.goal.w*100)+'%"></i></div><div class="wchips">'+ch+'</div></div>'}
