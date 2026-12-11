@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>성경 통독표</title>
-<meta name="app-build" content="td-20261211a">
+<meta name="app-build" content="td-20261211b">
 <script>
 /* 새 버전 확인: 브라우저가 예전 파일(최대 10분)을 쓰고 있으면 새 파일을 받아 한 번 새로고침 (2026-10-24, 고친 것이 바로 보이게) */
 (function(){try{
@@ -2619,4 +2619,9 @@ body .bk-h button.bk-pin[aria-pressed]{width:21.6px!important;height:21.6px!impo
 /* 5·10·15…장 꽃 표시·주황 원 없앰 — 다른 장과 똑같이 (2026-12-11 사용자 요청) */
 .chip[data-five]::after{content:none!important;display:none!important}
 .chip[data-s="me"][data-five]{--c:#F2C94C;color:#3A2A00}
+
+/* ✨ 오늘 몫 안 읽은 칸은 부드럽게 깜빡임(페이드 인·아웃, 2026-12-11 사용자 요청) */
+@keyframes tdBlink{0%,100%{opacity:1}50%{opacity:.3}}
+.chips .chip[data-td]:not([data-s]){animation:tdBlink 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.chips .chip[data-td]:not([data-s]){animation:none}}
 </style>
