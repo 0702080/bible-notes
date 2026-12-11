@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261211-ldverse">
+<meta name="app-build" content="b20261211-ldverse2">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6450,7 +6450,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .ldvmrow{display:flex;gap:8px}
 .ldvmrow .ldvmr{flex:1 1 auto;min-width:0}
 .ldvmadd{flex:0 0 auto;height:40px;padding:0 14px;border-radius:20px;border:1px solid #8A6A28;font-weight:700;color:#2A1F08;background:linear-gradient(180deg,#F2CF7A,#C99A3E)!important;box-shadow:0 3px 0 #6E521C!important}
-.ldvmadd:active{transform:translateY(2px);box-shadow:0 1px 0 #6E521C!important}
+.ldvmadd.prs,.ldvmadd:active{transform:translateY(2px);box-shadow:0 1px 0 #6E521C!important}
 .ldvmlist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .ldvmit{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #3A3942;border-radius:12px;background:#25242B;cursor:pointer}
 .ldvmit.cur{border-color:var(--gold);box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 40%,transparent)}
@@ -13946,8 +13946,16 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       if(e.target===m||e.target.closest(".ldvmx")){m.remove();return}
       var dl=e.target.closest(".ldvmdel"); if(dl){if(dl.dataset.ok!=="1"){dl.dataset.ok="1"; dl.textContent="빼기?"; dl.classList.add("ok"); setTimeout(function(){if(dl.isConnected){dl.dataset.ok=""; dl.textContent="✕"; dl.classList.remove("ok")}},3000); return}
         var o=ldvData(), id=dl.dataset.id; if(/^b\d/.test(id))o.off[id]=1; else o.items=o.items.filter(function(y){return y.id!==id}); ldvSave(o); if(id===ldvCur)ldvShow(ldvPick()||{id:"",t:"",r:""},true); draw(); return}
-      if(e.target.closest(".ldvmadd")){var t=m.querySelector(".ldvmt").value.trim(), r=m.querySelector(".ldvmr").value.trim(); if(!t){m.querySelector(".ldvmt").focus(); return}
-        var o2=ldvData(), it={id:"v"+Date.now().toString(36),t:t.replace(/\n+/g," / "),r:r,at:Date.now()}; o2.items.push(it); ldvSave(o2); m.querySelector(".ldvmt").value=""; m.querySelector(".ldvmr").value=""; ldvShow(it,true); draw(); toast("말씀을 더했어요 📖")}});
+      if(e.target.closest(".ldvmadd")){if(Date.now()-addAt<700)return; doAdd()}});
+    var addAt=0;
+    function doAdd(){var ta=m.querySelector(".ldvmt"), ri=m.querySelector(".ldvmr"), t=ta.value.trim(), r=ri.value.trim(); if(!t){ta.focus(); return}
+      addAt=Date.now(); var o2=ldvData(), it={id:"v"+Date.now().toString(36),t:t.replace(/\n+/g," / "),r:r,at:Date.now()}; o2.items.push(it); ldvSave(o2);
+      ta.value=""; ri.value=""; ta.blur(); ri.blur(); ldvShow(it,true); draw(); var l=m.querySelector(".ldvmlist"); if(l&&l.firstChild&&l.firstChild.scrollIntoView)l.firstChild.scrollIntoView({block:"nearest"}); toast("말씀을 더했어요 📖")}
+    // 휴대폰: 누르는 순간 글 칸에서 나가며 키보드가 내려가 판이 움직여 누름이 빗나가던 것 → touchstart 막고 touchend에서 바로 더함 (2026-12-11)
+    var ab=m.querySelector(".ldvmadd"); ab.addEventListener("touchstart",function(e){e.preventDefault(); ab.classList.add("prs")},{passive:false});
+    ab.addEventListener("touchend",function(e){e.preventDefault(); ab.classList.remove("prs"); doAdd()},{passive:false});
+    ab.addEventListener("mousedown",function(e){e.preventDefault()});
+    m.querySelector(".ldvmr").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposing){e.preventDefault(); doAdd()}});
     document.body.appendChild(m); draw();
   }
   /* ---------- 🌾 심은 대로 (2026-11-19 사용자 요청): 하늘나라 재무제표를 본떠 돈 대신 사랑·믿음·감사… 을 심고 거둔 것을 적는 표.
