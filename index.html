@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261211-ldverse4">
+<meta name="app-build" content="b20261212-nobuzz">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -11584,7 +11584,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   function buzz(p){
     try{
       if(!navigator.vibrate)return;
-      var ae=document.activeElement; if(ae&&ae.matches&&ae.matches("textarea,input:not([type=checkbox]):not([type=radio])")&&ae.closest(".srmsheet"))return;   // 설교 메모·성경 본문에 적는 동안은 진동 없음 (2026-12-11 사용자 요청)
+      var ae=document.activeElement; if(ae&&ae.matches&&ae.matches("textarea,input:not([type=checkbox]):not([type=radio])")&&!ae.readOnly)return;   // 어디서든 글 칸에 적는 동안(고치기)은 앱 진동 없음 (2026-12-11 설교 메모 → 2026-12-12 모든 창으로 넓힘, 사용자 요청)
       if(typeof p!=="object"){p=Math.max(22,+p||22)}
       else p=p.map(function(x,i){return i%2===0?Math.max(22,x):x});
       lastBuzz=Date.now(); navigator.vibrate(p);
