@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261211-recdur">
+<meta name="app-build" content="b20261211-hymfav">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6421,6 +6421,19 @@ body .prd .prdedb .prdedok{font-weight:700}
 .icckfx.icckx{min-width:32px;padding:0;position:relative;font-size:0}
 .icckfx.icckx::before,.icckfx.icckx::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;background:#C9B99C;border-radius:1px;transform:translate(-50%,-50%) rotate(45deg)}
 .icckfx.icckx::after{transform:translate(-50%,-50%) rotate(-45deg)}
+
+/* 📌 찬양 내 애창곡 고정 (2026-12-11 사용자 요청) */
+.hymcard{position:relative;padding-right:46px}
+.hymsec{margin:6px 2px -2px;font-size:13px;font-weight:700;color:var(--gold);letter-spacing:.3px}
+.hymsec~.hymsec{margin-top:14px;color:var(--muted)}
+.hymcard.hymfav{border-color:color-mix(in srgb,var(--gold) 55%,#2A2930)}
+.hympin{position:absolute;right:12px;top:12px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1px solid #4A4856;background:#2A2933 linear-gradient(180deg,rgba(255,255,255,.2),rgba(0,0,0,.22));box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 2px 0 rgba(0,0,0,.45);color:var(--faint)}
+.hympin svg,.hymrpin svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;transform:rotate(35deg)}
+.hympin.on,body .hymnsheet .hymrtop button.hymrpin.on{color:var(--gold)!important;border-color:color-mix(in srgb,var(--gold) 60%,#4A4856)}
+.hympin.on svg,.hymrpin.on svg{fill:currentColor;transform:none}
+.hympin:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+body .hymnsheet .hymrtop button.hymrpin{width:38px;padding:0;display:grid;place-items:center}
+body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 </style>
 </head>
 <body><div id="appbg" aria-hidden="true"></div>
@@ -25294,18 +25307,25 @@ body .prd .prdedb .prdedok{font-weight:700}
     var hv=document.createElement("p"); hv.className="hymverse"; hv.textContent="찬송하라 하나님을 찬송하라\n찬송하라 우리 왕을 찬송하라"; hv.title="시편 47:6"; box.appendChild(hv);   // 맨 위 말씀 한 줄 — 첫 화면 '주의 말씀은 내 발에 등이요'처럼 (2026-12-10 사용자 요청)
     var items=o.items.slice().sort(function(a,b){var na=parseInt(a.no,10),nb=parseInt(b.no,10); if(a.kind!==b.kind)return a.kind==="h"?-1:1; if(!isNaN(na)&&!isNaN(nb)&&na!==nb)return na-nb; return hymBare(a.title).localeCompare(hymBare(b.title),"ko")}).filter(function(x){return hymMatch(x,hymQ)});
     if(!items.length){var em=document.createElement("p"); em.className="sayempty"; em.textContent=hymQ?"“"+hymQ+"”이(가) 든 찬양이 없어요.":"아직 담은 찬양이 없어요. 위 ＋로 찬양·찬송가 가사와 악보 사진을 담아 보세요."; box.appendChild(em); return}
-    items.forEach(function(x,i){
-      var c=document.createElement("button"); c.type="button"; c.className="hymcard"; c.dataset.open=x.id; c.style.setProperty("--hc",["var(--violet)","var(--sky)","var(--green)","var(--gold)","var(--pink)","var(--orange)"][i%6]);
+    // 📌 내 애창곡 (2026-12-11 사용자 요청): 고정한 찬양(x.fav=고정한 시각)은 맨 위 '내 애창곡' 묶음에, 나머지는 아래 '전체'
+    var favs=items.filter(function(x){return +x.fav>0}).sort(function(a,b){return (+a.fav)-(+b.fav)}), rest=items.filter(function(x){return !(+x.fav>0)});
+    function hd(t){var h=document.createElement("div"); h.className="hymsec"; h.textContent=t; box.appendChild(h)}
+    if(favs.length)hd("📌 내 애창곡 "+favs.length);
+    if(favs.length&&rest.length)rest.unshift("__sep");
+    favs.concat(rest).forEach(function(x,i){
+      if(x==="__sep"){hd("전체 "+(rest.length-1));return}
+      var c=document.createElement("button"); c.type="button"; c.className="hymcard"+(+x.fav>0?" hymfav":""); c.dataset.open=x.id; c.style.setProperty("--hc",["var(--violet)","var(--sky)","var(--green)","var(--gold)","var(--pink)","var(--orange)"][i%6]);
       var h=document.createElement("span"); h.className="hymct"; h.textContent=(x.kind==="h"&&x.no?"찬송가 "+x.no+"장 · ":x.no?x.no+" · ":"")+(hymTT(x.title)||"(제목 없음)"); c.appendChild(h);
       var p=document.createElement("span"); p.className="hymcp"; p.textContent=String(x.t||"").split("\n").filter(function(s){return s.trim()}).slice(0,2).join(" / ")||"가사 없음"; c.appendChild(p);
       if(x.imgs&&x.imgs.length){var m=document.createElement("span"); m.className="hymcm"; m.textContent="🎼 악보 "+x.imgs.length; c.appendChild(m)}
       if(x.yt){var y=document.createElement("span"); y.className="hymcy"; y.textContent="▶ 유튜브"; c.appendChild(y)}
+      var pn=document.createElement("span"); pn.className="hympin"+(+x.fav>0?" on":""); pn.setAttribute("role","button"); pn.dataset.pin=x.id; pn.title=+x.fav>0?"애창곡 고정 풀기":"내 애창곡으로 고정"; pn.setAttribute("aria-label",pn.title); pn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4v2h-5v6l-1 1-1-1v-6H6v-2l4-4z"/></svg>'; c.appendChild(pn);
       box.appendChild(c);
     });
   }
   function hymRead(box,x){
     var top=document.createElement("div"); top.className="hymrtop";
-    top.innerHTML='<button type="button" class="dlclose" data-act="list">← 목록</button><span class="hymrr">'+(String(x.t||"").trim()?'<button type="button" class="dlclose hymcopy">📋 가사 복사</button>':'')+'<button type="button" class="dlclose" data-act="edit">✏️ 고치기</button></span>';
+    top.innerHTML='<button type="button" class="dlclose" data-act="list">← 목록</button><span class="hymrr"><button type="button" class="dlclose hymrpin'+(+x.fav>0?' on':'')+'" data-pin="'+x.id+'" aria-label="'+(+x.fav>0?'애창곡 고정 풀기':'내 애창곡으로 고정')+'" title="'+(+x.fav>0?'애창곡 고정 풀기':'내 애창곡으로 고정')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4v2h-5v6l-1 1-1-1v-6H6v-2l4-4z"/></svg></button>'+(String(x.t||"").trim()?'<button type="button" class="dlclose hymcopy">📋 가사 복사</button>':'')+'<button type="button" class="dlclose" data-act="edit">✏️ 고치기</button></span>';
     box.appendChild(top);
     var cb=top.querySelector(".hymcopy"); if(cb)cb.onclick=function(){
       var v=String(x.t||""); function ok(){cb.classList.add("hymcpok"); setTimeout(function(){cb.classList.remove("hymcpok")},900)}
@@ -25397,7 +25417,12 @@ body .prd .prdedb .prdedok{font-weight:700}
       var o=hymData(), it=o.items.filter(function(i){return i.id===hid})[0]; close(); if(!it)return;
       it.imgs=(it.imgs||[]).filter(function(v){return v!==iid}); it.at=Math.max(Date.now(),(+it.at||0)+1); hymSave(o); hymImgDel(iid); hymDraw(); toast("사진을 지웠어요")};
   }
+  function hymFavToggle(id){var o=hymData(), it=o.items.filter(function(i){return i.id===id})[0]; if(!it)return;
+    var on=!(+it.fav>0); it.fav=on?Date.now():0; it.at=Math.max(Date.now(),(+it.at||0)+1); hymSave(o);
+    try{buzz(on?[10,30,10]:10)}catch(e){} toast(on?"📌 내 애창곡으로 고정했어요":"고정을 풀었어요");
+    var bd=hym.querySelector(".dlbody"), y=bd?bd.scrollTop:0; hymDraw(); if(bd&&hymView)bd.scrollTop=y}
   function hymClick(e){
+    var pb=e.target.closest("[data-pin]"); if(pb&&hym.contains(pb)){e.preventDefault(); e.stopPropagation(); hymFavToggle(pb.dataset.pin); return}
     var c=e.target.closest(".hymcard"); if(c){hymView=c.dataset.open; hymDraw(); var bd=hym.querySelector(".dlbody"); if(bd)bd.scrollTop=0; return}
     var b=e.target.closest("[data-act]"); if(b&&hym.contains(b)){if(b.dataset.act==="list"){hymView="";hymDraw()} else if(b.dataset.act==="edit"){hymEdit=hymView;hymDraw()} return}
     var hi=e.target.closest(".hymimgs:not(.hymedimgs) .hymimg"), im=hi&&hi.querySelector("img"); if(im&&Date.now()-hymLPAt<700)return; if(im){   // 악보를 누르면 크게 — 두 손가락으로 키워 볼 수 있음
