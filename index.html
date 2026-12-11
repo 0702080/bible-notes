@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261211-diary">
+<meta name="app-build" content="b20261211-ldverse">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6437,6 +6437,28 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .saysheet .saycard .saydyttl{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .saysheet .saycard .saydyttl .saydyd{color:var(--gold);font-weight:800}
 .saysheet .saycard .saydyttl .saydyt{color:#F3E9D2;font-weight:700}
+.ldverse{position:relative;cursor:pointer;-webkit-user-select:none;user-select:none;padding-right:48px!important;padding-left:48px!important}
+.ldverse .ldvadd{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:1px solid #8A6A28;padding:0;display:grid;place-items:center;font-size:17px;font-weight:700;line-height:1;color:#2A1F08;background:radial-gradient(circle at 35% 30%,#FFE7A6,#E3B65A 60%,#B88A2E)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #6E521C,0 4px 8px rgba(0,0,0,.4)!important}
+.ldverse .ldvadd:active{transform:translateY(calc(-50% + 2px));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 1px 0 #6E521C!important}
+.ldvm{position:fixed;inset:0;z-index:9300;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+.ldvmbox{width:100%;max-width:520px;max-height:82vh;overflow:auto;background:#1F1E25;border:1px solid #3A3942;border-radius:18px 18px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.5)}
+.ldvmh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.ldvmh b{font-size:16px;color:var(--gold)}
+.ldvmx{width:32px;height:32px;border-radius:50%;border:1px solid #45434F;background:#2A2933;color:#F2A6C4;font-size:15px}
+.ldvmnew{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid #3A3942;border-radius:12px;background:#25242B}
+.ldvmt,.ldvmr{width:100%;box-sizing:border-box;border:1px solid #45434F;border-radius:10px;background:#1B1A20;color:#F3E9D2;font:inherit;font-size:15px;padding:9px 11px;resize:vertical}
+.ldvmrow{display:flex;gap:8px}
+.ldvmrow .ldvmr{flex:1 1 auto;min-width:0}
+.ldvmadd{flex:0 0 auto;height:40px;padding:0 14px;border-radius:20px;border:1px solid #8A6A28;font-weight:700;color:#2A1F08;background:linear-gradient(180deg,#F2CF7A,#C99A3E)!important;box-shadow:0 3px 0 #6E521C!important}
+.ldvmadd:active{transform:translateY(2px);box-shadow:0 1px 0 #6E521C!important}
+.ldvmlist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.ldvmit{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #3A3942;border-radius:12px;background:#25242B;cursor:pointer}
+.ldvmit.cur{border-color:var(--gold);box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 40%,transparent)}
+.ldvmtx{flex:1 1 auto;min-width:0;white-space:pre-line;font-size:14.5px;line-height:1.5;color:#F3E9D2;word-break:keep-all}
+.ldvmtx small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+.ldvmdel{flex:0 0 auto;min-width:30px;height:30px;border-radius:15px;border:1px solid #45434F;background:#2A2933;color:#F2A6C4;font-size:13px;padding:0 8px}
+.ldvmdel.ok{background:#5A2238;border-color:#C2527C;color:#FFD4E4}
+.ldvmtip{margin:10px 2px 0;font-size:12px;color:var(--muted);text-align:center}
 </style>
 </head>
 <body><div id="appbg" aria-hidden="true"></div>
@@ -13868,8 +13890,9 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         '<div class="ldrow"><button type="button" class="ldadd lds" data-k="s">🌱 심었어요</button><button type="button" class="ldadd ldr" data-k="r">🌾 거뒀어요</button></div></div>'+
         '<table class="ldtb"><thead><tr><th class="lds">🌱 심은 것</th><th class="ldr">🌾 거둔 것</th></tr></thead><tbody></tbody></table>'+
         '</div></div>'+
-        '<div class="ldverse"><p>사람이 무엇으로 심든지 그대로 거두리라</p><small>갈라디아서 6:7</small></div>';
+        '<div class="ldverse" role="button" tabindex="0" aria-label="말씀 바꾸기·더하기"><p>사람이 무엇으로 심든지 그대로 거두리라</p><small>갈라디아서 6:7</small><button type="button" class="ldvadd" aria-label="말씀 더하기" title="말씀 더하기">＋</button></div>';
       document.body.appendChild(ld);
+      ld.querySelector(".ldverse").addEventListener("click",function(e){if(e.target.closest(".ldvadd")){ldvManage();return} ldvNext()});   // 누르면 다음 말씀, ＋는 말씀 관리 (2026-12-11 사용자 요청)
       ld.querySelector(".ldclose").addEventListener("click",closeLedger);
       ld.addEventListener("click",ldClick);
       ld.addEventListener("focusout",function(e){if(e.target.classList.contains("ldna")||e.target.classList.contains("ldea"))ldAmtFmt(e.target)});
@@ -13889,10 +13912,44 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       ld.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.classList.contains("ldnt")&&!e.isComposing)ld.querySelector(".ldna").focus()});
       document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ld&&!ld.hidden)closeLedger()});
     }
-    ldEdit=""; ldDelId=""; ld.querySelector(".ldnd").value=dkey(Date.now()); ld.hidden=false; document.body.style.overflow="hidden"; $("fab").hidden=true; ldDraw();
+    ldEdit=""; ldDelId=""; ld.querySelector(".ldnd").value=dkey(Date.now()); ld.hidden=false; document.body.style.overflow="hidden"; $("fab").hidden=true; ldDraw(); ldvStart();
   }
-  function closeLedger(){if(!ld||ld.hidden)return; ld.hidden=true; document.body.style.overflow=""; $("fab").hidden=reorderMode}
+  function closeLedger(){if(!ld||ld.hidden)return; ldvStop(); var vm=document.querySelector(".ldvm"); if(vm)vm.remove(); ld.hidden=true; document.body.style.overflow=""; $("fab").hidden=reorderMode}
 
+
+  /* ---------- 💰 재무제표 맨 아래 말씀: 1분마다 무작위로 바뀜, 누르면 다음 말씀, ＋로 말씀 더하기·빼기 (2026-12-11 사용자 요청)
+     저장 bible-ld-verses {items:[{id,t,r,at}],off:{기본 id:1}} (이 기기만). 줄 나눔은 ' / ' */
+  var LDV_KEY="bible-ld-verses", ldvT=0, ldvCur="";
+  var LDV_BASE=[["b1","사람이 무엇으로 심든지 그대로 거두리라","갈라디아서 6:7"],["b2","선을 행하되 낙심하지 말지니 / 포기하지 아니하면 때가 이르매 거두리라","갈라디아서 6:9"],["b3","적게 심는 자는 적게 거두고 / 많이 심는 자는 많이 거두느니라","고린도후서 9:6"],["b4","하나님은 즐겨 내는 자를 사랑하시느니라","고린도후서 9:7"],["b5","주라 그리하면 너희에게 줄 것이니","누가복음 6:38"],["b6","네 재물과 네 소산물의 처음 익은 열매로 / 여호와를 공경하라","잠언 3:9"],["b7","구제를 좋아하는 자는 풍족하여질 것이요","잠언 11:25"],["b8","주는 것이 받는 것보다 복이 있다","사도행전 20:35"]];
+  function ldvData(){var o; try{o=JSON.parse(localStorage.getItem(LDV_KEY)||"null")}catch(e){} if(!o||typeof o!=="object")o={}; if(!Array.isArray(o.items))o.items=[]; if(!o.off||typeof o.off!=="object")o.off={}; return o}
+  function ldvSave(o){try{localStorage.setItem(LDV_KEY,JSON.stringify(o))}catch(e){}}
+  function ldvAll(){var o=ldvData(), a=[]; LDV_BASE.forEach(function(b){if(!o.off[b[0]])a.push({id:b[0],t:b[1],r:b[2],base:1})}); o.items.forEach(function(x){if(x&&x.t)a.push(x)}); return a}
+  function ldvShow(x,anim){var v=ld&&ld.querySelector(".ldverse"); if(!v||!x)return; ldvCur=x.id; var p=v.querySelector("p"), sm=v.querySelector("small");
+    var put=function(){p.textContent=""; String(x.t).split(/\s*\/\s*|\n/).forEach(function(ln){if(!ln.trim())return; var sp=document.createElement("span"); sp.style.display="block"; sp.textContent=ln.trim(); p.appendChild(sp)}); sm.textContent=x.r||""};
+    if(anim&&p.animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var a=p.animate([{opacity:1},{opacity:0}],{duration:260,fill:"forwards"}); a.onfinish=function(){put(); a.cancel(); p.animate([{opacity:0,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:420,easing:"ease-out"}); sm.animate([{opacity:0},{opacity:1}],{duration:420})}} else put()}
+  function ldvPick(){var a=ldvAll(); if(!a.length)return null; if(a.length===1)return a[0]; var c; do{c=a[Math.floor(Math.random()*a.length)]}while(c.id===ldvCur); return c}
+  function ldvNext(){ldvShow(ldvPick(),true); ldvStop(); ldvT=setInterval(function(){if(ld&&!ld.hidden&&!document.hidden)ldvShow(ldvPick(),true)},60000)}
+  function ldvStart(){ldvCur=""; ldvShow(ldvPick(),false); ldvStop(); ldvT=setInterval(function(){if(ld&&!ld.hidden&&!document.hidden)ldvShow(ldvPick(),true)},60000)}
+  function ldvStop(){if(ldvT){clearInterval(ldvT); ldvT=0}}
+  function ldvManage(){
+    var old=document.querySelector(".ldvm"); if(old){old.remove(); return}
+    var m=document.createElement("div"); m.className="ldvm"; m.setAttribute("role","dialog"); m.setAttribute("aria-label","재무제표 말씀");
+    m.innerHTML='<div class="ldvmbox"><div class="ldvmh"><b>📖 아래에 나올 말씀</b><button type="button" class="ldvmx" aria-label="닫기">✕</button></div>'+
+      '<div class="ldvmnew"><textarea class="ldvmt" rows="2" maxlength="200" placeholder="말씀 (줄 나눔은 엔터)"></textarea><div class="ldvmrow"><input class="ldvmr" maxlength="40" placeholder="구절 (예: 말라기 3:10)"><button type="button" class="ldvmadd">＋ 더하기</button></div></div>'+
+      '<div class="ldvmlist"></div><p class="ldvmtip">1분마다 이 중 하나가 무작위로 나와요 · 아래 말씀을 누르면 바로 다음 말씀</p></div>';
+    function draw(){var l=m.querySelector(".ldvmlist"); l.textContent=""; var a=ldvAll(); a.slice().reverse().forEach(function(x){var r=document.createElement("div"); r.className="ldvmit"+(x.id===ldvCur?" cur":"");
+      var tx=document.createElement("div"); tx.className="ldvmtx"; tx.textContent=String(x.t).replace(/\s*\/\s*/g,"\n"); var rf=document.createElement("small"); rf.textContent=x.r||""; tx.appendChild(rf);
+      var d=document.createElement("button"); d.type="button"; d.className="ldvmdel"; d.dataset.id=x.id; d.setAttribute("aria-label","빼기"); d.textContent="✕";
+      r.appendChild(tx); r.appendChild(d); r.addEventListener("click",function(e){if(e.target.closest(".ldvmdel"))return; ldvShow(x,true); ldvStop(); ldvT=setInterval(function(){if(ld&&!ld.hidden&&!document.hidden)ldvShow(ldvPick(),true)},60000); draw()}); l.appendChild(r)});
+      if(!a.length){var e=document.createElement("p"); e.className="ldvmtip"; e.textContent="말씀이 없어요. 위에서 더해 주세요."; l.appendChild(e)}}
+    m.addEventListener("click",function(e){
+      if(e.target===m||e.target.closest(".ldvmx")){m.remove();return}
+      var dl=e.target.closest(".ldvmdel"); if(dl){if(dl.dataset.ok!=="1"){dl.dataset.ok="1"; dl.textContent="빼기?"; dl.classList.add("ok"); setTimeout(function(){if(dl.isConnected){dl.dataset.ok=""; dl.textContent="✕"; dl.classList.remove("ok")}},3000); return}
+        var o=ldvData(), id=dl.dataset.id; if(/^b\d/.test(id))o.off[id]=1; else o.items=o.items.filter(function(y){return y.id!==id}); ldvSave(o); if(id===ldvCur)ldvShow(ldvPick()||{id:"",t:"",r:""},true); draw(); return}
+      if(e.target.closest(".ldvmadd")){var t=m.querySelector(".ldvmt").value.trim(), r=m.querySelector(".ldvmr").value.trim(); if(!t){m.querySelector(".ldvmt").focus(); return}
+        var o2=ldvData(), it={id:"v"+Date.now().toString(36),t:t.replace(/\n+/g," / "),r:r,at:Date.now()}; o2.items.push(it); ldvSave(o2); m.querySelector(".ldvmt").value=""; m.querySelector(".ldvmr").value=""; ldvShow(it,true); draw(); toast("말씀을 더했어요 📖")}});
+    document.body.appendChild(m); draw();
+  }
   /* ---------- 🌾 심은 대로 (2026-11-19 사용자 요청): 하늘나라 재무제표를 본떠 돈 대신 사랑·믿음·감사… 을 심고 거둔 것을 적는 표.
      숫자 합계 대신 열매(묶음)마다 심음·거둠 횟수, 표는 같은 열매끼리 오래된 것부터 짝지어(사랑을 심고 ↔ 사랑을 거두고) 한 줄에.
      저장 bible-sowing {items:[{id,d,k:"s"|"r",c,t,at,u}],del}, 클라우드 "__sowing"(나만), 백업·기록 저장소 sowing */
