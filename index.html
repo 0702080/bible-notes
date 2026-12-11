@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261211i">
+<meta name="app-build" content="b20261211j">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -25818,6 +25818,74 @@ body .prd .prdedb .prdedok{font-weight:700}
     document.addEventListener("touchend",end,{capture:true,passive:true});
     document.addEventListener("touchcancel",end,{capture:true,passive:true});
   })();
+  /* ⇆ 창 바꾸기 (2026-12-11 사용자 요청: 한 창에서 다른 창으로 쉽게): 창(설교 메모·한 마디·기도·찬양·달력·할 일…)이 열려 있으면 왼쪽 가장자리에 작은 ⇆ 손잡이(#winSw).
+     누르거나 오른쪽으로 밀면 아래에서 창 고르기 판(#winSwSheet) — 맨 위 동그라미 줄과 같은 단추(최근 쓴 차례), 누르면 지금 창을 닫고 그 창을 엶(옆에서 미끄러져 들어옴). 최근 차례는 bible-win-recent (이 기기) */
+  (function(){
+    var RK="bible-win-recent", NOWIN={ghSyncBtn:1,openTongdokBtn:1,appBgBtn:1,themeBtn:1,exportTxt:1,exportPdf:1,backupSave:1,backupLoad:1,sbBtn:1,frBtn:1};   // 창이 아닌 단추(저장·테마·다른 페이지)는 뺌
+    function cur(){var L=[];
+      function add(el,fn){if(el&&!el.hidden&&el.isConnected&&getComputedStyle(el).display!=="none")L.push({el:el,fn:fn})}
+      try{add(srm,closeSermon)}catch(e){}
+      try{add(say,closeSay)}catch(e){}
+      try{add(icv,closeIntercede)}catch(e){}
+      try{add(prd,closePrayRead)}catch(e){}
+      try{add(hym,function(){var b=hym.querySelector(".hymclose"); if(b){b.click(); if(!hym.hidden){var b2=hym.querySelector(".hymclose"); if(b2)b2.click()}}})}catch(e){}
+      try{add(dl,closeDaily)}catch(e){}
+      try{add(ld,closeLedger)}catch(e){}
+      try{add(sw,closeSow)}catch(e){}
+      try{add(ans,closeAnswers)}catch(e){}
+      try{add(SMV,closeSmart)}catch(e){}
+      try{add(cal,closeCal)}catch(e){}
+      try{add(gh,closeGh)}catch(e){}
+      try{add(frBox,closeFr)}catch(e){}
+      try{add(rd,closeReader)}catch(e){}
+      try{add($("topicSheet"),closeTS)}catch(e){}
+      var td=document.querySelector(".tdl-v"); if(td&&!td.hidden)L.push({el:td,fn:function(){var x=td.querySelector(".tdl-x"); if(x)x.click(); td.hidden=true; document.body.style.overflow=""}});
+      return L}
+    function targets(){
+      var bar=$("addQuick")&&$("addQuick").parentElement; if(!bar)return [];
+      return Array.prototype.filter.call(bar.querySelectorAll(".qk,#dailyQuick,#ledgerQuick"),function(b){return !NOWIN[keyOf(b)]&&!b.classList.contains("qkoff")&&getComputedStyle(b).display!=="none"});
+    }
+    function keyOf(b){return b.dataset.for||b.id}
+    function recent(){try{var a=JSON.parse(localStorage.getItem(RK)||"[]"); return Array.isArray(a)?a:[]}catch(e){return []}}
+    function remember(k){var a=recent().filter(function(x){return x!==k}); a.unshift(k); try{localStorage.setItem(RK,JSON.stringify(a.slice(0,30)))}catch(e){}}
+    document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".toolbar .qk,#dailyQuick,#ledgerQuick"); if(b)remember(keyOf(b))},true);
+    var tab=document.createElement("button"); tab.type="button"; tab.id="winSw"; tab.hidden=true; tab.setAttribute("aria-label","다른 창으로"); tab.title="다른 창으로";
+    tab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3"/><path d="M17 17H6l3 3"/></svg>';
+    document.body.appendChild(tab);
+    var sh=document.createElement("div"); sh.id="winSwSheet"; sh.hidden=true;
+    sh.innerHTML='<div class="wsback"></div><div class="wspanel" role="dialog" aria-label="창 바꾸기"><div class="wshead"><b>다른 창으로</b><button type="button" class="wsx" aria-label="닫기">✕</button></div><div class="wsgrid"></div></div>';
+    document.body.appendChild(sh);
+    function openSheet(){
+      var g=sh.querySelector(".wsgrid"), rec=recent(), list=targets();
+      list.sort(function(a,b){var ia=rec.indexOf(keyOf(a)), ib=rec.indexOf(keyOf(b)); if(ia<0)ia=999; if(ib<0)ib=999; return ia-ib});
+      g.innerHTML="";
+      list.forEach(function(b){
+        var it=document.createElement("button"); it.type="button"; it.className="wsit"; it.dataset.k=keyOf(b);
+        var c=document.createElement("span"); c.className="wsic"; c.style.setProperty("--pb",getComputedStyle(b).getPropertyValue("--pb")||"#B9B3E0"); c.innerHTML=b.innerHTML;
+        var l=document.createElement("span"); l.className="wslb"; l.textContent=(b.getAttribute("aria-label")||b.title||"").replace(/^\S+\s+(?=\S)/,function(m){return /[가-힣A-Za-z]/.test(m)?m:""}).trim();
+        it.appendChild(c); it.appendChild(l); it._src=b; g.appendChild(it);
+      });
+      sh.hidden=false; requestAnimationFrame(function(){sh.classList.add("on")}); buzz(10);
+    }
+    function closeSheetW(){sh.classList.remove("on"); setTimeout(function(){sh.hidden=true},220)}
+    sh.addEventListener("click",function(e){
+      if(e.target.closest(".wsx")||e.target.classList.contains("wsback")){closeSheetW(); return}
+      var it=e.target.closest(".wsit"); if(!it)return;
+      var src=it._src; closeSheetW();
+      var c=cur(); c.forEach(function(w){try{var a=document.activeElement; if(a&&w.el.contains(a)&&a.blur)a.blur(); w.fn()}catch(er){}});
+      setTimeout(function(){
+        var before=cur().map(function(w){return w.el});
+        try{src.click()}catch(er){}
+        setTimeout(function(){var n=cur().filter(function(w){return before.indexOf(w.el)<0}).pop(); if(n&&n.el.animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches)try{n.el.animate([{opacity:0,transform:"translateX(28%) scale(.96)"},{opacity:1,transform:"none"}],{duration:300,easing:"cubic-bezier(.2,.8,.25,1)"})}catch(er){}},30);
+      },40);
+    });
+    tab.addEventListener("click",openSheet);
+    // 손잡이를 오른쪽으로 밀어도 열림
+    var tx=0; tab.addEventListener("touchstart",function(e){tx=e.touches[0].clientX},{passive:true});
+    tab.addEventListener("touchmove",function(e){if(e.touches[0].clientX-tx>24&&sh.hidden){tx=1e9; openSheet()}},{passive:true});
+    function syncTab(){var on=cur().length>0&&!document.body.classList.contains("tafocus")&&!document.body.classList.contains("rdtimeron")&&!document.getElementById("icrd"); if(tab.hidden===on)tab.hidden=!on; if(!on&&!sh.hidden)closeSheetW()}
+    setInterval(syncTab,400); document.addEventListener("focusin",function(){setTimeout(syncTab,0)}); document.addEventListener("focusout",function(){setTimeout(syncTab,50)});
+  })();
 /* ---------- start ---------- */
   syncSortBtn();
   render();
@@ -26538,6 +26606,31 @@ body .icv .icform.icfbelow>.icfbtn>span:last-child{display:flex;gap:6px}
 .srmcopen{position:absolute;right:51px;top:50%;transform:translateY(-50%);width:26px;height:26px;display:grid;place-items:center;border:1px solid #4A4953;border-radius:50%;background:#2A2933 linear-gradient(180deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.05) 45%,rgba(0,0,0,.08) 55%,rgba(0,0,0,.26) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 2px 0 rgba(0,0,0,.45),0 4px 7px rgba(0,0,0,.35);color:var(--gold);cursor:pointer}
 .srmcopen svg{width:14px;height:14px}
 .srmcopen:active{transform:translateY(calc(-50% + 2px));box-shadow:inset 0 2px 4px rgba(0,0,0,.4)}
+
+/* ⇆ 창 바꾸기 손잡이·판 (2026-12-11 사용자 요청) */
+#winSw{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:1200;width:26px;height:56px;padding:0 0 0 2px;border:1px solid rgba(255,255,255,.18);border-left:0;border-radius:0 16px 16px 0;
+  background:linear-gradient(180deg,rgba(90,84,120,.82),rgba(52,48,72,.82));color:#E9E4FF;display:grid;place-items:center;box-shadow:2px 3px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.2);opacity:.78;touch-action:none}
+#winSw[hidden]{display:none}
+#winSw svg{width:16px;height:16px}
+#winSw:active{opacity:1;width:30px}
+#winSwSheet{position:fixed;inset:0;z-index:1300}
+#winSwSheet[hidden]{display:none}
+#winSwSheet .wsback{position:absolute;inset:0;background:rgba(10,8,18,.45);opacity:0;transition:opacity .2s}
+#winSwSheet .wspanel{position:absolute;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));max-height:70vh;overflow:auto;padding:14px 14px 18px;border-radius:22px;
+  background:#24222E;border:1px solid #45425A;box-shadow:0 14px 40px rgba(0,0,0,.55);transform:translateY(30px);opacity:0;transition:transform .22s cubic-bezier(.2,.8,.25,1),opacity .2s}
+#winSwSheet.on .wsback{opacity:1}
+#winSwSheet.on .wspanel{transform:none;opacity:1}
+#winSwSheet .wshead{display:flex;align-items:center;justify-content:space-between;margin:0 4px 12px;color:#EDE9F7;font-size:15px}
+#winSwSheet .wsx{width:32px;height:32px;padding:0;border-radius:50%;border:1px solid #4E4B60;color:#F2A6C3;font-size:14px;background:linear-gradient(180deg,#3A3848,#262430);box-shadow:0 3px 0 #15141B,inset 0 1px 0 rgba(255,255,255,.15)}
+#winSwSheet .wsx:active{transform:translateY(2px);box-shadow:0 1px 0 #15141B}
+#winSwSheet .wsgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px}
+#winSwSheet .wsit{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;color:#D9D4EC;font:inherit}
+#winSwSheet .wsic{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:21px;color:#2E2A5C;
+  background:radial-gradient(120% 90% at 50% 15%,rgba(255,255,255,.55),rgba(255,255,255,0) 55%),var(--pb,#B9B3E0);box-shadow:0 4px 0 rgba(0,0,0,.35),0 6px 10px rgba(0,0,0,.3),inset 0 1px 1px rgba(255,255,255,.6);transition:transform .08s,box-shadow .08s}
+#winSwSheet .wsic svg{width:22px;height:22px}
+#winSwSheet .wsit:active .wsic{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35),inset 0 1px 1px rgba(255,255,255,.5)}
+#winSwSheet .wslb{font-size:11.5px;line-height:1.25;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (min-width:900px){#winSw{display:none!important}}
 </style>
 <script>
 /* 🎙 설교 받아 적으며 녹음: 🙏 기도 쓰기·고치기 칸 🕯 옆 '● 녹음' → 누르는 동안 소리를 받아 두고, '■ 끝내기'를 누르면 이 휴대폰에 파일로 내려받음(다운로드 폴더). 녹음 조각은 5초마다 이 기기 IndexedDB에도 남겨 앱이 꺼져도 다음에 열면 '저장 안 된 녹음'으로 저장 (2026-12-09 사용자 요청) */
