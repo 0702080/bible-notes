@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261211-shotcorner">
+<meta name="app-build" content="b20261211-diary">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6434,6 +6434,9 @@ body .prd .prdedb .prdedok{font-weight:700}
 .hympin:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
 body .hymnsheet .hymrtop button.hymrpin{width:38px;padding:0;display:grid;place-items:center}
 body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
+.saysheet .saycard .saydyttl{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.saysheet .saycard .saydyttl .saydyd{color:var(--gold);font-weight:800}
+.saysheet .saycard .saydyttl .saydyt{color:#F3E9D2;font-weight:700}
 </style>
 </head>
 <body><div id="appbg" aria-hidden="true"></div>
@@ -6468,7 +6471,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       <div class="pop">
         <button type="button" id="ghSyncBtn">☁️ GitHub 자동 저장</button>
         <button type="button" id="openSayBtn">💬 믿음의 한 마디</button>
-        <button type="button" id="openVerseBtn">📖 짧은 말씀 한 구절</button><button type="button" id="openGraceBtn">🌿 주님의 은혜</button><button type="button" id="openSceneBtn"><svg class="scnico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="16.5" cy="7.5" r="3.2" fill="#F08A5D"/><path d="M1.5 20 L8.5 10.5 L13 16.2 L15.6 13 L22.5 20 Z" fill="#4B5A82" stroke="#4B5A82" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.5 10.5 L10.6 13.3 L9.4 13.9 L8.5 12.9 L7.4 14 L6.6 13.2 Z" fill="#fff" opacity=".85"/></svg> 장면 묵상</button><button type="button" id="hymnBtn">🎵 찬양·찬송</button><button type="button" id="calBtn">🗓️ 달력</button>
+        <button type="button" id="openVerseBtn">📖 짧은 말씀 한 구절</button><button type="button" id="openGraceBtn">🌿 주님의 은혜</button><button type="button" id="openSceneBtn"><svg class="scnico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="16.5" cy="7.5" r="3.2" fill="#F08A5D"/><path d="M1.5 20 L8.5 10.5 L13 16.2 L15.6 13 L22.5 20 Z" fill="#4B5A82" stroke="#4B5A82" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.5 10.5 L10.6 13.3 L9.4 13.9 L8.5 12.9 L7.4 14 L6.6 13.2 Z" fill="#fff" opacity=".85"/></svg> 장면 묵상</button><button type="button" id="openDiaryBtn">📔 영성일기</button><button type="button" id="hymnBtn">🎵 찬양·찬송</button><button type="button" id="calBtn">🗓️ 달력</button>
         <button type="button" id="medqBtn">📝 나의 묵상 질문</button>
         <button type="button" id="rvAllBtn">🔁 오늘 복습</button>
         <button type="button" id="weekBtn">📅 한 주 돌아보기</button>
@@ -8059,8 +8062,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       });
     }
     if(sh.length){   // 💬 한 마디·🌿 은혜·📖 짧은 말씀·🌄 장면 묵상 — 종류별로 따로, 맨 위 가까이 (2026-11-14 사용자 요청: 장면 묵상 글도 찾기에)
-      [["m","⛰️","장면 묵상","var(--orange)"],["g","🌿","주님의 은혜","var(--green)"],["v","📖","짧은 말씀","var(--sky)"],["s","💬","믿음의 한 마디","var(--gold)"]].forEach(function(k){
-        var arr=sh.filter(function(x){return (x.hv?"v":x.sc?"m":x.gr?"g":"s")===k[0]}); if(!arr.length)return;
+      [["d","📔","영성일기","var(--gold)"],["m","⛰️","장면 묵상","var(--orange)"],["g","🌿","주님의 은혜","var(--green)"],["v","📖","짧은 말씀","var(--sky)"],["s","💬","믿음의 한 마디","var(--gold)"]].forEach(function(k){
+        var arr=sh.filter(function(x){return (x.hv?"v":x.sc?"m":x.dy?"d":x.gr?"g":"s")===k[0]}); if(!arr.length)return;
         var lsq=col(k[1],k[2],arr.length);
         arr.forEach(function(x){
           var b=document.createElement("button"); b.type="button"; b.className="dlfr"; b.dataset.say=k[0]; b.dataset.sid=x.id;
@@ -11315,7 +11318,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         if(ST.tapT){clearTimeout(ST.tapT); ST.tapT=0; sayInlineEdit(sayb); return}   // 두 번 누르면 고치기 (2026-11-01 사용자 요청)
         ST.tapT=setTimeout(function(){ST.tapT=0; if(ST.edit)return;   /* 누르면 그 메뉴(한 마디·짧은 말씀·은혜·장면)를 열고 이 카드로 굴려 반짝 (2026-12-05 사용자 요청) */
           var sid=ST.id, it=null; try{it=sid&&sayData().items.find(function(y){return y.id===sid})}catch(err){}
-          var md=it?(it.hv?"v":it.sc?"m":it.gr?"g":"s"):"s"; openSay(null,md);
+          var md=it?(it.hv?"v":it.sc?"m":it.dy?"d":it.gr?"g":"s"):"s"; openSay(null,md);
           if(sid)setTimeout(function(){var sc=document.querySelector('.saysheet .saycard[data-id="'+sid+'"]'); if(!sc)return; sc.scrollIntoView({block:"center"}); sc.classList.remove("sayfound"); void sc.offsetWidth; sc.classList.add("sayfound")},180)},300); return}
       openSay();return}
     if(Date.now()-tsSwipeAt<450)return;   // 옆으로 민 끝에 생기는 누름은 무시
@@ -15836,7 +15839,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       var TH=0; ccs.forEach(function(cc,i){TH+=cc.height/sc-(i<ccs.length-1?(cc._mar||mar):0)});   /* 카드마다 제 여백만큼만 겹침 — 18px씩 겹쳐 앞 카드 아래 모서리·테두리를 덮던 것 (2026-12-11 사용자 요청) */
       var CW=0; ccs.forEach(function(cc){CW=Math.max(CW,cc.width)}); var one=document.createElement("canvas"); one.width=CW; one.height=Math.round(TH*sc); var og=one.getContext("2d"); og.fillStyle="#15131A"; og.fillRect(0,0,one.width,one.height);
       var yy=0; ccs.forEach(function(cc){og.drawImage(cc,Math.round((CW-cc.width)/2),Math.round(yy*sc)); yy+=cc.height/sc-(cc._mar||mar)});
-      var kd=sayMode==="v"?"짧은말씀":sayMode==="g"?"주님의은혜":sayMode==="m"?"장면묵상":"믿음의한마디", dd=new Date();
+      var kd=sayMode==="v"?"짧은말씀":sayMode==="g"?"주님의은혜":sayMode==="m"?"장면묵상":sayMode==="d"?"영성일기":"믿음의한마디", dd=new Date();
       srmShotsSave([srmPngFile(one,kd+"-"+(dd.getMonth()+1)+"월"+dd.getDate()+"일-"+ccs.length+"장.png")],kd.replace(/(믿음의|주님의|짧은|장면)/,"$1 ")); return;
     }
     function newPage(){var c=document.createElement("canvas"); c.width=W*sc; c.height=H*sc; var g=c.getContext("2d"); g.fillStyle="#15131A"; g.fillRect(0,0,c.width,c.height); cur={c:c,g:g,y:top,n:0}; pages.push(cur)}
@@ -15850,7 +15853,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       cur.g.drawImage(cc,Math.round((W*sc-cc.width)/2),Math.round(cur.y*sc)); cur.y+=ch-(cc._mar||mar); cur.n++;   // 다음 카드는 여백 하나만 띄우고 바로 아래
     });
     if(!pages.length){toast("그림을 만들지 못했어요");return}
-    var kind=sayMode==="v"?"짧은말씀":sayMode==="g"?"주님의은혜":sayMode==="m"?"장면묵상":"믿음의한마디", d=new Date(), stamp=(d.getMonth()+1)+"월"+d.getDate()+"일";
+    var kind=sayMode==="v"?"짧은말씀":sayMode==="g"?"주님의은혜":sayMode==="m"?"장면묵상":sayMode==="d"?"영성일기":"믿음의한마디", d=new Date(), stamp=(d.getMonth()+1)+"월"+d.getDate()+"일";
     var files=pages.map(function(p,i){return srmPngFile(p.c,kind+"-"+stamp+"-"+(i+1)+".png")});
     toast("📷 카드 "+cards.length+"장 → 그림 "+files.length+"장");
     srmShotsSave(files,kind.replace(/(믿음의|주님의|짧은|장면)/,"$1 "));
@@ -19427,7 +19430,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   var sayMode="s";
   function openSay(focus,mode){ try{abgPreload()}catch(e){}
     sayFocusId="";
-    sayMode=mode==="v"?"v":mode==="g"?"g":mode==="m"?"m":"s";
+    sayMode=mode==="v"?"v":mode==="g"?"g":mode==="m"?"m":mode==="d"?"d":"s";
     if(!say){
       say=document.createElement("div"); say.className="daily saysheet"; say.setAttribute("role","dialog"); say.setAttribute("aria-modal","true"); say.hidden=true;
       say.innerHTML='<div class="dlbar"><b class="dltitle">💬 믿음의 한 마디</b><button type="button" class="dlclose saysbtn" aria-label="찾기" title="찾기">🔍</button><button type="button" class="dlclose sayshotall" aria-label="카드 여러 장을 화면 크기 그림으로 저장" title="카드 여러 장 그림으로 저장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5a2 2 0 0 1 2-2h2.2l1.4-2h4.8l1.4 2H18a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.6" r="3.4"/></svg></button><button type="button" class="dlclose sayfoldtop" hidden aria-label="모두 접기"></button><button type="button" class="dlclose saylock"></button><button type="button" class="dlclose sayadd">+ 한 마디 담기</button><button type="button" class="dlclose sayclose" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
@@ -19458,7 +19461,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       sayDragInit();
       say.querySelector(".saybox").addEventListener("paste",function(e){
         var ta=e.target; if(!ta.classList||!ta.classList.contains("sayt"))return;
-        if(sayMode==="g"||sayMode==="m"||ta.value.trim())return;   // 은혜(말한 분 칸 없음)·이미 적은 글이 있으면 붙여넣은 그대로 — 예전엔 빈 줄이 다 사라지고 마지막 줄이 빠졌음 (2026-11-07 사용자 요청)
+        if(sayMode==="g"||sayMode==="m"||sayMode==="d"||ta.value.trim())return;   // 은혜(말한 분 칸 없음)·이미 적은 글이 있으면 붙여넣은 그대로 — 예전엔 빈 줄이 다 사라지고 마지막 줄이 빠졌음 (2026-11-07 사용자 요청)
         var txt=(e.clipboardData||window.clipboardData).getData("text"); if(!txt||!/[-–—]/.test(txt))return;
         var sp=saySplit(txt); if(!sp.who)return;
         e.preventDefault(); ta.value=sp.t;
@@ -19468,9 +19471,9 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       document.addEventListener("keydown",function(e){if(e.key==="Escape"&&say&&!say.hidden)closeSay()});
     }
     sayAutoSave(); sayEdit=focus==="new"?"new":""; sayQ=""; say.querySelector(".saysearch").value=""; sayFindOn=false; say.classList.remove("sayfinding"); say.querySelector(".saysbtn").classList.remove("on");
-    say.classList.toggle("saygr",sayMode==="g"||sayMode==="m");   // 은혜 제목이 길어 글자를 조금 작게 (2026-11-07)
-    say.querySelector(".dltitle").innerHTML=sayMode==="v"?"📖 짧은 말씀 한 구절":sayMode==="g"?"🌿 주님의 은혜":sayMode==="m"?'<svg class="scnico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="16.5" cy="7.5" r="3.2" fill="#F08A5D"/><path d="M1.5 20 L8.5 10.5 L13 16.2 L15.6 13 L22.5 20 Z" fill="#4B5A82" stroke="#4B5A82" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.5 10.5 L10.6 13.3 L9.4 13.9 L8.5 12.9 L7.4 14 L6.6 13.2 Z" fill="#fff" opacity=".85"/></svg> 장면 묵상':"💬 믿음의 한 마디";
-    var sab=say.querySelector(".sayadd"); sab.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'; sab.setAttribute("aria-label",sayMode==="v"?"말씀 담기":sayMode==="g"?"은혜 기록":sayMode==="m"?"장면 담기":"한 마디 담기"); sab.title=sayMode==="v"?"말씀 담기":sayMode==="g"?"은혜 기록":sayMode==="m"?"장면 담기":"한 마디 담기";   // 맨 위 동그라미는 글자 없이 그림만 (2026-11-15 사용자 요청)
+    say.classList.toggle("saygr",sayMode==="g"||sayMode==="m"||sayMode==="d"); say.classList.toggle("saydy",sayMode==="d");   // 은혜 제목이 길어 글자를 조금 작게 (2026-11-07)
+    say.querySelector(".dltitle").innerHTML=sayMode==="v"?"📖 짧은 말씀 한 구절":sayMode==="g"?"🌿 주님의 은혜":sayMode==="d"?"📔 영성일기":sayMode==="m"?'<svg class="scnico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="16.5" cy="7.5" r="3.2" fill="#F08A5D"/><path d="M1.5 20 L8.5 10.5 L13 16.2 L15.6 13 L22.5 20 Z" fill="#4B5A82" stroke="#4B5A82" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.5 10.5 L10.6 13.3 L9.4 13.9 L8.5 12.9 L7.4 14 L6.6 13.2 Z" fill="#fff" opacity=".85"/></svg> 장면 묵상':"💬 믿음의 한 마디";
+    var sab=say.querySelector(".sayadd"); sab.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'; sab.setAttribute("aria-label",sayMode==="v"?"말씀 담기":sayMode==="g"?"은혜 기록":sayMode==="d"?"일기 쓰기":sayMode==="m"?"장면 담기":"한 마디 담기"); sab.title=sayMode==="v"?"말씀 담기":sayMode==="g"?"은혜 기록":sayMode==="d"?"일기 쓰기":sayMode==="m"?"장면 담기":"한 마디 담기";   // 맨 위 동그라미는 글자 없이 그림만 (2026-11-15 사용자 요청)
     say.hidden=false; document.body.style.overflow="hidden"; $("fab").hidden=true;
     drawSay();
     say.scrollTop=0; say.querySelectorAll("*").forEach(function(el){if(el.scrollTop)el.scrollTop=0});   // 열 때마다 목록 맨 위부터 (2026-11-15 사용자 요청: 닫기 전 보던 자리로 가던 것)
@@ -19579,7 +19582,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       var cur=sayEdit==="new"?{t:"",who:"",topic:"",note:""}:(o.items.filter(function(x){return x.id===sayEdit})[0]||{t:"",who:"",topic:"",note:""});
       if(keep)cur={t:keep.t,who:keep.who,topic:keep.topic,note:keep.note,hv:cur.hv};
       var ta=document.createElement("textarea"); ta.className="sayt"; ta.maxLength=20000;   /* 예전 600자 — 긴 대언기도를 붙이면 중간에서 잘렸음 (2026-11-07 사용자 요청) */ ta.value=cur.t||"";
-      ta.placeholder=sayMode==="m"?"말씀 속 장면으로 들어가 보세요\n· 무엇이 보이나요 · 무슨 소리가 들리나요\n· 나는 어디에 서 있나요\n· 예수님이 내게 하시는 말씀":sayMode==="v"?"짧은 말씀 한 구절 (예: 악에게 지지 말고 선으로 악을 이기라)":sayMode==="g"?"받은 은혜를 적어 보세요 (예: 오늘 기도 중에 마음이 평안해졌다)":"한 마디를 적어 보세요 (복사해 온 \u201c… -하용조 목사님-\u201d 를 붙여넣어도 돼요)";
+      ta.placeholder=sayMode==="d"?"오늘의 영성일기를 적어 보세요\n· 오늘 붙든 말씀\n· 말씀 속에서 받은 은혜와 깨달음\n· 하나님께 드리는 고백과 기도\n· 오늘 살아 낼 한 걸음":sayMode==="m"?"말씀 속 장면으로 들어가 보세요\n· 무엇이 보이나요 · 무슨 소리가 들리나요\n· 나는 어디에 서 있나요\n· 예수님이 내게 하시는 말씀":sayMode==="v"?"짧은 말씀 한 구절 (예: 악에게 지지 말고 선으로 악을 이기라)":sayMode==="g"?"받은 은혜를 적어 보세요 (예: 오늘 기도 중에 마음이 평안해졌다)":"한 마디를 적어 보세요 (복사해 온 \u201c… -하용조 목사님-\u201d 를 붙여넣어도 돼요)";
       ta.setAttribute("aria-label","한 마디"); form.appendChild(ta);
       if(!form._autoIn){form._autoIn=1; form.addEventListener("input",function(){if(sayEdit&&sayEdit!=="new"){clearTimeout(sayAutoT); sayAutoT=setTimeout(sayAutoSave,800)}})}   // 적는 대로 0.8초 뒤 저장
       if(sayMode!=="v")sayLineEditor(form,ta);   // ✍ 고치기도 읽기와 똑같은 줄 칸·줄바꿈·절 번호 들여쓰기로 (2026-11-14 사용자 요청)
@@ -19599,10 +19602,10 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       ta.addEventListener("focus",function(){[150,400,800].forEach(function(d){setTimeout(sayFit,d)})});
       ta.addEventListener("focus",function(){setTimeout(function(){if(form.classList.contains("saymall")||ta.selectionEnd!==ta.selectionStart||Date.now()-mselAt<1500)return; var rw=form.querySelector(".sayrow2:last-of-type")||form; try{rw.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}},350)});   // 키보드가 올라오면 아래 단추 줄까지 보이게
       var row=document.createElement("div"); row.className="sayrow2";
-      var wi=document.createElement("input"); wi.className="field saywho"; wi.maxLength=24; wi.value=cur.who||""; wi.placeholder=sayMode==="m"?"본문 (예: 요한복음 6:1-15)":sayMode==="v"?"구절 (예: 로마서 12:21)":sayMode==="g"?"어디서·누구에게 (예: 주일 예배)":"말한 분 (예: 하용조 목사님)"; wi.setAttribute("aria-label","말한 분");
-      var ti=document.createElement("input"); ti.className="field saytopic"; ti.maxLength=sayMode==="m"?40:16; ti.value=cur.topic||""; ti.placeholder=sayMode==="m"?"제목 (선택)":"주제 (선택)"; ti.setAttribute("aria-label","주제");
+      var wi=document.createElement("input"); wi.className="field saywho"; wi.maxLength=24; wi.value=cur.who||""; wi.placeholder=sayMode==="d"?"오늘 말씀 (선택, 예: 시편 23:1)":sayMode==="m"?"본문 (예: 요한복음 6:1-15)":sayMode==="v"?"구절 (예: 로마서 12:21)":sayMode==="g"?"어디서·누구에게 (예: 주일 예배)":"말한 분 (예: 하용조 목사님)"; wi.setAttribute("aria-label","말한 분");
+      var ti=document.createElement("input"); ti.className="field saytopic"; ti.maxLength=(sayMode==="m"||sayMode==="d")?40:16; ti.value=cur.topic||""; ti.placeholder=sayMode==="d"?"제목 (선택 · 비우면 날짜)":sayMode==="m"?"제목 (선택)":"주제 (선택)"; ti.setAttribute("aria-label","주제");
       row.appendChild(wi); row.appendChild(ti); form.appendChild(row);
-      if(sayMode==="v"||sayMode==="m"){   // 📋 "(요한복음 6장 / 개역개정)\n33. …"을 붙이면 구절 칸을 저절로 채우고 머리 줄·절 번호는 말씀에서 뺌 (2026-11-20 사용자 요청)
+      if(sayMode==="v"||sayMode==="m"||sayMode==="d"){   // 📋 "(요한복음 6장 / 개역개정)\n33. …"을 붙이면 구절 칸을 저절로 채우고 머리 줄·절 번호는 말씀에서 뺌 (2026-11-20 사용자 요청)
         var refFill=function(){
           var cw=wi.value.trim(); if(cw&&cw!==wi._auto)return;
           var d=refDetect(ta.value); if(!d)return;
@@ -19615,7 +19618,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         ta.addEventListener("input",refFill); ta.addEventListener("paste",function(){setTimeout(refFill,0)}); setTimeout(refFill,0);
       }
       if(sayMode==="g")row.hidden=true;   // 은혜: 어디서·누구에게·주제 칸 숨김 (2026-11-07 사용자 요청, 값은 그대로 둠)
-      if(sayMode==="v"||sayMode==="m")form.insertBefore(bookPicker(wi),row);
+      if(sayMode==="v"||sayMode==="m"||sayMode==="d")form.insertBefore(bookPicker(wi),row);
       var hvl=document.createElement("label"); hvl.className="sayhvl";
       hvl.innerHTML='<input type="checkbox" class="sayhv"><span>⏰ 짧은 말씀 — 10분마다(12:00, 12:10 …) 나와요. 담은 뒤 ⏰를 눌러 시각을 정하면 매일 그 시각에 나와요. 말한 분 칸에 구절(예: 로마서 12:21)을 적어 주세요</span>';
       hvl.querySelector("input").checked=sayMode==="v"; hvl.hidden=true; form.appendChild(hvl);
@@ -19644,7 +19647,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     }
     if(keep&&keep.focus){var nt=form.querySelector(".sayt"); if(nt){try{nt.focus({preventScroll:true}); nt.setSelectionRange(keep.ss,keep.se)}catch(e){}}}
     list.textContent=""; sayFocusOff();
-    var items=sayOrdered(o).filter(function(x){return sayMode==="v"?!!x.hv:sayMode==="m"?(!x.hv&&!!x.sc):sayMode==="g"?(!x.hv&&!!x.gr&&!x.sc):(!x.hv&&!x.gr)});   // 🌄 장면 묵상(sc:1, gr:1도 붙어 한 마디 돌림에서 빠짐)은 따로   // 🌿 나의 은혜(gr:1)는 따로
+    var items=sayOrdered(o).filter(function(x){return sayMode==="v"?!!x.hv:sayMode==="m"?(!x.hv&&!!x.sc):sayMode==="d"?(!x.hv&&!!x.dy):sayMode==="g"?(!x.hv&&!!x.gr&&!x.sc&&!x.dy):(!x.hv&&!x.gr)});   // 📔 영성일기(dy:1, gr:1)도 따로 (2026-12-11)   // 🌄 장면 묵상(sc:1, gr:1도 붙어 한 마디 돌림에서 빠짐)은 따로   // 🌿 나의 은혜(gr:1)는 따로
     var lb=say.querySelector(".saylock"); lb.innerHTML='<svg class="saylkpin" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4H6l4-4z"/><path d="M12 13v8"/></svg><span class="sayhidem"> 고정 '+(sayLocked?"ON":"OFF")+'</span>'; lb.setAttribute("aria-label",sayLocked?"고정 켜짐":"고정 꺼짐"); lb.classList.toggle("on",sayLocked); lb.setAttribute("aria-pressed",String(sayLocked)); lb.title=sayLocked?"끄면 카드를 끌어서 옮길 수 있어요":"켜면 카드가 움직이지 않아요";
     list.classList.toggle("saylocked",sayLocked||!!sayQ);
     if(sayQ){
@@ -19653,7 +19656,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     }
     if(!items.length&&!sayEdit){
       var em=document.createElement("p"); em.className="sayempty";
-      em.textContent=sayMode==="m"?"아직 담은 장면 묵상이 없어요. 위 [+ 장면 담기]로 말씀 속 장면을 떠올리며 적어 보세요.":sayMode==="g"?"아직 기록한 은혜가 없어요. 위 [+ 기록]으로 하나님께 받은 은혜를 적어 두세요.":sayMode==="v"?"아직 담은 말씀이 없어요. 위 [+ 말씀 담기]로 짧은 말씀 한 구절을 적어 두세요. 10분마다(00·10·20…분) 칸반 맨 아래 줄에 나와요.":"아직 담은 한 마디가 없어요. 위 [+ 한 마디 담기]로 마음에 남는 말을 적어 두세요.";
+      em.textContent=sayMode==="d"?"아직 쓴 영성일기가 없어요. 위 [＋]로 오늘 말씀과 받은 은혜, 기도를 적어 보세요.":sayMode==="m"?"아직 담은 장면 묵상이 없어요. 위 [+ 장면 담기]로 말씀 속 장면을 떠올리며 적어 보세요.":sayMode==="g"?"아직 기록한 은혜가 없어요. 위 [+ 기록]으로 하나님께 받은 은혜를 적어 두세요.":sayMode==="v"?"아직 담은 말씀이 없어요. 위 [+ 말씀 담기]로 짧은 말씀 한 구절을 적어 두세요. 10분마다(00·10·20…분) 칸반 맨 아래 줄에 나와요.":"아직 담은 한 마디가 없어요. 위 [+ 한 마디 담기]로 마음에 남는 말을 적어 두세요.";
       list.appendChild(em); sayTrashDraw(list); return;
     }
     // ▴▾ 모두 접기·펼치기 (2026-11-07 사용자 요청)
@@ -19679,7 +19682,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       if(sayBack[x.id]){
         c.classList.add("sayback");
         var bh=document.createElement("div"); bh.className="saybkh";
-        bh.innerHTML='<b>'+(sayMode==="g"?"💡 은혜 위에 은혜":sayMode==="m"?"💡 이 장면에서 받은 것":"💡 이 말을 이렇게 활용해요")+'</b><button type="button" class="saybtn saybkx" data-act="front">← 앞면</button>'; c.appendChild(bh);
+        bh.innerHTML='<b>'+(sayMode==="g"?"💡 은혜 위에 은혜":sayMode==="d"?"💡 돌아보며 더한 생각":sayMode==="m"?"💡 이 장면에서 받은 것":"💡 이 말을 이렇게 활용해요")+'</b><button type="button" class="saybtn saybkx" data-act="front">← 앞면</button>'; c.appendChild(bh);
         var bq=document.createElement("p"); bq.className="saybkq"; bq.textContent=String(x.t||"").replace(/\s+/g," "); c.appendChild(bq);
         if(x.use&&sayUseEd!==x.id){var uv=document.createElement("p"); uv.className="sayusev"; uv.textContent=x.use; c.appendChild(uv); if(sayQ)srmMarkIn(uv,sayQ.split(/\s+/))}
         else{var ut=document.createElement("textarea"); ut.className="sayuse"; ut.dataset.id=x.id; ut.maxLength=3000; ut.rows=4; ut.value=x.use||""; ut.placeholder="이 말을 내 삶에 어떻게 활용하면 좋을까요?\n(예: 아내에게, 친구에게, 일터에서…)"; c.appendChild(ut)}
@@ -19702,10 +19705,11 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       }
       // '💡 활용' 표시는 지움 (2026-11-14 사용자 요청)
       var f=document.createElement("div"); f.className="sayf";
-      if(x.who&&!x.sc){var w=document.createElement("b"); w.textContent="— "+x.who; f.appendChild(w)}   // 🌄 장면 묵상은 본문 줄을 안 보임 (2026-11-14 사용자 요청)
+      if(x.who&&!x.sc){var w=document.createElement("b"); w.textContent="— "+x.who; f.appendChild(w)}
+      if(x.dy){var dda=new Date(+x.dd||parseInt(String(x.id).slice(1),36)||+x.at), ddt=document.createElement("div"); ddt.className="sayscttl saydyttl"; ddt.innerHTML='<span class="saydyd"></span>'; ddt.firstChild.textContent=(dda.getMonth()+1)+"월 "+dda.getDate()+"일 ("+"일월화수목금토"[dda.getDay()]+")"+(dda.getFullYear()!==new Date().getFullYear()?" · "+dda.getFullYear():""); if(x.topic){var dtt=document.createElement("span"); dtt.className="saydyt"; dtt.textContent=x.topic; ddt.appendChild(dtt)} c.insertBefore(ddt,c.firstChild)}   // 📔 영성일기: 카드 맨 위에 쓴 날짜(+제목) (2026-12-11 사용자 요청)   // 🌄 장면 묵상은 본문 줄을 안 보임 (2026-11-14 사용자 요청)
       if(x.topic&&x.sc){var sct=document.createElement("div"); sct.className="sayscttl"; sct.textContent=x.topic; c.insertBefore(sct,c.firstChild)}   // 🌄 장면 묵상: 주제 칸 = 제목, 카드 맨 위에 (2026-11-14 사용자 요청)
-      else if(x.topic){var tp=document.createElement("span"); tp.className="saytag"; tp.textContent="#"+x.topic; f.appendChild(tp)}
-      if(cth&&!x.sc){var thb=document.createElement("span"); thb.className="saythm"; thb.textContent=cth.n; f.appendChild(thb)}
+      else if(x.topic&&!x.dy){var tp=document.createElement("span"); tp.className="saytag"; tp.textContent="#"+x.topic; f.appendChild(tp)}
+      if(cth&&!x.sc&&!x.dy){var thb=document.createElement("span"); thb.className="saythm"; thb.textContent=cth.n; f.appendChild(thb)}
       if(x.hv){   // ⏰ 누르면 시계가 떠서 나올 시각을 정함 (비우면 10분마다)
         var hvt=document.createElement("label"); hvt.className="saytag sayhvtag"+(x.tm?" set":""); hvt.title="눌러서 이 말씀이 나올 시각 정하기";
         var hs=document.createElement("span"); hs.textContent=x.tm?"⏰ 매일 "+x.tm:"⏰ 10분마다"; hvt.appendChild(hs);
@@ -19731,7 +19735,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   function sayTrash(){try{var a=JSON.parse(localStorage.getItem(SAY_TRASH)||"[]"); return Array.isArray(a)?a.filter(function(t){return t&&t.x&&t.x.id&&Date.now()-t.at<60*864e5}):[]}catch(e){return []}}
   function sayTrashSet(a){try{localStorage.setItem(SAY_TRASH,JSON.stringify(a.slice(0,60)))}catch(e){}}
   function sayTrashDraw(list){
-    if((sayMode!=="g"&&sayMode!=="v"&&sayMode!=="m"&&sayMode!=="s")||sayQ)return; var tr=sayTrash().filter(function(t){return sayMode==="v"?!!t.x.hv:sayMode==="m"?(!!t.x.sc&&!t.x.hv):sayMode==="s"?(!t.x.gr&&!t.x.hv&&!t.x.sc):(!!t.x.gr&&!t.x.hv&&!t.x.sc)}); if(!tr.length)return;
+    if((sayMode!=="g"&&sayMode!=="v"&&sayMode!=="m"&&sayMode!=="d"&&sayMode!=="s")||sayQ)return; var tr=sayTrash().filter(function(t){return sayMode==="v"?!!t.x.hv:sayMode==="m"?(!!t.x.sc&&!t.x.hv):sayMode==="d"?(!!t.x.dy&&!t.x.hv):sayMode==="s"?(!t.x.gr&&!t.x.hv&&!t.x.sc):(!!t.x.gr&&!t.x.hv&&!t.x.sc&&!t.x.dy)}); if(!tr.length)return;
     var tb=document.createElement("div"); tb.className="srmtrash saytrash";
     var th=document.createElement("button"); th.type="button"; th.className="srmtrashh"; th.dataset.act="trash"; th.textContent="🗑 지운 것 "+tr.length+"개 "+(sayTrashOpen?"▴":"▾"); tb.appendChild(th);
     if(sayTrashOpen)tr.forEach(function(t){var r=document.createElement("div"); r.className="srmtrow";
@@ -20143,7 +20147,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     function sayPaged(c){var q=c&&c.querySelector(".saylines"); return !!(q&&q._pgGo)}   // 쪽이 여러 장인 카드
     // 쪽이 있는 카드는 밀어서 지우지 않는다 — 미는 건 쪽 넘김이다 (2026-11-25 사용자 요청: 펼친 카드를 밀면 지워졌음)
     function swOpenLong(c){return c&&!sayFold[c.dataset.id]&&!c.classList.contains("sayshort")&&!sayBack[c.dataset.id]}   // 펼친 긴 카드: 오른쪽으로 밀면 지우지 않고 접어서 목록으로 (2026-11-26 사용자 요청)
-    function swDelOK(c){return (sayMode==="g"||sayMode==="v"||sayMode==="m"||sayMode==="s")&&c&&!swOpenLong(c)&&!sayBack[c.dataset.id]&&!sayEdit&&!sayDrag&&!sayPaged(c)}
+    function swDelOK(c){return (sayMode==="g"||sayMode==="v"||sayMode==="m"||sayMode==="d"||sayMode==="s")&&c&&!swOpenLong(c)&&!sayBack[c.dataset.id]&&!sayEdit&&!sayDrag&&!sayPaged(c)}
     function sayFoldToList(id){   // 첫 쪽에서 더 밀면: 카드를 접고 목록으로
       sayFold[id]=1; if(sayFocusId===id){sayFocusId=""; sayFoldBack(id)}
       try{localStorage.setItem("bible-say-fold",JSON.stringify(sayFold))}catch(err){}
@@ -20284,12 +20288,12 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       var t=say.querySelector(".sayt").value.trim();
       if(!t){toast("한 마디를 적어 주세요");return}
       var o=sayData(), who=say.querySelector(".saywho").value.trim(), tp=say.querySelector(".saytopic").value.trim(), nt=say.querySelector(".saynote").value, hv=say.querySelector(".sayhv").checked?1:0;
-      if(sayEdit==="new"){var nit={id:"s"+Date.now().toString(36),t:t,who:who,topic:tp,note:nt,hv:hv,at:Date.now()}; if((sayMode==="g"||sayMode==="m")&&!hv)nit.gr=1; if(sayMode==="m"&&!hv)nit.sc=1; o.items.unshift(nit)}
+      if(sayEdit==="new"){var nit={id:"s"+Date.now().toString(36),t:t,who:who,topic:tp,note:nt,hv:hv,at:Date.now()}; if((sayMode==="g"||sayMode==="m"||sayMode==="d")&&!hv)nit.gr=1; if(sayMode==="m"&&!hv)nit.sc=1; if(sayMode==="d"&&!hv){nit.dy=1; nit.dd=Date.now()} o.items.unshift(nit)}
       else{
         var it=o.items.filter(function(x){return x.id===sayEdit})[0];
         if(it){it.t=t;it.who=who;it.topic=tp;it.note=nt;it.hv=hv;it.at=Math.max(Date.now(),(+it.at||0)+1)} clearTimeout(sayAutoT);
       }
-      saveSay(o); sayEdit=""; drawSay(); renderReviewBar(); toast(sayMode==="g"?"기록했어요 🌿":sayMode==="m"?"담았어요 🌄":"담았어요 💬");
+      saveSay(o); sayEdit=""; drawSay(); renderReviewBar(); toast(sayMode==="g"?"기록했어요 🌿":sayMode==="d"?"일기를 적었어요 📔":sayMode==="m"?"담았어요 🌄":"담았어요 💬");
       return;
     }
     if(act==="edit"){sayEdit=id;drawSay();var ta=say.querySelector(".sayt");if(ta)setTimeout(function(){ta.focus()},30);return}
@@ -21377,7 +21381,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   $("openVerseBtn").addEventListener("click",function(){try{$("topMenu").open=false}catch(e){}openSay(null,"v")});
   $("openGraceBtn").addEventListener("click",function(){try{$("topMenu").open=false}catch(e){}openSay(null,"g")});
   $("hymnBtn").addEventListener("click",function(){try{$("topMenu").open=false}catch(e){}openHymn()});   // 🎵 찬양·찬송 (2026-11-15 사용자 요청)
-  $("openSceneBtn").addEventListener("click",function(){try{$("topMenu").open=false}catch(e){}openSay(null,"m")});   // 🌄 장면 묵상: 한 마디 창 그대로, 항목 sc:1 (2026-11-14 사용자 요청)
+  $("openSceneBtn").addEventListener("click",function(){try{$("topMenu").open=false}catch(e){}openSay(null,"m")});
+  $("openDiaryBtn").addEventListener("click",function(){try{$("topMenu").open=false}catch(e){}openSay(null,"d")});   // 📔 영성일기: 한 마디 창 그대로, 항목 dy:1·gr:1 (2026-12-11 사용자 요청)   // 🌄 장면 묵상: 한 마디 창 그대로, 항목 sc:1 (2026-11-14 사용자 요청)
   /* ⋯ 메뉴의 "묵상 진도표"는 뺌 (2026-10-31 사용자 요청) — 카드 묵상 칸의 진도 단추로는 열림 */
   // 성경 통독표: 같은 로그인·같은 친구로 진도를 함께 봄 (통독표 맨 위 ← 버튼으로 돌아옴)
   $("openGraphBtn").addEventListener("click",function(){openGraph(null)});
@@ -25021,7 +25026,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   (function(){
     var SKIP={reorderBtn:1,ledgerBtn:1,foldAll:1,bibleTextBtn:1,openProgBtn:1,prayReadBtn:1};   // 📜 기도 모아 읽기는 🙏 기도 동그라미 하나로 합침 — 창 안 📜/🙏 단추로 오감 (2026-12-04 사용자 요청)   // 💰는 맨 위에 따로 있음, 📜 성경 본문 동그라미는 뺌(2026-11-20 사용자 요청), ✅ 실천 진도표 동그라미도 뺌(2026-11-26 사용자 요청)
     var ICON={openTongdokBtn:"📚",bibleTextBtn:"📜",ghSyncBtn:"📤",exportTxt:"📃",prayReadBtn:"📜"};   // 겹치는 그림은 바꿔서 구분 — 🙏 기도 모아 읽기는 🙏 기도와 겹쳐 두루마리 📜로 (2026-12-04 사용자 요청)
-    var COL={todoBtn:"#A8D8B0",sowBtn:"#F4B6C8",calBtn:"#C9B6F2",hymnBtn:"#F2C1D9",openSceneBtn:"#F6D9B8",sermonBtn:"#E3A6BC",icBtn:"#93C9A3",openSayBtn:"#A9B6E8",openVerseBtn:"#8FD0CC"}, PAL=["#E8C48F","#C9A8E8","#E8A98F","#B8D88F","#9FC3E8","#E8A0C8","#D8D08F","#8FD8B4","#C8B4A0","#A0B4D8"];
+    var COL={todoBtn:"#A8D8B0",sowBtn:"#F4B6C8",calBtn:"#C9B6F2",hymnBtn:"#F2C1D9",openSceneBtn:"#F6D9B8",openDiaryBtn:"#E6CFA4",sermonBtn:"#E3A6BC",icBtn:"#93C9A3",openSayBtn:"#A9B6E8",openVerseBtn:"#8FD0CC"}, PAL=["#E8C48F","#C9A8E8","#E8A98F","#B8D88F","#9FC3E8","#E8A0C8","#D8D08F","#8FD8B4","#C8B4A0","#A0B4D8"];
     var bar=$("addQuick")&&$("addQuick").parentElement, pop=document.querySelector("#topMenu .pop"); if(!bar||!pop)return;
     function qkOf(id){return bar.querySelector('.qk[data-for="'+id+'"]')}
     function colorOf(id){if(COL[id])return COL[id]; var h=0; for(var i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0; return PAL[h%PAL.length]}
@@ -25510,7 +25515,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       if(!nw){if(++tries<8)return setTimeout(look,30); return}
       var b=nw.getBoundingClientRect(); try{nw.animate([{transformOrigin:(ox-b.left)+"px "+(oy-b.top)+"px",transform:"scale(.4)",opacity:0},{transformOrigin:(ox-b.left)+"px "+(oy-b.top)+"px",transform:"scale(1)",opacity:1}],{duration:380,easing:"cubic-bezier(.2,.8,.25,1)"})}catch(_){}})();
   }
-  var CALT={note:["📖","말씀","#8FB8F0"],med:["✍️","묵상","#B7A0F0"],pray:["🙏","기도","#F0B07A"],ans:["🙌","응답","#F2C94C"],srm:["🎤","설교","#E3A6BC"],btx:["📜","본문","#C9A8E8"],say:["💬","한 마디","#A9B6E8"],grace:["🌿","은혜","#93D3A2"],scene:["🌄","장면","#F6C79A"],verse:["📖","짧은 말씀","#8FD0CC"],ic:["🙏","기도제목","#93C9A3"],p1:["🙏","한 줄 기도","#E8A0C8"],hym:["🎵","찬양","#F2C1D9"],mem:["🧠","암송","#B8E07A"],read:["📖","통독","#9AD3B8"],pil:["✍️","필사","#D9C08F"]};   /* 통독·필사 (2026-11-25 사용자 요청) */
+  var CALT={note:["📖","말씀","#8FB8F0"],med:["✍️","묵상","#B7A0F0"],pray:["🙏","기도","#F0B07A"],ans:["🙌","응답","#F2C94C"],srm:["🎤","설교","#E3A6BC"],btx:["📜","본문","#C9A8E8"],say:["💬","한 마디","#A9B6E8"],grace:["🌿","은혜","#93D3A2"],scene:["🌄","장면","#F6C79A"],diary:["📔","영성일기","#D9B98C"],verse:["📖","짧은 말씀","#8FD0CC"],ic:["🙏","기도제목","#93C9A3"],p1:["🙏","한 줄 기도","#E8A0C8"],hym:["🎵","찬양","#F2C1D9"],mem:["🧠","암송","#B8E07A"],read:["📖","통독","#9AD3B8"],pil:["✍️","필사","#D9C08F"]};   /* 통독·필사 (2026-11-25 사용자 요청) */
   var cal=null, calY=0, calM=0, calSel="", calIdx=null;
   // 달력의 기도 줄: 맨 위 공통 문구(빛이신 예수여 …)와 '전능하신…' 줄은 건너뛰고 그 다음 첫 문장 (2026-11-21 사용자 요청)
   var CAL_SKIP=(PRAY_TOP+"\n"+PRAY_TOP1C+"\n"+PRAY_TOP2C).split("\n").map(function(x){return x.trim()}).filter(Boolean);
@@ -25572,8 +25577,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         add(+x.at,"pray",r,tx,function(){openNoteFocus(n.id,"p")},"pray:"+x.id,ed); if(x.ans>1e12)add(+x.ans,"ans",r,tx,function(){openNoteFocus(n.id,"p")},"pray:"+x.id,ed)});
     })}catch(e){}
     try{srmData().items.forEach(function(x){var b=x.cat==="b"; add(x.d,b?"btx":"srm",x.title||x.ref||(b?"본문":"설교"),[x.title,x.who,x.ref].filter(Boolean).join(" · ")||calLine(x.body),function(){openSermon(b?"b":"s"); srmEdit=x.id; srmRead=true; srmResp=false; srmDraw()},"srm:"+x.id)})}catch(e){}
-    try{sayData().items.forEach(function(x){if(!x||!x.id||!String(x.t||"").trim())return; var k=x.hv?"verse":x.sc?"scene":x.gr?"grace":"say", md=x.hv?"v":x.sc?"m":x.gr?"g":"s";
-      add(+x.at,k,(k==="scene"&&x.topic)||calLine(x.t,12),calLine(x.t),function(){openSay(null,md); setTimeout(function(){var sc=document.querySelector('.saysheet .saycard[data-id="'+x.id+'"]'); if(!sc)return; sc.scrollIntoView({block:"center"}); sc.classList.remove("sayfound"); void sc.offsetWidth; sc.classList.add("sayfound")},180)},"say:"+x.id)})}catch(e){}
+    try{sayData().items.forEach(function(x){if(!x||!x.id||!String(x.t||"").trim())return; var k=x.hv?"verse":x.sc?"scene":x.dy?"diary":x.gr?"grace":"say", md=x.hv?"v":x.sc?"m":x.dy?"d":x.gr?"g":"s";
+      add(+(k==="diary"&&x.dd||x.at),k,((k==="scene"||k==="diary")&&x.topic)||calLine(x.t,12),calLine(x.t),function(){openSay(null,md); setTimeout(function(){var sc=document.querySelector('.saysheet .saycard[data-id="'+x.id+'"]'); if(!sc)return; sc.scrollIntoView({block:"center"}); sc.classList.remove("sayfound"); void sc.offsetWidth; sc.classList.add("sayfound")},180)},"say:"+x.id)})}catch(e){}
     try{icData().items.forEach(function(x){add(+x.at,"ic",x.name,x.name+(calPray(x.memo,30)?" · "+calPray(x.memo,30):""),function(){openIntercede()},"ic:"+x.id); if(x.ans>1e12)add(+x.ans,"ans",x.name,x.name,function(){openIntercede()})})}catch(e){}
     try{p1Data().items.forEach(function(x){if(!x.t.trim())return; add(+x.at,"p1",calPray(x.t,12),calPray(x.t),function(){openPrayRead()},"p1:"+x.id); if(x.ans>1e12)add(+x.ans,"ans",calLine(x.t,12),calLine(x.t),function(){openPrayRead()})})}catch(e){}
     try{hymData().items.forEach(function(x){var tt=(window.hymTT?hymTT(x.title):x.title); add(+x.at,"hym",tt||"찬양",(x.no?"찬송가 "+x.no+"장 · ":"")+(tt||""),function(){openHymn(x.id)},"hym:"+x.id)})}catch(e){}
