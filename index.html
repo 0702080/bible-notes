@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261211-icphr">
+<meta name="app-build" content="b20261211-shotcorner">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -15766,7 +15766,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     return c;
   }
   function sayShot(x,card,noSave){
-    if(card&&card.getBoundingClientRect().width&&!card.classList.contains("sayback")){try{var dc=domShot(card,{mar:9}); if(noSave)return dc; var kd0=x.hv?"짧은 말씀":"믿음의 한 마디", wh0=String(x.who||"").trim(); srmShotsSave([srmPngFile(dc,(wh0||kd0).replace(/[\\/:*?"<>|\s]+/g,"_")+".png")],wh0||kd0); return}catch(e){}}   /* 화면 카드 그대로 (2026-11-26) */
+    if(card&&card.getBoundingClientRect().width&&!card.classList.contains("sayback")){try{var dc=domShot(card,{mar:9}); dc._mar=9; if(noSave)return dc; var kd0=x.hv?"짧은 말씀":"믿음의 한 마디", wh0=String(x.who||"").trim(); srmShotsSave([srmPngFile(dc,(wh0||kd0).replace(/[\\/:*?"<>|\s]+/g,"_")+".png")],wh0||kd0); return}catch(e){}}   /* 화면 카드 그대로 (2026-11-26) */
     var W=380, sc=3, mar=18, padL=30, padR=26, padT=28, fs=20, lh=Math.round(fs*1.8), maxW=W-mar*2-padL-padR;
     var tEl=card&&(card.querySelector(".saylt")||card.querySelector(".sayq")), wEl=card&&card.querySelector(".sayf>b");
     var ff=getComputedStyle(tEl||document.body).fontFamily, tcol=tEl?getComputedStyle(tEl).color:"#F3E9D2";
@@ -15792,7 +15792,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     g.textBaseline="middle";
     rows.forEach(function(r,i){var y=mar+padT+i*lh+lh/2; r.forEach(function(k){g.font=fnt(k.b?"800":"400",fs); g.fillStyle=k.c?COL[k.c]:tcol; g.fillText(k.t,mar+padL+k.x,y)})});
     if(who){g.font=fnt("700",17); g.fillStyle=wEl?getComputedStyle(wEl).color:"#B79CFF"; var wt="— "+who; while(g.measureText(wt).width>maxW&&wt.length>3)wt=wt.slice(0,-2)+"…"; g.fillText(wt,mar+padL,mar+padT+rows.length*lh+14+footH/2-6)}
-    if(noSave)return c;
+    if(noSave){c._mar=mar; return c}
     var kind=x.hv?"짧은 말씀":"믿음의 한 마디";
     srmShotsSave([srmPngFile(c,(who||kind).replace(/[\\/:*?"<>|\s]+/g,"_")+".png")],who||kind);
   }
@@ -15833,9 +15833,9 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(pick){   /* 고른 카드는 길이와 상관없이 한 장에 위에서 아래로 */
       var ccs=[]; cards.forEach(function(el){var cc; try{cc=sayShot(by[el.dataset.id],el,true)}catch(e){cc=null} if(cc)ccs.push(cc)});
       if(!ccs.length){toast("그림을 만들지 못했어요");return}
-      var TH=0; ccs.forEach(function(cc,i){TH+=cc.height/sc-(i<ccs.length-1?mar:0)});
+      var TH=0; ccs.forEach(function(cc,i){TH+=cc.height/sc-(i<ccs.length-1?(cc._mar||mar):0)});   /* 카드마다 제 여백만큼만 겹침 — 18px씩 겹쳐 앞 카드 아래 모서리·테두리를 덮던 것 (2026-12-11 사용자 요청) */
       var CW=0; ccs.forEach(function(cc){CW=Math.max(CW,cc.width)}); var one=document.createElement("canvas"); one.width=CW; one.height=Math.round(TH*sc); var og=one.getContext("2d"); og.fillStyle="#15131A"; og.fillRect(0,0,one.width,one.height);
-      var yy=0; ccs.forEach(function(cc){og.drawImage(cc,Math.round((CW-cc.width)/2),Math.round(yy*sc)); yy+=cc.height/sc-mar});
+      var yy=0; ccs.forEach(function(cc){og.drawImage(cc,Math.round((CW-cc.width)/2),Math.round(yy*sc)); yy+=cc.height/sc-(cc._mar||mar)});
       var kd=sayMode==="v"?"짧은말씀":sayMode==="g"?"주님의은혜":sayMode==="m"?"장면묵상":"믿음의한마디", dd=new Date();
       srmShotsSave([srmPngFile(one,kd+"-"+(dd.getMonth()+1)+"월"+dd.getDate()+"일-"+ccs.length+"장.png")],kd.replace(/(믿음의|주님의|짧은|장면)/,"$1 ")); return;
     }
@@ -15847,7 +15847,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         newPage(); var k=H/ch, w2=W*k; cur.g.drawImage(cc,(W-w2)/2*sc,0,w2*sc,H*sc); cur.n=1; cur=null; return;
       }
       if(!cur||(cur.n&&cur.y+ch>H))newPage();
-      cur.g.drawImage(cc,0,cur.y*sc); cur.y+=ch-mar; cur.n++;   // 다음 카드는 여백 하나만 띄우고 바로 아래
+      cur.g.drawImage(cc,Math.round((W*sc-cc.width)/2),Math.round(cur.y*sc)); cur.y+=ch-(cc._mar||mar); cur.n++;   // 다음 카드는 여백 하나만 띄우고 바로 아래
     });
     if(!pages.length){toast("그림을 만들지 못했어요");return}
     var kind=sayMode==="v"?"짧은말씀":sayMode==="g"?"주님의은혜":sayMode==="m"?"장면묵상":"믿음의한마디", d=new Date(), stamp=(d.getMonth()+1)+"월"+d.getDate()+"일";
