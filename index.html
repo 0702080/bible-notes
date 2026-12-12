@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261212-icsay1">
+<meta name="app-build" content="b20261212-icsay2">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -27177,7 +27177,7 @@ document.addEventListener("scroll",function(){close()},true);})();
 /* 💬 🙏 기도 카드 기도문에서 몇 줄을 골라 믿음의 한 마디에 담기 (2026-12-12 사용자 요청): 기도문을 꾹 눌러 글자를 고르면(손잡이로 여러 줄) 화면 아래 '💬 한 마디에 담기' 단추 */
 (function(){
   var b=document.createElement("button"); b.type="button"; b.id="icSayBtn"; b.hidden=true; b.textContent="💬 한 마디에 담기"; document.body.appendChild(b);
-  var st=document.createElement("style"); st.textContent="#icSayBtn{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;height:44px;padding:0 20px;border-radius:22px;border:1px solid #8A6A28;font:inherit;font-size:15px;font-weight:700;color:#2A1F08;background:radial-gradient(circle at 35% 25%,#FFEFC2,#E8BE62 60%,#B88A2E)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 0 #6E521C,0 8px 18px rgba(0,0,0,.5)!important;white-space:nowrap;touch-action:manipulation}#icSayBtn[hidden]{display:none}#icSayBtn:active{transform:translateX(-50%) translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 0 #6E521C!important}";
+  var st=document.createElement("style"); st.textContent="#icSayBtn{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;height:44px;padding:0 20px;border-radius:22px;border:1px solid #8A6A28;font:inherit;font-size:15px;font-weight:700;color:#2A1F08;background:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.12) 46%,rgba(0,0,0,0) 54%,rgba(90,60,10,.18) 100%),linear-gradient(180deg,#FFE7A8,#E9B94E 55%,#C08E2C)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 -3px 0 rgba(120,80,15,.35),0 6px 0 #6E521C,0 7px 0 #4A360F,0 12px 22px rgba(0,0,0,.6)!important;text-shadow:0 1px 0 rgba(255,245,215,.7);white-space:nowrap;touch-action:manipulation}#icSayBtn[hidden]{display:none}#icSayBtn{transition:transform .08s,box-shadow .08s}#icSayBtn:active,#icSayBtn.prs{transform:translateX(-50%) translateY(5px);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(120,80,15,.3),0 1px 0 #6E521C,0 2px 0 #4A360F,0 4px 8px rgba(0,0,0,.5)!important}";
   document.head.appendChild(st);
   var last="", lastWho="", hideT=0;
   function inMemo(n){n=n&&(n.nodeType===1?n:n.parentNode); return n&&n.closest&&(n.closest(".icv .icp .icmemo")||n.closest("#icrd"))}
@@ -27192,8 +27192,9 @@ document.addEventListener("scroll",function(){close()},true);})();
   function go(){if(!last)return; if(window.sayAddText&&window.sayAddText(last,"")){if(typeof toast==="function")toast("💬 믿음의 한 마디에 담았어요"); try{navigator.vibrate&&navigator.vibrate([10,30,10])}catch(e){}}
     last=""; b.hidden=true; try{window.getSelection().removeAllRanges()}catch(e){}}
   b.addEventListener("mousedown",function(e){e.preventDefault()});
-  b.addEventListener("touchstart",function(e){e.preventDefault()},{passive:false});
-  b.addEventListener("touchend",function(e){e.preventDefault(); go()});
+  b.addEventListener("touchstart",function(e){e.preventDefault(); b.classList.add("prs")},{passive:false});
+  b.addEventListener("touchend",function(e){e.preventDefault(); setTimeout(function(){b.classList.remove("prs")},120); go()});
+  b.addEventListener("touchcancel",function(){b.classList.remove("prs")});
   b.addEventListener("click",go);
 })();
 </script>
