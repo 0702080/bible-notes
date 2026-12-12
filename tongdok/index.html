@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>성경 통독표</title>
-<meta name="app-build" content="td-20261211b">
+<meta name="app-build" content="td-20261212a">
 <script>
 /* 새 버전 확인: 브라우저가 예전 파일(최대 10분)을 쓰고 있으면 새 파일을 받아 한 번 새로고침 (2026-10-24, 고친 것이 바로 보이게) */
 (function(){try{
@@ -1158,11 +1158,48 @@ function friendChipsHTML(bi,F){
   return s+'</div>';
 }
 function bodyHTML(bi){
-  if(!cmpOn())return chipsHTML(bi)+roundCtl(bi);
+  if(!cmpOn())return chipsHTML(bi)+roundCtl(bi)+memoHTML(bi);
   var total=BOOKS[bi][1];
   return '<div class="who me-who">🙋 '+ME_LABEL+' <span>'+bookDone(bi)+' / '+total+'</span></div>'+chipsHTML(bi)+roundCtl(bi)
-    +viewFriends().map(function(F){var fr=+(F.rnd&&F.rnd[bi])||0;return '<div class="who fr-who" style="--fc:'+F.col+'">👤 '+esc(frLabel(F))+' <span>'+countRange(F.bits,OFF[bi],OFF[bi]+total)+' / '+total+(fr?' · '+(fr+1)+'회째':'')+'</span></div>'+friendChipsHTML(bi,F)}).join("");
+    +viewFriends().map(function(F){var fr=+(F.rnd&&F.rnd[bi])||0;return '<div class="who fr-who" style="--fc:'+F.col+'">👤 '+esc(frLabel(F))+' <span>'+countRange(F.bits,OFF[bi],OFF[bi]+total)+' / '+total+(fr?' · '+(fr+1)+'회째':'')+'</span></div>'+friendChipsHTML(bi,F)}).join("")+memoHTML(bi);
 }
+/* 📝 다 읽은 책 메모 (2026-12-12 사용자 요청): 한 번이라도 다 읽은(쓴) 책은 표 아래 메모 칸, 다시 읽은 뒤에도 '＋ 새 메모'로 더 적음
+   저장 KP+"bmemo" {r:{책번호:[{id,t,at,n:몇 회째}]},p:{…}} — 이 기기만 (친구 공개 클라우드 줄에는 안 올림) */
+var BM_KEY=KP+"bmemo", BM={r:{},p:{}}, bmNew={};
+try{var bmj=JSON.parse(localStorage.getItem(BM_KEY)||"null");if(bmj)BM={r:bmj.r||{},p:bmj.p||{}}}catch(e){}
+function bmList(bi){var o=pMode?BM.p:BM.r;return o[bi]||(o[bi]=[])}
+function bmSave(){try{var c={r:{},p:{}};["r","p"].forEach(function(k){for(var b in BM[k]){var a=BM[k][b].filter(function(x){return x.t.trim()});if(a.length)c[k][b]=a}});localStorage.setItem(BM_KEY,JSON.stringify(c))}catch(e){}}
+function bmTimes(bi){return rndOf(bi)+(bookDone(bi)===BOOKS[bi][1]?1:0)}
+function bmDate(t){var d=new Date(t);return (d.getMonth()+1)+'월 '+d.getDate()+'일'}
+function memoHTML(bi){
+  var n=bmTimes(bi); if(!n)return '';
+  var L=bmList(bi).filter(function(x){return x.t.trim()||bmNew[x.id]});
+  if(!L.length){var x0={id:"m"+Date.now().toString(36)+bi,t:"",at:Date.now(),n:n};bmList(bi).unshift(x0);bmNew[x0.id]=1;L=[x0]}
+  var vb=pMode?'쓰고':'읽고';
+  return '<div class="bmemo"><div class="bmemo-h"><span>📝 다 '+vb+' 나서</span><button type="button" class="bmemo-add" data-act="memoadd" data-b="'+bi+'">＋ 새 메모</button></div>'
+    +L.slice().sort(function(a,b){return b.at-a.at}).map(function(x){
+      return '<div class="bmemo-it"><div class="bmemo-d">'+bmDate(x.at)+' · '+x.n+'회째</div>'
+        +'<textarea class="bmemo-ta" rows="3" data-b="'+bi+'" data-k="'+x.id+'" placeholder="받은 은혜, 마음에 남은 말씀을 적어 보세요">'+esc(x.t)+'</textarea></div>'}).join("")+'</div>';
+}
+function bmFit(t){t.style.height="auto";t.style.height=Math.max(t.scrollHeight+2,76)+"px"}
+document.addEventListener("input",function(e){
+  var t=e.target; if(!t.classList||!t.classList.contains("bmemo-ta"))return;
+  var x=bmList(+t.dataset.b).find(function(y){return y.id===t.dataset.k}); if(x){x.t=t.value.slice(0,4000);bmSave()} bmFit(t);
+});
+document.addEventListener("focusout",function(e){
+  var t=e.target; if(!t.classList||!t.classList.contains("bmemo-ta"))return;
+  var bi=+t.dataset.b, k=t.dataset.k;
+  setTimeout(function(){
+    var a=document.activeElement; if(a&&a.classList&&a.classList.contains("bmemo-ta")&&a.dataset.b==t.dataset.b)return;
+    var L=bmList(bi), had=L.some(function(y){return y.id!==k&&y.t.trim()});
+    var x=L.find(function(y){return y.id===k});
+    if(x&&!x.t.trim()&&had){var i=L.indexOf(x);L.splice(i,1);delete bmNew[k];repaintBook(bi)}
+    if(bmPend){bmPend=0;renderAll()}
+  },150);
+});
+var bmPend=0;
+function bmTyping(){var a=document.activeElement;return a&&a.classList&&a.classList.contains("bmemo-ta")}
+function bmFitAll(){document.querySelectorAll(".bmemo-ta").forEach(bmFit)}
 /* 책 갈래: 색으로 구분하려고 쓴다 */
 function bookGroup(bi){
   if(bi<5)return "law"; if(bi<17)return "hist"; if(bi<22)return "poem"; if(bi<27)return "major"; if(bi<39)return "minor";
@@ -1285,6 +1322,7 @@ function repaintBook(bi){
   sec.querySelector(".bk-cnt").textContent=cntText(bi,done,total);
   sec.querySelector(".bk-prog").outerHTML=progBadge(done,total,rndOf(bi));
   sec.querySelector(".bk-body").innerHTML=bodyHTML(bi);
+  sec.querySelectorAll(".bmemo-ta").forEach(bmFit);
 }
 function renderSummary(){
   try{histSync()}catch(e){}
@@ -1320,7 +1358,7 @@ function renderSummary(){
   $("btnCmp").hidden=!viewFriends().length;
   $("btnCmp").textContent=compare?"비교 끄기":"비교 켜기";
 }
-function renderAll(){renderBooks();renderSummary();renderShelf();applyFind();renderOverview();renderWalk()}
+function renderAll(){if(bmTyping()){bmPend=1;return}renderBooks();bmFitAll();renderSummary();renderShelf();applyFind();renderOverview();renderWalk()}
 /* ── 전체 진행표 ───────────────────────────────
    ① 66권 지도: 창세기부터 요한계시록까지 읽은 만큼 칸이 찬다
    ② 날짜별 기록: 오늘부터 쌓이는 "하루에 몇 장" 막대 */
@@ -2014,6 +2052,9 @@ document.addEventListener("click",function(ev){
     renderBooks(); if(pins[pb])window.scrollTo({top:0,behavior:"smooth"});
     return;
   }
+  if(act==="memoadd"){var mb=+el.dataset.b, L0=bmList(mb), emp=L0.find(function(y){return !y.t.trim()});
+    if(!emp){emp={id:"m"+Date.now().toString(36),t:"",at:Date.now(),n:bmTimes(mb)};L0.unshift(emp)} else emp.at=Date.now();
+    bmNew[emp.id]=1; repaintBook(mb); var ta=document.querySelector('.bmemo-ta[data-k="'+emp.id+'"]'); if(ta){bmFit(ta);ta.focus()} return}
   if(act==="fold"){var fb=+el.dataset.b;setFold(fb,!folded[fb],1);saveFold();syncFoldAll();return}
   if(act==="foldall"){
     foldRange(el.dataset.t,/접기$/.test(el.textContent)); return;
@@ -2624,4 +2665,13 @@ body .bk-h button.bk-pin[aria-pressed]{width:21.6px!important;height:21.6px!impo
 @keyframes tdBlink{0%,100%{opacity:1}50%{opacity:.3}}
 .chips .chip[data-td]:not([data-s]){animation:tdBlink 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.chips .chip[data-td]:not([data-s]){animation:none}}
+.bmemo{margin:14px 12px 4px;padding:12px 12px 10px;border-radius:14px;background:rgba(40,30,20,.55);border:1px solid rgba(255,226,180,.16)}
+.bmemo-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:14.5px;font-weight:700;color:#F4E8D0}
+.bmemo-add{height:30px;padding:0 13px;border-radius:15px;border:1px solid #8A6A28;font:inherit;font-size:13px;font-weight:700;color:#2A1F08;background:linear-gradient(180deg,#FFE7A8,#E0B04A);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 0 #6E521C,0 5px 10px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap}
+.bmemo-add:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 0 #6E521C}
+.bmemo-it+.bmemo-it{margin-top:12px}
+.bmemo-d{font-size:12px;color:rgba(244,232,208,.62);margin:0 0 4px 2px}
+.bmemo-ta{display:block;width:100%;box-sizing:border-box;min-height:76px;resize:none;overflow:hidden;padding:9px 11px;border-radius:11px;border:1px solid rgba(255,226,180,.24);background:rgba(20,14,9,.5);color:#F4E8D0;font:inherit;font-size:15px;line-height:1.6;outline:none}
+.bmemo-ta:focus{border-color:#E0B04A}
+.bmemo-ta::placeholder{color:rgba(244,232,208,.38)}
 </style>
