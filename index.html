@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261212-ictypo3">
+<meta name="app-build" content="b20261212-icsay1">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -19398,6 +19398,10 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     try{localStorage.setItem(SAY_KEY,JSON.stringify(o))}catch(e){toast("저장 공간이 부족해요")}
     if(typeof sbMark==="function")sbMark("__sayings");
   }
+  window.sayAddText=function(t,who){   // 💬 고른 글을 믿음의 한 마디로 담기 (2026-12-12 사용자 요청)
+    t=String(t||"").replace(/\r/g,"").split("\n").map(function(l){return l.trim()}).join("\n").replace(/\n{3,}/g,"\n\n").trim().slice(0,20000); if(!t)return false;
+    var o=sayData(); o.items.unshift({id:"s"+Date.now().toString(36),t:t,who:String(who||"").slice(0,80),topic:"",note:"",at:Date.now()}); saveSay(o);
+    try{if(say&&!say.hidden)drawSay()}catch(e){} try{renderReviewBar()}catch(e){} return true};
   function sayMerge(inc){   // 다른 기기 것 받기: 없는 것만 채우고, 더 늦게 고친 것을 쓴다
     if(!inc||!Array.isArray(inc.items))return;
     var o=sayData(), by={};
@@ -27168,5 +27172,29 @@ document.addEventListener("click",function(e){var m=e.target.closest&&e.target.c
   ig.addEventListener("click",function(ev){ev.stopPropagation(); close(); window.icTypoApply&&window.icTypoApply(id,b,g,nth,true)});
 },true);
 document.addEventListener("scroll",function(){close()},true);})();
+</script>
+<script>
+/* 💬 🙏 기도 카드 기도문에서 몇 줄을 골라 믿음의 한 마디에 담기 (2026-12-12 사용자 요청): 기도문을 꾹 눌러 글자를 고르면(손잡이로 여러 줄) 화면 아래 '💬 한 마디에 담기' 단추 */
+(function(){
+  var b=document.createElement("button"); b.type="button"; b.id="icSayBtn"; b.hidden=true; b.textContent="💬 한 마디에 담기"; document.body.appendChild(b);
+  var st=document.createElement("style"); st.textContent="#icSayBtn{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;height:44px;padding:0 20px;border-radius:22px;border:1px solid #8A6A28;font:inherit;font-size:15px;font-weight:700;color:#2A1F08;background:radial-gradient(circle at 35% 25%,#FFEFC2,#E8BE62 60%,#B88A2E)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 0 #6E521C,0 8px 18px rgba(0,0,0,.5)!important;white-space:nowrap;touch-action:manipulation}#icSayBtn[hidden]{display:none}#icSayBtn:active{transform:translateX(-50%) translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 0 #6E521C!important}";
+  document.head.appendChild(st);
+  var last="", lastWho="", hideT=0;
+  function inMemo(n){n=n&&(n.nodeType===1?n:n.parentNode); return n&&n.closest&&(n.closest(".icv .icp .icmemo")||n.closest("#icrd"))}
+  function cardOf(n){n=n&&(n.nodeType===1?n:n.parentNode); return n&&n.closest&&n.closest(".icp")}
+  document.addEventListener("selectionchange",function(){
+    var sel=window.getSelection(), tx=sel&&!sel.isCollapsed?sel.toString().trim():"";
+    if(tx&&inMemo(sel.anchorNode)&&inMemo(sel.focusNode)){clearTimeout(hideT); last=tx;
+      var c=cardOf(sel.anchorNode), nm=c&&c.querySelector(".icname"); lastWho=nm?nm.textContent.replace(/^📌\s*/,"").trim():"";
+      b.hidden=false}
+    else{clearTimeout(hideT); hideT=setTimeout(function(){b.hidden=true},500)}
+  });
+  function go(){if(!last)return; if(window.sayAddText&&window.sayAddText(last,"")){if(typeof toast==="function")toast("💬 믿음의 한 마디에 담았어요"); try{navigator.vibrate&&navigator.vibrate([10,30,10])}catch(e){}}
+    last=""; b.hidden=true; try{window.getSelection().removeAllRanges()}catch(e){}}
+  b.addEventListener("mousedown",function(e){e.preventDefault()});
+  b.addEventListener("touchstart",function(e){e.preventDefault()},{passive:false});
+  b.addEventListener("touchend",function(e){e.preventDefault(); go()});
+  b.addEventListener("click",go);
+})();
 </script>
 </body></html>
