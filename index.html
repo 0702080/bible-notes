@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261212-icfont2">
+<meta name="app-build" content="b20261212-chosung1">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -17358,8 +17358,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   document.addEventListener("input",function(e){
     var t=e.target; if(!t||t.tagName!=="TEXTAREA"||t.readOnly)return;
     var v=t.value, c=t.selectionEnd; if(typeof c!=="number"||c<3)return;
-    var m=v.slice(0,c).match(/(^|\s)ㅂㅈ[ \u00A0]$/); if(!m)return;
-    var st=c-3, out=BJ_TAIL;
+    var m=v.slice(0,c).match(/(^|\s)(ㅂㅈ|ㅇㅅㄴ|ㅎㄴㄴ)[ \u00A0]$/); if(!m)return;   // ㅇㅅㄴ→예수님, ㅎㄴㄴ→하나님 (2026-12-12 사용자 요청)
+    var st=c-m[2].length-1, out=m[2]==="ㅂㅈ"?BJ_TAIL:(m[2]==="ㅇㅅㄴ"?"예수님 ":"하나님 ");
     t.value=v.slice(0,st)+out+v.slice(c); var nc=st+out.length; try{t.setSelectionRange(nc,nc)}catch(_){}
   },true);
   function prayEnd(v,keep){   // 적은 기도문 끝에 끝맺음이 없으면 붙임 (예전 끝맺음은 새 것으로 바꿈)
