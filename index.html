@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261212-chosung1">
+<meta name="app-build" content="b20261212-ictypo1">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -16805,6 +16805,41 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     })();
     v.querySelector(".icrdshot").addEventListener("click",function(){var cd=document.querySelector('.icv .icp[data-id="'+x.id+'"]'); try{icShot(x,cd)}catch(e){toast("이미지를 만들지 못했어요")}});
   }
+  /* ✍ 🙏 기도문 오타 표시·고치기 (2026-12-12 사용자 요청: 오늘의 기도에 오타가 있으면 표기하거나 고쳐 줘, 항상) — 자주 틀리는 말·같은 낱말 두 번·겹친 띄어쓰기를 빨간 물결 밑줄로, 누르면 고치기/그대로 두기 */
+  var IC_TYPO=[
+    [/할께/g,"할게"],[/줄께/g,"줄게"],[/될께/g,"될게"],[/드릴께/g,"드릴게"],[/올께/g,"올게"],[/갈께/g,"갈게"],[/볼께/g,"볼게"],[/있을께/g,"있을게"],
+    [/몇일/g,"며칠"],[/몇 일/g,"며칠"],[/어떻해/g,"어떡해"],[/웬지/g,"왠지"],[/왠일/g,"웬일"],[/왠만/g,"웬만"],[/오랫만/g,"오랜만"],[/금새/g,"금세"],
+    [/희안/g,"희한"],[/어의없/g,"어이없"],[/일부로/g,"일부러"],[/설레임/g,"설렘"],[/되요/g,"돼요"],[/되서/g,"돼서"],[/됬/g,"됐"],[/안되요/g,"안 돼요"],
+    [/할려고/g,"하려고"],[/갈려고/g,"가려고"],[/볼려고/g,"보려고"],[/뵈요/g,"봬요"],[/역활/g,"역할"],[/궂이/g,"굳이"],[/내노라/g,"내로라"],
+    [/있슴/g,"있음"],[/없슴/g,"없음"],[/했읍니다/g,"했습니다"],[/있읍니다/g,"있습니다"],[/없읍니다/g,"없습니다"],[/않하/g,"안 하"],[/않되/g,"안 되"],
+    [/그리고나서/g,"그러고 나서"],[/바래요/g,"바라요"],[/바랬/g,"바랐"],[/주옵소서서/g,"주옵소서"],[/하소서서/g,"하소서"],[/주소서서/g,"주소서"],
+    [/하나님에게/g,"하나님께"],[/예수님에게/g,"예수님께"]
+  ];
+  var IC_TYPO_OK={"주여":1,"거룩":1,"아멘":1,"할렐루야":1,"감사":1,"사랑":1,"오":1};
+  function icTypoFind(t){
+    var R=[];
+    IC_TYPO.forEach(function(r){r[0].lastIndex=0; var m; while((m=r[0].exec(t))){if(m[0]!==r[1])R.push({i:m.index,n:m[0].length,b:m[0],g:r[1]})}});
+    var re=/(^|[ \t])([^\s.,!?]*?)([^\s.,!?]{2,})[ \t]+\3(?=[\s.,!?]|$)/g, m;   // 같은 말 두 번 ("하게 하게", "가득하게 하게")
+    while((m=re.exec(t))){if(!m[2]&&IC_TYPO_OK[m[3]])continue; var st=m.index+m[1].length; R.push({i:st,n:m[0].length-m[1].length,b:m[0].slice(m[1].length),g:m[2]+m[3],dup:1})}
+    re=/[^\s] {2,}(?=\S)/g; while((m=re.exec(t))){R.push({i:m.index+1,n:m[0].length-1,b:m[0].slice(1),g:" ",sp:1})}   // 겹친 띄어쓰기
+    re=/(\S) +([.,!?])(?=\s|$)/g; while((m=re.exec(t))){var a=m.index+1; R.push({i:a,n:m[0].length-1,b:m[0].slice(1),g:m[2],sp:1})}   // 마침표 앞 띄어쓰기
+    R.sort(function(a,b){return a.i-b.i}); var out=[], end=-1; R.forEach(function(r){if(r.i>=end){out.push(r); end=r.i+r.n}}); return out}
+  function icTypoIgn(){try{return JSON.parse(localStorage.getItem("bible-ic-typo-ign")||"{}")}catch(e){return {}}}
+  function icTypoMark(el,x){
+    var t=el.textContent, hits=icTypoFind(t), ign=icTypoIgn(); hits=hits.filter(function(h){return !ign[x.id+"|"+h.b]}); if(!hits.length)return;
+    var f=document.createDocumentFragment(), p=0, cnt={};
+    hits.forEach(function(h){if(h.i>p)f.appendChild(document.createTextNode(t.slice(p,h.i)));
+      var nth=0, q=t.indexOf(h.b); while(q>=0&&q<h.i){nth++; q=t.indexOf(h.b,q+1)}
+      var mk=document.createElement("mark"); mk.className="ictypo"+(h.sp?" sp":""); mk.textContent=h.b; mk.dataset.g=h.g; mk.dataset.nth=nth; mk.dataset.id=x.id;
+      mk.title=h.sp?"띄어쓰기를 고칠까요?":(h.dup?"같은 말이 두 번 있어요":"'"+h.g+"'(이)가 맞아요"); f.appendChild(mk); p=h.i+h.n});
+    if(p<t.length)f.appendChild(document.createTextNode(t.slice(p))); el.textContent=""; el.appendChild(f)}
+  window.icTypoApply=function(id,b,g,nth,ignore){
+    var o=icData(), x=o.items.find(function(y){return y.id===id}); if(!x)return;
+    if(ignore){var ig=icTypoIgn(); ig[id+"|"+b]=1; try{localStorage.setItem("bible-ic-typo-ign",JSON.stringify(ig))}catch(e){}}
+    else{var v=x.memo, q=-1; for(var k=0;k<=nth;k++){q=v.indexOf(b,q+1); if(q<0)break}
+      if(q<0)q=v.indexOf(b); if(q<0){toast("고칠 곳을 못 찾았어요");return}
+      x.memo=v.slice(0,q)+g+v.slice(q+b.length); icTouch(x); icSave(o)}
+    if(!icSwapCards([id]))icDraw()};
   function icPerson(x,today,big){
     var d=document.createElement("article"); d.className="icp"+(big?" big":"")+(x.ans?" ans":"")+(x.no?" noans":"")+(x.fix&&!x.ans&&!x.no?" fixed":""); d.dataset.id=x.id; d.title="한 번 누르면 펼치고 접어요 · 두 번 누르면 고쳐요 · 꾹 눌러 끌면 옮겨요";
     var did=x.log.indexOf(today)>=0, last=icLastBefore(x,today);
@@ -16812,7 +16847,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     d.innerHTML='<button type="button" class="ictop icfold" aria-expanded="'+op+'" title="눌러서 '+(op?"접기":"펼치기")+'"><b class="icname"></b><span class="icmeta"></span><span class="icchev" aria-hidden="true"></span></button><button type="button" class="icshot" aria-label="이미지로 저장" title="이미지로 저장"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 15.5l-5-5-9 9"/></svg></button><p class="icmemo"></p><div class="icverse" hidden></div><div class="icbtns"></div>';
     d.querySelector(".icname").textContent=x.name;
     d.querySelector(".icmeta").textContent=x.ans?"🙌 응답 "+dlabel(dkey(x.ans)):x.no?"🕊 응답 안 됨 "+dlabel(dkey(x.no)):(x.log.length?x.log.length+(x.fix?"일 기도":"번 기도")+(last?" · 마지막 "+dlabel(last):""):"아직 기도 전");
-    var mm=d.querySelector(".icmemo"); if(x.memo.trim())mm.textContent=icTense[x.id]?icConfess(x.memo):x.memo; else mm.remove();
+    var mm=d.querySelector(".icmemo"); if(x.memo.trim()){mm.textContent=icTense[x.id]?icConfess(x.memo):x.memo; icTypoMark(mm,x)} else mm.remove();
     var vn=x.nid&&notes.get(x.nid); if(vn){var v=d.querySelector(".icverse"); v.hidden=false; v.innerHTML='<b></b><span></span>'; v.querySelector("b").textContent="📖 "+vn.ref; v.querySelector("span").textContent=String(vn.text||"").replace(/\s+/g," ").slice(0,140)}
     var bt=d.querySelector(".icbtns");
     if(op)d.insertBefore(icChkBox(x,today),bt);   // 📅 펼친 카드만 만듦 — 130개 모두 만들어 펼치기가 느리던 것 (2026-12-12) 평생 기도 체크표 (2026-12-10 사용자 요청)
@@ -17092,7 +17127,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(b.classList.contains("icftense")){var ff=b.closest(".icform"), ft=ff&&ff.querySelector(".icfm"); if(ft){var p=ft.selectionStart, v0=ft.value; ft.value=icFlip(v0); try{var np=Math.max(0,p+ft.value.length-v0.length); ft.setSelectionRange(np,np)}catch(er){} ft.dispatchEvent(new Event("input",{bubbles:true})); icFTense(ff)} return}
     if(b.classList.contains("iccancel")){icEdit=""; icDraw(); return}
     if(b.classList.contains("ictense")&&x){var on=!icTense[x.id]; if(on)icTense[x.id]=1; else delete icTense[x.id]; try{localStorage.setItem("bible-ic-tense",JSON.stringify(icTense))}catch(e){}
-      var cd=b.closest(".icp"), me=cd&&cd.querySelector(".icmemo"); if(me)me.textContent=on?icConfess(x.memo):x.memo;
+      var cd=b.closest(".icp"), me=cd&&cd.querySelector(".icmemo"); if(me){me.textContent=on?icConfess(x.memo):x.memo; icTypoMark(me,x)}
       var shC=icIsC(on?icFlip(x.memo):x.memo); b.classList.toggle("on",shC); var _ic=shC?"✨":"🕯", _S=window.IC_SVG||{}; if(_S[_ic])b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+_S[_ic]+'</svg>'; else b.textContent=_ic; var lb=shC?"믿음의 고백 — 누르면 구하는 기도로":"구하는 기도 — 누르면 믿음의 고백으로"; b.title=lb; b.setAttribute("aria-label",lb); toast(shC?"✨ 믿음의 고백으로":"🕯 구하는 기도로"); return}
     if(b.classList.contains("icans")&&x){if(x.ans){x.ans=0}else{x.ans=Date.now(); x.no=0; toast("🙌 응답된 기도로 옮겼어요")} icTouch(x); icSave(o); icDraw(); return}
     if(b.classList.contains("icread")&&x){icReader(x); return}
@@ -26792,6 +26827,14 @@ body .prd>.dlbar .prdfind svg,body .prd>.dlbar .prdswap svg{width:17px;height:17
 @keyframes icckTdy{0%,100%{opacity:1;box-shadow:0 0 8px 1px color-mix(in srgb,var(--sky,#7FD3F7) 55%,transparent)}50%{opacity:.25;box-shadow:0 0 0 0 transparent}}
 .icck.tdy::after{animation:icckTdy 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.icck.tdy::after{animation:none}}
+.icmemo mark.ictypo{background:transparent;color:inherit;text-decoration:underline wavy #FF5A6E;text-decoration-thickness:1.5px;text-underline-offset:4px;-webkit-text-decoration:underline wavy #FF5A6E;cursor:pointer;border-radius:3px}
+.icmemo mark.ictypo.sp{background:rgba(255,90,110,.28)}
+.ictypopop{position:fixed;z-index:9999;max-width:290px;background:#2A2933;border:1px solid #6E6A82;border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5);color:#EDEAF5;font-size:14px;line-height:1.5}
+.ictypopop .tpq{margin-bottom:8px}.ictypopop .tpq s{color:#FF8A98}.ictypopop .tpq b{color:#8FE3B0}
+.ictypopop .tpb{display:flex;gap:8px;justify-content:flex-end}
+.ictypopop button{height:32px;padding:0 14px;border-radius:999px;border:1px solid #6E6A82;background:linear-gradient(#4A4658,#2C2A36);color:#EDEAF5;font:inherit;font-size:13px;box-shadow:0 3px 0 #17161C}
+.ictypopop button.tpfix{background:linear-gradient(#7FE0A8,#3FB37A);color:#0D2A1A;border-color:#2E8A5C;font-weight:700}
+.ictypopop button:active{transform:translateY(2px);box-shadow:0 1px 0 #17161C}
 </style>
 <script>
 /* 🎙 설교 받아 적으며 녹음: 🙏 기도 쓰기·고치기 칸 🕯 옆 '● 녹음' → 누르는 동안 소리를 받아 두고, '■ 끝내기'를 누르면 이 휴대폰에 파일로 내려받음(다운로드 폴더). 녹음 조각은 5초마다 이 기기 IndexedDB에도 남겨 앱이 꺼져도 다음에 열면 '저장 안 된 녹음'으로 저장 (2026-12-09 사용자 요청) */
@@ -27064,5 +27107,27 @@ var p=0; new MutationObserver(function(){if(p)return; p=1; requestAnimationFrame
   document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".srmfoldbar"); if(!b)return; e.stopPropagation(); e.preventDefault(); var fb=document.querySelector(".srmsheet .srmfocb"); if(fb)fb.click()},true);
   setInterval(function(){document.querySelectorAll(".srmsheet .srmrecrow").forEach(function(rw){var on=!!rw.querySelector(".icrecb.on"); if(rw.classList.contains("recon")!==on)rw.classList.toggle("recon",on)})},700);
 })();
+</script>
+<script>
+/* ✍ 기도문 오타 밑줄을 누르면 고치기/그대로 두기 창 (2026-12-12) */
+(function(){var pop=null;function close(){if(pop){pop.remove();pop=null}}
+document.addEventListener("click",function(e){var m=e.target.closest&&e.target.closest("mark.ictypo");
+  if(pop&&e.target.closest&&e.target.closest(".ictypopop"))return;
+  if(!m){close();return} e.stopPropagation(); e.preventDefault(); close();
+  var b=m.textContent, g=m.dataset.g, sp=m.classList.contains("sp");
+  pop=document.createElement("div"); pop.className="ictypopop";
+  var q=document.createElement("div"); q.className="tpq";
+  if(sp)q.textContent="띄어쓰기를 바로잡을까요?"; else{q.innerHTML="<s></s> → <b></b>"; q.querySelector("s").textContent=b; q.querySelector("b").textContent=g}
+  var bb=document.createElement("div"); bb.className="tpb";
+  var ig=document.createElement("button"); ig.type="button"; ig.textContent="그대로 두기";
+  var fx=document.createElement("button"); fx.type="button"; fx.className="tpfix"; fx.textContent="고치기";
+  bb.appendChild(ig); bb.appendChild(fx); pop.appendChild(q); pop.appendChild(bb); document.body.appendChild(pop);
+  var r=m.getBoundingClientRect(), w=pop.offsetWidth, h=pop.offsetHeight, x=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2)), y=r.bottom+8; if(y+h>innerHeight-8)y=r.top-h-8;
+  pop.style.left=x+"px"; pop.style.top=y+"px";
+  var id=m.dataset.id, nth=+m.dataset.nth||0;
+  fx.addEventListener("click",function(ev){ev.stopPropagation(); close(); window.icTypoApply&&window.icTypoApply(id,b,g,nth,false)});
+  ig.addEventListener("click",function(ev){ev.stopPropagation(); close(); window.icTypoApply&&window.icTypoApply(id,b,g,nth,true)});
+},true);
+document.addEventListener("scroll",function(){close()},true);})();
 </script>
 </body></html>
