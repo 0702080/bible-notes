@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261212-ictypo2">
+<meta name="app-build" content="b20261212-icsw1">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -16845,6 +16845,9 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var did=x.log.indexOf(today)>=0, last=icLastBefore(x,today);
     var op=!!icOpen[x.id]; if(op)d.classList.add("open");
     d.innerHTML='<button type="button" class="ictop icfold" aria-expanded="'+op+'" title="눌러서 '+(op?"접기":"펼치기")+'"><b class="icname"></b><span class="icmeta"></span><span class="icchev" aria-hidden="true"></span></button><button type="button" class="icshot" aria-label="이미지로 저장" title="이미지로 저장"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 15.5l-5-5-9 9"/></svg></button><p class="icmemo"></p><div class="icverse" hidden></div><div class="icbtns"></div>';
+    if(!x.fix&&!x.ans&&!x.no){var swb=document.createElement("button"); swb.type="button"; swb.className="icswday "+(big?"icrest":"icback"); var swl=big?"지난 기도로 내리기":"오늘의 기도로 올리기"; swb.setAttribute("aria-label",swl); swb.title=swl;
+      swb.innerHTML=big?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v12M6.5 11.5L12 17l5.5-5.5"/><path d="M6 20.5h12"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V7M6.5 12.5L12 7l5.5 5.5"/><path d="M6 3.5h12"/></svg>';
+      d.appendChild(swb); d.classList.add("hassw")}   // ↕ 접힌 카드에서도 오늘의 기도 ↔ 지난 기도 바로 바꾸기 (2026-12-12 사용자 요청)
     d.querySelector(".icname").textContent=x.name;
     d.querySelector(".icmeta").textContent=x.ans?"🙌 응답 "+dlabel(dkey(x.ans)):x.no?"🕊 응답 안 됨 "+dlabel(dkey(x.no)):(x.log.length?x.log.length+(x.fix?"일 기도":"번 기도")+(last?" · 마지막 "+dlabel(last):""):"아직 기도 전");
     var mm=d.querySelector(".icmemo"); if(x.memo.trim()){mm.textContent=icTense[x.id]?icConfess(x.memo):x.memo; icTypoMark(mm,x)} else mm.remove();
@@ -26835,6 +26838,12 @@ body .prd>.dlbar .prdfind svg,body .prd>.dlbar .prdswap svg{width:17px;height:17
 .ictypopop button{height:32px;padding:0 14px;border-radius:999px;border:1px solid #6E6A82;background:linear-gradient(#4A4658,#2C2A36);color:#EDEAF5;font:inherit;font-size:13px;box-shadow:0 3px 0 #17161C}
 .ictypopop button.tpfix{background:linear-gradient(#7FE0A8,#3FB37A);color:#0D2A1A;border-color:#2E8A5C;font-weight:700}
 .ictypopop button:active{transform:translateY(2px);box-shadow:0 1px 0 #17161C}
+.icv .icp.hassw .ictop .icchev{margin-left:40px}
+.icv .icp .icswday{position:absolute;top:14px;right:52px;width:24.2px;height:24.2px;padding:0;margin:0;display:grid;place-items:center;border:1px solid #4A4953;border-radius:50%;background:#2F2E38 linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.06) 45%,rgba(0,0,0,.08) 55%,rgba(0,0,0,.26) 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(0,0,0,.28),0 3px 0 rgba(0,0,0,.45),0 5px 9px rgba(0,0,0,.4)!important;z-index:2;transition:transform .08s;touch-action:manipulation}
+.icv .icp .icswday svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.icv .icp .icswday.icrest{color:#A9B4D6}.icv .icp .icswday.icback{color:#F2C94C}
+.icv .icp .icswday:active{transform:translateY(2px)}
+.icv .icp.thx .icswday{display:none}
 </style>
 <script>
 /* 🎙 설교 받아 적으며 녹음: 🙏 기도 쓰기·고치기 칸 🕯 옆 '● 녹음' → 누르는 동안 소리를 받아 두고, '■ 끝내기'를 누르면 이 휴대폰에 파일로 내려받음(다운로드 폴더). 녹음 조각은 5초마다 이 기기 IndexedDB에도 남겨 앱이 꺼져도 다음에 열면 '저장 안 된 녹음'으로 저장 (2026-12-09 사용자 요청) */
