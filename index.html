@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261212-icsw1">
+<meta name="app-build" content="b20261212-icfind1">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -16493,14 +16493,24 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     icTouch(x); icSave(o); return i<0;
   }
   var icThmEd={};
-  var icShowAns=false, icv=null, icEdit="", icOpen={}, icThx={}, icThxEd={}, icSwAt=0, icThxT=0;   // 펼친 카드 (기본은 접힘: 기도 제목 3줄만)
+  var icFindOn=false, icQ="", icShowAns=false, icv=null, icEdit="", icOpen={}, icThx={}, icThxEd={}, icSwAt=0, icThxT=0;   // 펼친 카드 (기본은 접힘: 기도 제목 3줄만)
   // 기도는 열 때마다 모두 접힌 채로 시작 (2026-11-20 사용자 요청)
   function openIntercede(){
-    icOpen={};
+    icOpen={}; icFindOn=false; icQ=""; if(icv){var _s=icv.querySelector(".icsrch"); if(_s){_s.hidden=true; _s.querySelector(".icq").value=""}}
     if(!icv){
       icv=document.createElement("div"); icv.className="cch icv"; icv.setAttribute("role","dialog"); icv.setAttribute("aria-modal","true"); icv.hidden=true;
       icv.innerHTML='<div class="bqbar"><div class="bqtitle"><b>🙏 기도</b><span class="iccnt"></span></div><div class="qbarbtns"><button type="button" class="icadd icaddtop">＋ 쓰기</button><button type="button" class="prswap icswap" aria-label="기도 모아 읽기" title="기도 모아 읽기"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.2C10.2 4.9 7.6 4.4 4 4.6v13.6c3.6-.2 6.2.3 8 1.6 1.8-1.3 4.4-1.8 8-1.6V4.6c-3.6-.2-6.2.3-8 1.6z"/><path d="M12 6.2v13.6"/><path d="M6.6 8.6c1.3 0 2.4.2 3.2.6M6.6 11.6c1.3 0 2.4.2 3.2.6M14.2 9.2c.8-.4 1.9-.6 3.2-.6M14.2 12.2c.8-.4 1.9-.6 3.2-.6"/></svg>읽기</button><button type="button" class="icclose">닫기</button></div></div>'+
         '<div class="ccbody icbody"></div>';
+      (function(){var bd=icv.querySelector(".icbody"), sr=document.createElement("div"); sr.className="icsrch"; sr.hidden=true;
+        sr.innerHTML='<input type="search" class="icq" placeholder="기도 제목·기도문에서 찾기" enterkeyhint="search" autocomplete="off"><button type="button" class="icqx" aria-label="지우기">✕</button>';
+        bd.parentNode.insertBefore(sr,bd); var qi=sr.querySelector(".icq"), t=0;
+        function go(){clearTimeout(t); t=setTimeout(function(){icQ=qi.value.trim(); icDraw(); bd.scrollTop=0},120)}
+        qi.addEventListener("input",go); qi.addEventListener("compositionend",go);
+        qi.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault(); qi.blur()}});
+        sr.querySelector(".icqx").addEventListener("click",function(){qi.value=""; icQ=""; icDraw(); qi.focus()});
+        icv.addEventListener("click",function(e){if(!e.target.closest(".icfindb"))return; e.stopPropagation();
+          icFindOn=!icFindOn; sr.hidden=!icFindOn; if(icFindOn){qi.focus()} else {qi.value=""; icQ=""} icDraw()},true);
+      })();   // 🔍 오늘의 기도 오른쪽 끝 찾기 단추 (2026-12-12 사용자 요청)
       document.body.appendChild(icv);
       icv.querySelector(".icclose").addEventListener("click",closeIntercede);
       icv.querySelector(".icswap").addEventListener("click",function(){closeIntercede(); openPrayRead()});   // 🙏 기도 ↔ 📜 기도 읽기 (2026-12-04 사용자 요청)
@@ -17003,9 +17013,19 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       icAns.forEach(function(x){body.appendChild(icEdit===x.id?icForm(x):icPerson(x,today,false))});
       return;
     }
+    var fbtn='<button type="button" class="icfindb'+(icFindOn?' on':'')+'" aria-label="기도 찾기" title="기도 찾기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2L20 20"/></svg></button>';
+    if(icFindOn&&icQ){   // 🔍 찾는 중: 오늘·지난·응답된·응답 안 된 기도 모두에서 (2026-12-12 사용자 요청)
+      var ws=icQ.toLowerCase().split(/\s+/).filter(Boolean);
+      var hits=o.items.filter(function(x){var t=[x.name,x.memo,x.th,x.an].concat((x.ths||[]).map(function(e){return e.t})).join("\n").toLowerCase(); return ws.every(function(w){return t.indexOf(w)>=0})}).sort(icOrd);
+      var fh=document.createElement("div"); fh.className="ichead"; fh.innerHTML='<b>찾은 기도 '+hits.length+'</b>'+fbtn; body.appendChild(fh);
+      if(!hits.length){var ne=document.createElement("p"); ne.className="icempty"; ne.textContent="'"+icQ+"'이(가) 들어간 기도가 없어요."; body.appendChild(ne)}
+      var pk=icPick(o,today).map(function(x){return x.id});
+      hits.forEach(function(x){body.appendChild(icEdit===x.id?icForm(x):icPerson(x,today,pk.indexOf(x.id)>=0))});
+      try{body.querySelectorAll(".icp .icname,.icp .icmemo").forEach(function(el){srmMarkIn(el,ws)})}catch(e){}
+      return}
     var pick=icPick(o,today), done=pick.filter(function(x){return x.log.indexOf(today)>=0}).length;
     var h=document.createElement("div"); h.className="ichead";
-    h.innerHTML='<b>오늘의 기도</b><span class="icprog"></span><span class="icperl" title="명단이 많을 때, 하루에 몇 명씩 돌아가며 보여 줄지 정해요 (오래 기도하지 못한 사람부터)">하루<span class="icstep"><button type="button" class="icpm" data-d="-1" aria-label="한 명 줄이기">−</button><b>'+o.per+'</b><button type="button" class="icpm" data-d="1" aria-label="한 명 늘리기">+</button></span>명씩</span>';
+    h.innerHTML='<b>오늘의 기도</b><span class="icprog"></span><span class="icperl" title="명단이 많을 때, 하루에 몇 명씩 돌아가며 보여 줄지 정해요 (오래 기도하지 못한 사람부터)">하루<span class="icstep"><button type="button" class="icpm" data-d="-1" aria-label="한 명 줄이기">−</button><b>'+o.per+'</b><button type="button" class="icpm" data-d="1" aria-label="한 명 늘리기">+</button></span>명씩</span>'+fbtn;
     h.querySelector(".icprog").textContent=pick.length?done+" / "+pick.length:"";
     body.appendChild(h);
     if(!icLive.length){var e=document.createElement("p"); e.className="icempty"; e.textContent="기도해 줄 사람을 명단에 넣어 보세요. 하루에 몇 명씩, 오래 기도하지 못한 사람부터 차례로 보여 드려요."; body.appendChild(e)}
@@ -26844,6 +26864,16 @@ body .prd>.dlbar .prdfind svg,body .prd>.dlbar .prdswap svg{width:17px;height:17
 .icv .icp .icswday.icrest{color:#A9B4D6}.icv .icp .icswday.icback{color:#F2C94C}
 .icv .icp .icswday:active{transform:translateY(2px)}
 .icv .icp.thx .icswday{display:none}
+.icv .ichead .icfindb{margin-left:auto;flex:0 0 auto;width:32px;height:32px;padding:0;border-radius:50%;display:grid;place-items:center;color:#E9D7B0;border:1px solid #4A4953;background:#2F2E38 linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.06) 45%,rgba(0,0,0,.08) 55%,rgba(0,0,0,.26) 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(0,0,0,.28),0 3px 0 rgba(0,0,0,.45),0 5px 9px rgba(0,0,0,.4)!important;transition:transform .08s}
+.icv .ichead .icfindb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
+.icv .ichead .icfindb:active{transform:translateY(2px)}
+.icv .ichead .icfindb.on{color:#2A1F08;border-color:#8A6A28;background:radial-gradient(circle at 35% 30%,#FFE7A6,#E3B65A 60%,#B88A2E)!important}
+.icv .icsrch{position:relative;margin:4px 16px 4px;flex:0 0 auto}
+.icv .icsrch[hidden]{display:none}
+.icv .icq{width:100%;box-sizing:border-box;height:44px;border-radius:22px;border:1px solid #6E6A82;background:#2C2A36;color:#F3E9D2;font:inherit;font-size:15px;padding:0 44px 0 16px;outline:none;-webkit-appearance:none;appearance:none}
+.icv .icq::-webkit-search-cancel-button{display:none}
+.icv .icq:focus{border-color:var(--gold)}
+.icv .icqx{position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:50%;border:0;background:transparent!important;box-shadow:none!important;color:var(--muted);font-size:15px;padding:0}
 </style>
 <script>
 /* 🎙 설교 받아 적으며 녹음: 🙏 기도 쓰기·고치기 칸 🕯 옆 '● 녹음' → 누르는 동안 소리를 받아 두고, '■ 끝내기'를 누르면 이 휴대폰에 파일로 내려받음(다운로드 폴더). 녹음 조각은 5초마다 이 기기 IndexedDB에도 남겨 앱이 꺼져도 다음에 열면 '저장 안 된 녹음'으로 저장 (2026-12-09 사용자 요청) */
