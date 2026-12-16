@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261216-sync1">
+<meta name="app-build" content="b20261216-bview1">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6500,6 +6500,39 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .prd .prdmeta .prdnew{width:28px!important;height:28px!important;margin-right:8px!important;margin-bottom:4px!important;font-size:16px!important;font-weight:600!important;border:1px solid rgba(255,255,255,.14)!important;background:linear-gradient(180deg,#4A4858 0%,#34323F 55%,#2A2834 100%)!important;color:color-mix(in srgb,var(--ic,#C9A8FF) 55%,#fff)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 0 #16151B,0 6px 10px rgba(0,0,0,.45)!important;transition:transform .08s,box-shadow .08s}
 .prd .prdmeta .prdnew:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 0 #16151B,0 2px 4px rgba(0,0,0,.4)!important}
 </style>
+<style id="bvstyle">
+/* 📖 성경 보기 — 성경 앱처럼 흰 종이·넓은 자간·절 번호 (2026-12-16) */
+.bview{position:fixed;inset:0;z-index:80;background:#FFFDF8;color:#1F1D1A;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);font-family:"Noto Serif KR","Nanum Myeongjo",serif}
+.bview[hidden]{display:none}
+.bvbar{display:flex;align-items:center;gap:4px;padding:8px 10px;border-bottom:1px solid #ECE6D8;background:#FFFDF8}
+.bvbar button{background:none;border:0;color:#3A352C;font:inherit;font-family:"Binggrae","Noto Sans KR",sans-serif;min-width:34px;height:36px;border-radius:18px;font-size:15px;padding:0 6px}
+.bvbar button:active{background:#F1EBDD}
+.bvbar button:disabled{opacity:.25}
+.bvbar .bvprev,.bvbar .bvnext{font-size:24px;line-height:1}
+.bvbar .bvttl{flex:1;font-weight:700;font-size:17px;color:#1F1D1A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bvbar .bvfm,.bvbar .bvfp{font-size:13px;color:#7A705E}
+.bvscroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.bvbody{max-width:680px;margin:0 auto;padding:22px 22px 80px;font-size:var(--bvfs,19px)}
+.bvh{font-size:1.25em;font-weight:700;margin:6px 0 22px;letter-spacing:.06em;color:#1F1D1A;text-align:center}
+.bvv{display:grid;grid-template-columns:1.9em 1fr;margin:0 0 .65em;line-height:1.95;letter-spacing:.09em;word-break:keep-all;overflow-wrap:break-word}
+.bview .bvnum{font-size:.68em;color:#B0874A;font-weight:700;letter-spacing:0;padding-top:.45em;font-family:"Binggrae","Noto Sans KR",sans-serif}
+.bvt{user-select:text;-webkit-user-select:text}
+.bvlist{max-width:680px;margin:0 auto;padding:14px 16px 60px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;font-family:"Binggrae","Noto Sans KR",sans-serif}
+.bvlist button{background:#F6F1E6;border:1px solid #E5DCC8;border-radius:12px;padding:12px;color:#3A352C;font:inherit;font-size:15px}
+.bvlist .on{border-color:#B0874A;background:#FBF0D8;font-weight:700}
+.bvlist .bvladd{grid-column:1/-1;background:#FBF0D8;color:#8A6224;font-weight:700}
+.bvempty{grid-column:1/-1;color:#8A8270;text-align:center}
+.bvpaste{max-width:680px;margin:0 auto;padding:14px 16px 40px;font-family:"Binggrae","Noto Sans KR",sans-serif}
+.bvphint{color:#7A705E;font-size:13.5px;line-height:1.6;margin:0 0 10px}
+.bvta{width:100%;box-sizing:border-box;min-height:48vh;border:1px solid #E0D6C0;border-radius:12px;background:#fff;color:#1F1D1A;padding:12px;font:inherit;font-size:15px;line-height:1.7}
+.bvsel{display:flex;gap:8px;margin-top:10px}
+.bvsel select,.bvsel input{height:40px;border:1px solid #E0D6C0;border-radius:10px;background:#fff;color:#1F1D1A;font:inherit;font-size:15px;padding:0 10px}
+.bvsel select{flex:1}.bvsel input{width:90px}
+.bvmsg{color:#C0392B;font-size:13px;min-height:1em;margin:8px 0 0}
+.bvpb{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.bvpb button{height:42px;padding:0 18px;border-radius:21px;border:1px solid #E0D6C0;background:#F6F1E6;color:#3A352C;font:inherit;font-size:15px}
+.bvpb .bvok{background:#B0874A;border-color:#9A7540;color:#fff;font-weight:700}
+</style>
 </head>
 <body><div id="appbg" aria-hidden="true"></div>
 <main class="wrap">
@@ -6546,6 +6579,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         <button type="button" id="bibleTextBtn">📖 성경 본문</button>
         <button type="button" id="ledgerBtn">💰 하늘나라 재무제표</button>
         <button type="button" id="sowBtn">🌾 심은 대로</button>
+        <button type="button" id="bibleViewBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/><path d="M6 9h3.5M6 12h3.5M14.5 9H18M14.5 12H18"/></svg> 성경 보기</button>
         <button type="button" id="todoBtn"><svg class="tdlico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 6.6l1.9 1.9 3.3-3.6"/><path d="M11.5 7h9"/><circle cx="5.6" cy="12.4" r="1.9"/><path d="M11.5 12.4h9"/><circle cx="5.6" cy="18.2" r="1.9"/><path d="M11.5 18.2h6"/></svg> 할 일</button>
         <button type="button" id="prayReadBtn">🙏 기도 모아 읽기</button>
         <button type="button" id="icBtn">🙏 기도</button>
@@ -22520,6 +22554,92 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   function myChapters(){try{var o=JSON.parse(localStorage.getItem(MYCH)||"{}");return o&&typeof o==="object"?o:{}}catch(e){return {}}}
   function saveMyChapter(key,verses){var o=myChapters();o[key]={v:verses,at:Date.now()};try{localStorage.setItem(MYCH,JSON.stringify(o))}catch(e){toast("저장 공간이 부족해요")}}
   var _saveMyChapter=saveMyChapter; saveMyChapter=function(k,v){_saveMyChapter(k,v);if(typeof sbMark==="function")sbMark("__chapters")};
+  /* ---------- 📖 성경 보기 (2026-12-16 사용자 요청: 장 하나를 붙여 넣으면 성경 앱처럼 — 필사할 때 보며 씀) ----------
+     맨 위 동그라미(#bibleViewBtn). 본문은 성경 읽기 창과 같은 저장(bible-my-chapters, 키 usfm-장). 머리 줄 "(느헤미야 13장 / 개역개정)"이 있으면 책·장을 저절로 앎.
+     옆으로 밀면 담아 둔 앞뒤 장, 가-/가+ 글자 크기(bible-bv-fs), 마지막으로 본 장(bible-bv-last) */
+  var BV=null;
+  function bvKeys(){return Object.keys(myChapters()).filter(function(k){var p=k.split("-");return USFM.indexOf(p[0])>=0&&+p[1]>0}).sort(function(a,b){var x=a.split("-"),y=b.split("-");return (USFM.indexOf(x[0])-USFM.indexOf(y[0]))||(+x[1]-+y[1])})}
+  function bvName(k){var p=k.split("-"),b=USFM.indexOf(p[0]);return BOOKS[b]+" "+p[1]+(b===18?"편":"장")}
+  function bvDetect(txt){
+    var L=String(txt||"").replace(/\r/g,"").split("\n").slice(0,4).join(" ");
+    var m=L.match(/([가-힣]+(?:\s?[일이삼]서|전서|후서)?)\s*(\d+)\s*(?:장|편)/); if(!m)return null;
+    var nm=m[1].replace(/\s/g,""), b=BOOKS.indexOf(nm);
+    if(b<0)b=BOOKS.findIndex(function(x){return x.indexOf(nm)===0||nm.indexOf(x)===0});
+    return b>=0?{b:b,c:+m[2]}:null;
+  }
+  function bvFs(d){var f=+localStorage.getItem("bible-bv-fs")||19; if(d){f=Math.max(14,Math.min(30,f+d));try{localStorage.setItem("bible-bv-fs",f)}catch(e){}} if(BV)BV.style.setProperty("--bvfs",f+"px"); return f}
+  function bvShow(k){
+    var o=myChapters()[k], box=BV.querySelector(".bvbody"), ttl=BV.querySelector(".bvttl");
+    BV.querySelector(".bvpaste").hidden=true; box.hidden=false; box.textContent="";
+    if(!o||!o.v||!o.v.length){ttl.textContent="성경 보기"; bvPasteOpen(); return}
+    BV.dataset.key=k; try{localStorage.setItem("bible-bv-last",k)}catch(e){}
+    ttl.textContent=bvName(k);
+    var h=document.createElement("h2"); h.className="bvh"; h.textContent=bvName(k); box.appendChild(h);
+    o.v.forEach(function(x){var p=document.createElement("p"); p.className="bvv"; var n=document.createElement("span"); n.className="bvnum"; n.textContent=x.v; var t=document.createElement("span"); t.className="bvt"; t.textContent=x.t; p.appendChild(n); p.appendChild(t); box.appendChild(p)});
+    var ks=bvKeys(), i=ks.indexOf(k);
+    BV.querySelector(".bvprev").disabled=i<=0; BV.querySelector(".bvnext").disabled=i<0||i>=ks.length-1;
+    BV.querySelector(".bvscroll").scrollTop=0;
+  }
+  function bvPasteOpen(edit){
+    var f=BV.querySelector(".bvpaste"), t=f.querySelector("textarea"), k=BV.dataset.key, o=k&&myChapters()[k];
+    BV.querySelector(".bvbody").hidden=true; BV.querySelector(".bvlist").hidden=true; f.hidden=false;
+    t.value=edit&&o?"("+bvName(k)+")\n"+o.v.map(function(x){return x.v+". "+x.t}).join("\n"):"";
+    bvSelFill(edit&&k?k:null); f.querySelector(".bvmsg").textContent="";
+    setTimeout(function(){t.focus()},60);
+  }
+  function bvSelFill(k){
+    var f=BV.querySelector(".bvpaste"), sb=f.querySelector(".bvbk"), sc=f.querySelector(".bvch");
+    if(!sb.options.length)BOOKS.forEach(function(nm,i){var op=document.createElement("option");op.value=i;op.textContent=nm;sb.appendChild(op)});
+    if(k){var p=k.split("-");sb.value=USFM.indexOf(p[0]);sc.value=p[1]}
+  }
+  function bvSave(){
+    var f=BV.querySelector(".bvpaste"), txt=f.querySelector("textarea").value, msg=f.querySelector(".bvmsg");
+    var d=bvDetect(txt), b=d?d.b:+f.querySelector(".bvbk").value, c=d?d.c:+f.querySelector(".bvch").value;
+    var vs=parseChapterPaste(txt.split("\n").filter(function(L){return !/^\s*\(?[가-힣\s]+\d+\s*(장|편)/.test(L)||/^\s*\d/.test(L)}).join("\n"));
+    if(!vs.length){msg.textContent="본문을 찾지 못했어요. 1. 2. 처럼 절 번호가 있는 본문을 붙여 넣어 주세요.";return}
+    if(!(c>0)){msg.textContent="몇 장인지 적어 주세요.";f.querySelector(".bvch").focus();return}
+    var k=USFM[b]+"-"+c; saveMyChapter(k,vs); bvShow(k);
+  }
+  function bvList(){
+    var l=BV.querySelector(".bvlist"), ks=bvKeys();
+    BV.querySelector(".bvbody").hidden=true; BV.querySelector(".bvpaste").hidden=true; l.hidden=false; l.textContent="";
+    var add=document.createElement("button"); add.type="button"; add.className="bvladd"; add.textContent="＋ 새 장 붙여넣기"; add.onclick=function(){BV.dataset.key="";bvPasteOpen()}; l.appendChild(add);
+    ks.forEach(function(k){var b=document.createElement("button");b.type="button";b.className="bvli"+(k===BV.dataset.key?" on":"");b.textContent=bvName(k);b.onclick=function(){bvShow(k)};l.appendChild(b)});
+    if(!ks.length){var p=document.createElement("p");p.className="bvempty";p.textContent="아직 담은 장이 없어요.";l.appendChild(p)}
+  }
+  function bvStep(d){var ks=bvKeys(),i=ks.indexOf(BV.dataset.key)+d; if(i>=0&&i<ks.length)bvShow(ks[i])}
+  function openBibleView(){
+    if(!BV){
+      BV=document.createElement("div"); BV.className="bview"; BV.setAttribute("role","dialog"); BV.hidden=true;
+      BV.innerHTML='<div class="bvbar"><button type="button" class="bvx" aria-label="닫기">✕</button><button type="button" class="bvprev" aria-label="앞 장">‹</button><button type="button" class="bvttl">성경 보기</button><button type="button" class="bvnext" aria-label="다음 장">›</button><button type="button" class="bvfm" aria-label="글자 작게">가-</button><button type="button" class="bvfp" aria-label="글자 크게">가+</button><button type="button" class="bvmore" aria-label="새 장 붙여넣기">＋</button></div>'+
+        '<div class="bvscroll"><div class="bvbody"></div><div class="bvlist" hidden></div>'+
+        '<div class="bvpaste" hidden><p class="bvphint">성경 앱에서 한 장을 복사해 붙여 넣으세요. "(느헤미야 13장 / 개역개정)" 줄이 있으면 책과 장을 저절로 알아요.</p><textarea class="bvta" placeholder="(느헤미야 13장 / 개역개정)&#10;1. 그 날 모세의 책을 낭독하여…&#10;2. …"></textarea><div class="bvsel"><select class="bvbk" aria-label="책"></select><input class="bvch" type="number" inputmode="numeric" min="1" max="150" placeholder="장" aria-label="장"></div><p class="bvmsg"></p><div class="bvpb"><button type="button" class="bvcan">취소</button><button type="button" class="bvok">저장하고 보기</button></div></div></div>';
+      document.body.appendChild(BV);
+      BV.querySelector(".bvx").onclick=closeBibleView;
+      BV.querySelector(".bvprev").onclick=function(){bvStep(-1)}; BV.querySelector(".bvnext").onclick=function(){bvStep(1)};
+      BV.querySelector(".bvttl").onclick=bvList;
+      BV.querySelector(".bvfm").onclick=function(){bvFs(-1)}; BV.querySelector(".bvfp").onclick=function(){bvFs(1)};
+      BV.querySelector(".bvmore").onclick=function(){bvPasteOpen(false)};
+      BV.querySelector(".bvok").onclick=bvSave;
+      BV.querySelector(".bvcan").onclick=function(){if(BV.dataset.key&&myChapters()[BV.dataset.key])bvShow(BV.dataset.key);else bvList()};
+      // 저장·취소를 누르는 순간 글 칸에서 나가며 칸 크기가 바뀌어 누름이 빗나가지 않게: 누를 때 칸에서 나가지 않고 손을 뗄 때 바로 실행
+      Array.prototype.forEach.call(BV.querySelectorAll(".bvpb button"),function(bt){
+        bt.addEventListener("mousedown",function(e){e.preventDefault()});
+        bt.addEventListener("touchstart",function(e){e.preventDefault()},{passive:false});
+        bt.addEventListener("touchend",function(e){e.preventDefault();bt.click()});
+      });
+      BV.querySelector(".bvta").addEventListener("input",function(){var d=bvDetect(this.value);if(d){BV.querySelector(".bvbk").value=d.b;BV.querySelector(".bvch").value=d.c}});
+      var sx=0,sy=0,st=0; var sc=BV.querySelector(".bvscroll");
+      sc.addEventListener("touchstart",function(e){if(e.touches.length!==1)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now()},{passive:true});
+      sc.addEventListener("touchend",function(e){if(BV.querySelector(".bvbody").hidden)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Date.now()-st<700&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8)bvStep(dx<0?1:-1)});
+      document.addEventListener("keydown",function(e){if(!BV||BV.hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==="Escape")closeBibleView();else if(e.key==="ArrowLeft")bvStep(-1);else if(e.key==="ArrowRight")bvStep(1)});
+    }
+    bvFs(0); BV.hidden=false; document.body.style.overflow="hidden";
+    var last=localStorage.getItem("bible-bv-last"), ks=bvKeys();
+    if(last&&myChapters()[last])bvShow(last); else if(ks.length)bvShow(ks[ks.length-1]); else {BV.dataset.key="";bvPasteOpen()}
+  }
+  function closeBibleView(){if(!BV)return;BV.hidden=true;document.body.style.overflow=""}
+  window.openBibleView=openBibleView;
   function parseChapterPaste(txt){
     var clean=function(t){return t.replace(/\d+\)/g,"").replace(/\s+/g," ").trim()}, out=[];
     // 한 줄에 한 절: "1 본문", "1. 본문", "1절 본문" (절 번호 없는 줄은 소제목으로 보고 건너뜀)
@@ -25262,12 +25382,13 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   $("ledgerQuick").addEventListener("click",function(){$("topMenu").open=false;openLedger()});
   $("sowBtn").addEventListener("click",function(){$("topMenu").open=false;openSow()});
   $("todoBtn").addEventListener("click",function(){$("topMenu").open=false;window.openTodo&&window.openTodo()});
+  $("bibleViewBtn").addEventListener("click",function(){$("topMenu").open=false;window.openBibleView&&window.openBibleView()});
   $("dailyQuick").addEventListener("click",function(){$("topMenu").open=false;openDaily()});
   /* ↔ ⋯ 메뉴 항목을 모두 맨 위 동그라미 단추로 (2026-11-14 사용자 요청): 휴대폰은 맨 위 줄을 좌우로 밀면 메뉴 항목이 다 나오고, 세로 ⋯ 메뉴는 없앰(CSS). 단추는 메뉴 항목을 대신 누름(.qk data-for). 칸반(PC)은 예전 ⋯ 메뉴 그대로 */
   (function(){
     var SKIP={reorderBtn:1,ledgerBtn:1,foldAll:1,bibleTextBtn:1,openProgBtn:1,prayReadBtn:1};   // 📜 기도 모아 읽기는 🙏 기도 동그라미 하나로 합침 — 창 안 📜/🙏 단추로 오감 (2026-12-04 사용자 요청)   // 💰는 맨 위에 따로 있음, 📜 성경 본문 동그라미는 뺌(2026-11-20 사용자 요청), ✅ 실천 진도표 동그라미도 뺌(2026-11-26 사용자 요청)
     var ICON={openTongdokBtn:"📚",bibleTextBtn:"📜",ghSyncBtn:"📤",exportTxt:"📃",prayReadBtn:"📜"};   // 겹치는 그림은 바꿔서 구분 — 🙏 기도 모아 읽기는 🙏 기도와 겹쳐 두루마리 📜로 (2026-12-04 사용자 요청)
-    var COL={todoBtn:"#A8D8B0",sowBtn:"#F4B6C8",calBtn:"#C9B6F2",hymnBtn:"#F2C1D9",openSceneBtn:"#F6D9B8",openDiaryBtn:"#E6CFA4",sermonBtn:"#E3A6BC",icBtn:"#93C9A3",openSayBtn:"#A9B6E8",openVerseBtn:"#8FD0CC"}, PAL=["#E8C48F","#C9A8E8","#E8A98F","#B8D88F","#9FC3E8","#E8A0C8","#D8D08F","#8FD8B4","#C8B4A0","#A0B4D8"];
+    var COL={bibleViewBtn:"#F3E3B5",todoBtn:"#A8D8B0",sowBtn:"#F4B6C8",calBtn:"#C9B6F2",hymnBtn:"#F2C1D9",openSceneBtn:"#F6D9B8",openDiaryBtn:"#E6CFA4",sermonBtn:"#E3A6BC",icBtn:"#93C9A3",openSayBtn:"#A9B6E8",openVerseBtn:"#8FD0CC"}, PAL=["#E8C48F","#C9A8E8","#E8A98F","#B8D88F","#9FC3E8","#E8A0C8","#D8D08F","#8FD8B4","#C8B4A0","#A0B4D8"];
     var bar=$("addQuick")&&$("addQuick").parentElement, pop=document.querySelector("#topMenu .pop"); if(!bar||!pop)return;
     function qkOf(id){return bar.querySelector('.qk[data-for="'+id+'"]')}
     function colorOf(id){if(COL[id])return COL[id]; var h=0; for(var i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0; return PAL[h%PAL.length]}
