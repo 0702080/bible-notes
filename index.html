@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261216-mnround">
+<meta name="app-build" content="b20261216-saybar2">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -4730,7 +4730,8 @@ body.boardon .fscrow{display:none}
 .saysrow{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 .saysheet:not(.sayfinding) .saysrow,.saysheet:not(.sayfinding) .saybox>.saysearch{display:none!important}   /* 🔍 단추를 눌렀을 때만 찾기 칸 (2026-11-14) */
 .saysheet .dlbar .dlclose.saysbtn{color:var(--muted)}
-.saysheet .dlbar .dlclose.sayshotall{color:#F3D27A;display:inline-grid;place-items:center}   /* 📷 카드 여러 장 그림으로 (2026-11-26) */
+.saysheet .dlbar .dlclose.sayshotall{color:#F3D27A;display:inline-grid;place-items:center}
+.saysheet .dlbar .dlclose.sayshotall{margin-right:14px!important}   /* 📷는 🔍 왼쪽으로 떼어 ⇕와 멀리 (2026-12-16) */   /* 📷 카드 여러 장 그림으로 (2026-11-26) */
 .sayshotall svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linejoin:round}
 .saysheet .dlbar .dlclose.sayfoldtop{color:#BFE6C8;background-color:#1F3328!important;border-color:#4E8A62!important;display:inline-grid;place-items:center}
 .saysheet .dlbar .dlclose.sayfoldtop[hidden]{display:none}
@@ -19693,7 +19694,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     sayMode=mode==="v"?"v":mode==="g"?"g":mode==="m"?"m":mode==="d"?"d":"s";
     if(!say){
       say=document.createElement("div"); say.className="daily saysheet"; say.setAttribute("role","dialog"); say.setAttribute("aria-modal","true"); say.hidden=true;
-      say.innerHTML='<div class="dlbar"><b class="dltitle">💬 믿음의 한 마디</b><button type="button" class="dlclose saysbtn" aria-label="찾기" title="찾기">🔍</button><button type="button" class="dlclose sayshotall" aria-label="카드 여러 장을 화면 크기 그림으로 저장" title="카드 여러 장 그림으로 저장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5a2 2 0 0 1 2-2h2.2l1.4-2h4.8l1.4 2H18a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.6" r="3.4"/></svg></button><button type="button" class="dlclose sayfoldtop" hidden aria-label="모두 접기"></button><button type="button" class="dlclose saylock"></button><button type="button" class="dlclose sayadd">+ 한 마디 담기</button><button type="button" class="dlclose sayclose" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
+      say.innerHTML='<div class="dlbar"><b class="dltitle">💬 믿음의 한 마디</b><button type="button" class="dlclose sayshotall" aria-label="카드 여러 장을 화면 크기 그림으로 저장" title="카드 여러 장 그림으로 저장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5a2 2 0 0 1 2-2h2.2l1.4-2h4.8l1.4 2H18a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.6" r="3.4"/></svg></button><button type="button" class="dlclose saysbtn" aria-label="찾기" title="찾기">🔍</button><button type="button" class="dlclose sayfoldtop" hidden aria-label="모두 접기"></button><button type="button" class="dlclose saylock"></button><button type="button" class="dlclose sayadd">+ 한 마디 담기</button><button type="button" class="dlclose sayclose" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
         '<div class="dlbody"><div class="saybox"><input class="field saysearch" type="search" placeholder="🔍 찾기 (초성 예: ㄱㅅ)" aria-label="한 마디 찾기 (글·말한 분·주제)"><div class="sayform" hidden></div><div class="saylist"></div></div></div>';
       document.body.appendChild(say);
       say.querySelector(".sayclose").addEventListener("click",closeSay);
