@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="app-build" content="win-20261216c">
+<meta name="app-build" content="win-20261217a">
 <script>
 /* 새 버전 확인: 예전 파일을 쓰고 있으면 한 번 새로고침 */
 (function(){try{
@@ -23,7 +23,7 @@
   function onCell(){var c=navigator.connection;return !!(c&&(c.saveData||c.type==="cellular"))}   // 휴대폰 데이터·데이터 절약이면 새 버전 확인을 쉼 — 와이파이에 붙으면 확인 (2026-12-16 사용자 요청)
   try{navigator.connection&&navigator.connection.addEventListener("change",function(){if(!onCell()){last=0;check()}})}catch(e){}
   function check(){
-    if(onCell())return;
+    /* 성공 노트는 작아서(40KB) 휴대폰 데이터에서도 새 버전을 확인함 — 아내 폰이 늘 셀룰러라 새 화면을 못 받던 것 (2026-12-17) */
     if(Date.now()-last<60000)return; last=Date.now();
     verText().then(function(t){
       var m=t.match(/name="app-build" content="([^"]+)"/); if(!m||m[1]===mine)return;
