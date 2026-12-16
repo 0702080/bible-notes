@@ -3,7 +3,7 @@
      새 버전이면 화면 안의 버전 확인이 받아 둔 것을 바꾼 뒤 한 번 새로고침함
    - 아이콘·글꼴 같은 파일은 받아 둔 것을 먼저 쓰고 뒤에서 새로 받아 둠
    - 로그인·동기화(Supabase)와 다른 사이트 요청은 건드리지 않음 */
-var CACHE = "bible-notes-v8";
+var CACHE = "bible-notes-v8";   // 이름을 바꾸면 받아 둔 것을 모두 새로 받음 — 데이터를 아끼려고 그대로 둠
 var CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./tongdok/", "./tongdok2/"];
 
 self.addEventListener("install", function (e) {
@@ -19,6 +19,8 @@ self.addEventListener("activate", function (e) {
 });
 
 function isFont(u) { return /fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|noonnu|cafe24|quickslide/.test(u.host + u.pathname); }
+// 데이터 아끼기 (2026-12-16 사용자 요청): 휴대폰 데이터(셀룰러)거나 데이터 절약 모드면 받아 둔 것만 쓰고 새로 받지 않음 — 와이파이에서 새로 받음
+function cell() { var c = self.navigator && self.navigator.connection; return !!(c && (c.saveData || c.type === "cellular")); }
 
 self.addEventListener("fetch", function (e) {
   var r = e.request; if (r.method !== "GET") return;
@@ -28,27 +30,32 @@ self.addEventListener("fetch", function (e) {
   // 화면 파일(주소가 / 나 .html로 끝남)도 화면으로 봄 — 새 버전 확인 요청이 예전 화면을 받던 문제 (2026-10-30)
   var html = r.mode === "navigate" || (r.headers.get("accept") || "").indexOf("text/html") >= 0 || (same && /(\/|\.html)$/.test(u.pathname));
   if (same && html) {
-    var fresh = r.mode === "navigate" ? fetch(r.url, { cache: "no-cache", credentials: "same-origin" }).catch(function () { return fetch(r); }) : fetch(r, { cache: "no-cache" });
-    var saved = fresh.then(function (res) {   // 받아 둔 것을 바꾼 뒤에 답함 — 바로 새로고침해도 새 화면이 나오게
-      if (!res || !res.ok) return res;
-      var cp = res.clone();
-      return caches.open(CACHE).then(function (c) { return c.put(r.mode === "navigate" ? r.url : r, cp); }).then(function () { return res; }, function () { return res; });
-    });
+    var fetchSave = function () {   // 받아 둔 것을 바꾼 뒤에 답함 — 바로 새로고침해도 새 화면이 나오게
+      var fresh = r.mode === "navigate" ? fetch(r.url, { cache: "no-cache", credentials: "same-origin" }).catch(function () { return fetch(r); }) : fetch(r, { cache: "no-cache" });
+      return fresh.then(function (res) {
+        if (!res || !res.ok) return res;
+        var cp = res.clone();
+        return caches.open(CACHE).then(function (c) { return c.put(r.mode === "navigate" ? r.url : r, cp); }).then(function () { return res; }, function () { return res; });
+      });
+    };
     if (r.mode === "navigate") {   // 화면 열기: 받아 둔 것 먼저, 없으면 인터넷
-      e.waitUntil(saved.catch(function () {}));
       e.respondWith(caches.match(r.url, { ignoreSearch: true }).then(function (m) {
-        return m || saved.catch(function () { return caches.match("./index.html"); });
+        if (m && cell()) return m;   // 휴대폰 데이터면 뒤에서 새로 받지도 않음
+        var saved = fetchSave();
+        if (m) { e.waitUntil(saved.catch(function () {})); return m; }
+        return saved.catch(function () { return caches.match("./index.html"); });
       }));
       return;
     }
     // 새 버전 확인 요청: 인터넷 먼저, 안 되면 받아 둔 것
-    e.respondWith(saved.catch(function () {
+    e.respondWith(fetchSave().catch(function () {
       return caches.match(r, { ignoreSearch: true }).then(function (m) { return m || caches.match("./index.html"); });
     }));
     return;
   }
-  // 그 밖의 파일: 받아 둔 것 먼저, 뒤에서 새로
+  // 그 밖의 파일: 받아 둔 것 먼저. 글꼴은 바뀌지 않으니 다시 받지 않고, 다른 파일도 휴대폰 데이터일 때는 다시 받지 않음
   e.respondWith(caches.match(r).then(function (m) {
+    if (m && (!same || cell())) return m;
     var net = fetch(r).then(function (res) {
       if (res && (res.ok || res.type === "opaque")) { var cp = res.clone(); caches.open(CACHE).then(function (c) { c.put(r, cp); }); }
       return res;

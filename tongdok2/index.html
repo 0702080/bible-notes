@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>성경 통독표</title>
-<meta name="app-build" content="td-20261216a">
+<meta name="app-build" content="td-20261216b">
 <script>
 /* 새 버전 확인: 브라우저가 예전 파일(최대 10분)을 쓰고 있으면 새 파일을 받아 한 번 새로고침 (2026-10-24, 고친 것이 바로 보이게) */
 (function(){try{
@@ -20,7 +20,10 @@
         return t});
     });
   }
+  function onCell(){var c=navigator.connection;return !!(c&&(c.saveData||c.type==="cellular"))}   // 휴대폰 데이터·데이터 절약이면 새 버전 확인을 쉼 — 와이파이에 붙으면 확인 (2026-12-16 사용자 요청)
+  try{navigator.connection&&navigator.connection.addEventListener("change",function(){if(!onCell()){last=0;check()}})}catch(e){}
   function check(){
+    if(onCell())return;
     if(Date.now()-last<60000)return; last=Date.now();
     verText().then(function(t){
       var m=t.match(/name="app-build" content="([^"]+)"/); if(!m||m[1]===mine)return;

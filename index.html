@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261216-data1">
+<meta name="app-build" content="b20261216-shot2">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -48,7 +48,10 @@ function taAuto(t,calc){
         return t});
     });
   }
+  function onCell(){var c=navigator.connection;return !!(c&&(c.saveData||c.type==="cellular"))}   // 휴대폰 데이터·데이터 절약이면 새 버전 확인을 쉼 — 와이파이에 붙으면 확인 (2026-12-16 사용자 요청)
+  try{navigator.connection&&navigator.connection.addEventListener("change",function(){if(!onCell()){last=0;check()}})}catch(e){}
   function check(){
+    if(onCell())return;
     if(Date.now()-last<60000)return; last=Date.now();
     verText().then(function(t){
       var m=t.match(/name="app-build" content="([^"]+)"/); if(!m||m[1]===mine)return;
@@ -20463,7 +20466,10 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(act==="undo"){var ub0=b.closest(".sayundo"); if(ub0&&ub0.dataset.id)sayRestore(ub0.dataset.id); return}
     if(act==="cancel"){sayEdit="";drawSay();return}
     if(act==="foldall"){var ids=(b.dataset.ids||"").split(",").filter(Boolean), unf=b.dataset.on==="1"; ids.forEach(function(i){if(unf)delete sayFold[i]; else sayFold[i]=1}); sayFocusId=""; try{localStorage.setItem("bible-say-fold",JSON.stringify(sayFold))}catch(err){} drawSay(); return}
-    if(act==="shot"){var si=sayData().items.filter(function(y){return y.id===id})[0]; if(si){var sc0=b.closest(".saycard"); abgReady(function(){try{sayShot(si,sc0)}catch(err){toast("그림을 만들지 못했어요")}})} return}
+    if(act==="shot"){var si=sayData().items.filter(function(y){return y.id===id})[0]; if(si){var sc0=b.closest(".saycard"); abgReady(function(){var go=function(){   // 처음 누를 때 빈 그림이 나오던 것 (2026-12-16 사용자 요청): 배경 사진을 기다리는 사이 카드가 다시 그려져 떨어져 나간 옛 카드를 찍었음 → 그릴 때 화면에 있는 카드를 다시 찾고, 글꼴도 다 받은 뒤에
+      var sc1=sc0&&sc0.isConnected?sc0:null; if(!sc1){try{sc1=say.querySelector('.saycard[data-id="'+(window.CSS&&CSS.escape?CSS.escape(id):id)+'"]')}catch(err){}}
+      try{sayShot(si,sc1||sc0)}catch(err){toast("그림을 만들지 못했어요")}};
+      try{document.fonts&&document.fonts.status!=="loaded"?document.fonts.ready.then(go,go):go()}catch(err){go()}})} return}
     if(act==="copyall"){var ci=sayData().items.filter(function(y){return y.id===id})[0]; if(ci){copyText(hlStrip(String(ci.t||"")).replace(/\s+$/,"")+(ci.hv&&String(ci.who||"").trim()?"\n— "+String(ci.who).trim():"")).then(function(ok){if(ok===false){toast("복사하지 못했어요");return} b.classList.add("done"); setTimeout(function(){b.classList.remove("done")},1200); toast("글 전체를 복사했어요 📋")})} return}
     if(act==="hint"){toast("꾹 누르면 지울 수 있어요");return}
     if(act==="totop"){   // ⤒ 맨 위로 올리기 (2026-12-05 사용자 요청)
