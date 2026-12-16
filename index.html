@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261216-bview7">
+<meta name="app-build" content="b20261216-bview8">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -22579,7 +22579,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     BV.dataset.key=k; try{localStorage.setItem("bible-bv-last",k)}catch(e){}
     ttl.textContent=bvName(k);
     var h=document.createElement("h2"); h.className="bvh"; h.textContent=bvName(k); box.appendChild(h);
-    o.v.forEach(function(x){var p=document.createElement("p"); p.className="bvv"; var n=document.createElement("span"); n.className="bvnum"; n.textContent=x.v; var t=document.createElement("span"); t.className="bvt"; t.textContent=String(x.t).replace(/^[\s.·:)\]]+/,""); p.appendChild(n); p.appendChild(t); box.appendChild(p)});
+    o.v.forEach(function(x){var p=document.createElement("p"); p.className="bvv"; var n=document.createElement("span"); n.className="bvnum"; n.textContent=x.v; var t=document.createElement("span"); t.className="bvt"; t.textContent=String(x.t).replace(/^[^가-힣ㄱ-ㅎA-Za-z0-9"'“‘(\[「『〈《]+/,""); p.appendChild(n); p.appendChild(t); box.appendChild(p)});
     var ks=bvKeys(), i=ks.indexOf(k);
     BV.querySelector(".bvprev").disabled=i<=0; BV.querySelector(".bvnext").disabled=i<0||i>=ks.length-1;
     BV.querySelector(".bvscroll").scrollTop=0;
@@ -22615,7 +22615,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var vs=parseChapterPaste(txt.split("\n").filter(function(L){return !/^\s*\(?[가-힣\s]+\d+\s*(장|편)/.test(L)||/^\s*\d/.test(L)}).join("\n"));
     if(!vs.length){msg.textContent="본문을 찾지 못했어요. 1. 2. 처럼 절 번호가 있는 본문을 붙여 넣어 주세요.";return}
     if(!(c>0)){msg.textContent="몇 장인지 적어 주세요.";f.querySelector(".bvch").focus();return}
-    vs.forEach(function(x){x.t=String(x.t).replace(/^[\s.·:)\]]+/,"")});   // "20. . 장사꾼" 같이 번호 뒤에 남은 점 빼기
+    vs.forEach(function(x){x.t=String(x.t).replace(/^[^가-힣ㄱ-ㅎA-Za-z0-9"'“‘(\[「『〈《]+/,"")});   // "20. . 장사꾼" 같이 번호 뒤에 남은 점 빼기
     var k=USFM[b]+"-"+c; saveMyChapter(k,vs); bvShow(k);
   }
   function bvList(){
