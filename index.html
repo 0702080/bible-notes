@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261216-pinch1">
+<meta name="app-build" content="b20261216-sync1">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -65,6 +65,18 @@ function taAuto(t,calc){
   document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")check()});
   document.addEventListener("focusout",function(){setTimeout(function(){var a=document.activeElement; if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))check()},400)});
 }catch(e){}})();
+</script>
+<script>
+/* 📶 휴대폰은 PC와 하루 한 번만 저절로 맞춤 (2026-12-16 사용자 요청: 데이터 아끼기)
+   - 그날 처음 한 번(앱을 열 때)만 저절로 받고·올림, 나머지는 '오늘' 카드의 ☁️ 지금 맞추기(수동)
+   - 고친 것은 이 기기에 쌓아 두었다가(sbDirty) 다음 맞출 때 한꺼번에 올림. PC(폭 900px 이상)는 예전대로 */
+window.syncGate=function(kind,why){
+  if(why==="manual"||why==="login")return true;
+  if(window.innerWidth>=900)return true;
+  var d=new Date(), k="bible-sync-day:"+kind; d=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+  try{if(localStorage.getItem(k)===d)return false; if(navigator.onLine)localStorage.setItem(k,d)}catch(e){}
+  return true;
+};
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11412,7 +11424,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(b.dataset.act==="say"){openSay();return}
     if(b.dataset.act==="friends"){openFr();return}
     if(b.dataset.act==="sync"){if(ghCfg())ghSync("manual");else openGh();return}
-    if(b.dataset.act==="sbsync"){sbSync("manual");return}
+    if(b.dataset.act==="sbsync"){sbSync("manual"); try{if(ghCfg()){ghSync("manual");recSync("manual")} if(typeof frLoad==="function")frLoad()}catch(e){} return}   // 수동 맞추기는 노트·기록·친구 모두 (2026-12-16)
     if(b.dataset.act==="sblogin"){openSb();return}
     if(b.dataset.act==="rvall"){openRecall();return}
     if(b.dataset.act==="stepmem"){var sn=notes.get(b.dataset.id); if(sn)openCoach(sn); return}   // 그 말씀 암송 화면으로 (2026-10-31 사용자 요청)
@@ -21103,8 +21115,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     // ☁️ 동기화 상태: 이 기기가 GitHub에 올리고 있는지 한눈에
     var gc=ghCfg(), gs=(typeof ghState==="object"&&ghState)||{};   // 앱이 처음 그려질 때는 아직 동기화 상태가 없을 수 있음
     var ss=sbSession(), sst=(typeof sbState==="object"&&sbState)||{};
-    if(ss){var sago=sst.at?Math.round((Date.now()-sst.at)/60000):-1;
-      rows.push({icon:"☁️",info:1,label:"동기화",tag:sst.ok===false?"안 됐어요":(typeof sbBusy!=="undefined"&&sbBusy)||sago<0?"맞추는 중…":sago<1?"방금 맞춤":sago+"분 전 맞춤",bad:sst.ok===false,chips:[{id:"",t:"지금 맞추기",act:"sbsync"}],done:sst.ok===true})}
+    if(ss){var sat=sst.at||(+localStorage.getItem("bible-sync-at")||0), sago=sat?Math.round((Date.now()-sat)/60000):-1;
+      rows.push({icon:"☁️",info:1,label:"동기화",tag:sst.ok===false?"안 됐어요":(typeof sbBusy!=="undefined"&&sbBusy)?"맞추는 중…":(typeof sbDirty!=="undefined"&&sbDirty.size&&innerWidth<900?"올릴 것 있어요 · ":"")+(sago<0?"오늘 아직 안 맞춤":sago<1?"방금 맞춤":sago<60?sago+"분 전 맞춤":sago<1440?Math.round(sago/60)+"시간 전 맞춤":Math.round(sago/1440)+"일 전 맞춤"),bad:sst.ok===false,chips:[{id:"",t:"지금 맞추기",act:"sbsync"}],done:sst.ok===true})}
     else if(gc){var ago=gs.at?Math.round((Date.now()-gs.at)/60000):-1;
       rows.push({icon:"☁️",info:1,label:"동기화",tag:gs.ok===false?"안 됐어요":ghBusy?"맞추는 중…":ago<0?"GitHub 켜짐":ago<1?"방금 맞춤":ago+"분 전 맞춤",bad:gs.ok===false,chips:[{id:"",t:"지금 맞추기",act:"sync"}],done:gs.ok===true})}
     else rows.push({icon:"☁️",info:1,label:"동기화",tag:"꺼짐",chips:[{id:"",t:"로그인",act:"sblogin"}]});
@@ -23477,6 +23489,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   }
   async function recSync(why){
     var c=ghCfg(), repo=recRepo(); if(!c||!repo)return false;
+    if(!window.syncGate("rec",why))return false;
     if(recBusy){recAgain=true;return false}
     if(!navigator.onLine)return false;
     recBusy=true; drawGh();
@@ -23542,6 +23555,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   }
   async function ghSync(why){
     var c=ghCfg(); if(!c)return false;
+    if(!window.syncGate("gh",why))return false;
     if(ghBusy){ghAgain=true;return false}
     if(!navigator.onLine){ghState={ok:false,msg:"인터넷에 연결되면 다시 맞춰요.",at:ghState.at};drawGh();return false}
     ghBusy=true; drawGh();
@@ -23703,6 +23717,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   function sbMark(id){if(!sbApplying&&typeof recQueue==="function"&&/^__(sermons|sayings|icp|prays1|ledger|sowing|clones|medq)$/.test(id))recQueue(); if(sbApplying||!sbSession())return; sbDirty.add(id); sbSaveDirty(); clearTimeout(sbTimer); sbTimer=setTimeout(function(){sbSync("auto")},1500)}
   async function sbSync(why){
     if(!sbSession())return false;
+    if(!window.syncGate("sb",why))return false;   // 휴대폰은 하루 한 번·수동만 (2026-12-16)
     if(typeof backend==="undefined"||!backend){setTimeout(function(){sbSync(why)},500);return false}   // 노트를 다 불러온 뒤에
     if(sbBusy){sbAgain=true;return false}
     if(!navigator.onLine){sbState={ok:false,at:sbState.at,msg:"인터넷에 연결되면 다시 맞춰요"};return false}
@@ -23826,7 +23841,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       try{localStorage.setItem(SB_LAST,String(maxAt))}catch(e){}
       sbSaveDirty();   // 올리기 성공: 남은 것만 저장
       if(res.added||res.updated||res.removed)render();
-      sbState={ok:true,at:Date.now(),msg:""};
+      sbState={ok:true,at:Date.now(),msg:""}; try{localStorage.setItem("bible-sync-at",String(Date.now()))}catch(e){}
       if(why==="manual"||why==="login")toast(why==="login"?"로그인했어요. 이제 모든 기기가 같은 노트를 봐요":(res.added||res.updated||res.removed?"맞췄어요: 새로 "+res.added+", 고친 것 "+res.updated:"모든 기기와 맞춰져 있어요"));
       else if(why==="start"&&(res.added||res.updated))toast("다른 기기에서 쓴 노트를 가져왔어요");
       return true;
@@ -24662,9 +24677,9 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   }
   $("frBtn").addEventListener("click",openFr);
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&frBox&&!frBox.hidden)closeFr()});
-  setTimeout(function(){if(sbSession()){sbDirty.add("__me");frLoad()}},2500);
-  setInterval(function(){if(sbSession()&&document.visibilityState==="visible"&&navigator.onLine){var a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)))frLoad()}},900000);   // 친구 노트는 15분마다 (데이터 아끼기 2026-12-16, 예전 5분)
-  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&sbSession()&&(!frData||Date.now()-frData.at>600000))frLoad()});
+  setTimeout(function(){if(sbSession()){sbDirty.add("__me");if(window.syncGate("fr","start"))frLoad()}},2500);
+  setInterval(function(){if(sbSession()&&document.visibilityState==="visible"&&navigator.onLine){var a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))&&window.syncGate("fr","tick"))frLoad()}},900000);   // 친구 노트는 15분마다 (데이터 아끼기 2026-12-16, 예전 5분)
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&sbSession()&&(!frData||Date.now()-frData.at>600000)&&window.syncGate("fr","back"))frLoad()});
   (function wait(){if(typeof backend!=="undefined"&&backend)setTimeout(sbFromHash,300);else setTimeout(wait,200)})();
   setTimeout(function(){if(sbSession())sbSync("start")},1200);
   setInterval(function(){
@@ -24684,6 +24699,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   var PUB_NOTES="https://raw.githubusercontent.com/0702080/bible-notes-data/main/notes.json", pubBusy=false, pubEt={a:"",r:""};
   async function pubPull(why){
     if(ghCfg()||sbSession()||pubBusy||!navigator.onLine||!backend)return;
+    if(!window.syncGate("pub",why))return;
     pubBusy=true;
     try{
       // GitHub API는 올린 즉시 최신 파일을 줌 (시간당 60번 제한) → 막히면 raw 주소로 (몇 분 늦을 수 있음)
