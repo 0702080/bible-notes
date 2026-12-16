@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>성경 통독표</title>
-<meta name="app-build" content="td-20261217a">
+<meta name="app-build" content="td-20261217b">
 <script>
 /* 새 버전 확인: 브라우저가 예전 파일(최대 10분)을 쓰고 있으면 새 파일을 받아 한 번 새로고침 (2026-10-24, 고친 것이 바로 보이게) */
 (function(){try{
@@ -1197,7 +1197,8 @@ function memoHTML(bi){
       return '<div class="bmemo-it"><div class="bmemo-d">'+bmDate(x.at)+' · '+x.n+'회째</div>'
         +'<textarea class="bmemo-ta" rows="3" data-b="'+bi+'" data-k="'+x.id+'" placeholder="받은 은혜, 마음에 남은 말씀을 적어 보세요">'+esc(x.t)+'</textarea></div>'}).join("")+'</div>';
 }
-function bmFit(t){t.style.height="auto";t.style.height=Math.max(t.scrollHeight+2,76)+"px"}
+function bmFit(t){if(!t.offsetParent){t.style.height="";return} t.style.height="auto";t.style.height=Math.max(t.scrollHeight+2,76)+"px"}   /* 안 보일 때(접힌 책)는 재지 않음 */
+(function(){var f=function(){try{bmFitAll()}catch(e){}}; if(document.fonts&&document.fonts.ready)document.fonts.ready.then(f); setTimeout(f,500); window.addEventListener("resize",f)})();
 document.addEventListener("input",function(e){
   var t=e.target; if(!t.classList||!t.classList.contains("bmemo-ta"))return;
   var x=bmList(+t.dataset.b).find(function(y){return y.id===t.dataset.k}); if(x){x.t=t.value.slice(0,4000);bmSave()} bmFit(t);
@@ -1254,6 +1255,7 @@ function setFold(bi,shut){
   if(sec._fa){clearTimeout(sec._fa); sec.style.transition=sec.style.height=sec.style.overflow=""; var bd0=sec.querySelector(".bk-body"); if(bd0)bd0.style.display=bd0.style.opacity=bd0.style.transition=""; sec._fa=0}
   var h0=anim?sec.getBoundingClientRect().height:0;
   sec.classList.toggle("shut",shut); sec.querySelector(".bk-tg").setAttribute("aria-expanded",String(!shut));
+  if(!shut)sec.querySelectorAll(".bmemo-ta").forEach(bmFit);   /* 접혀 있을 때 잰 메모 칸 높이를 펼칠 때 다시 잼 — 쓴 글이 잘려 안 보이던 것 (2026-12-17 사용자 요청) */
   if(anim){   /* ↕ 책 펼치기·접기는 위아래로 미끄러지듯 (2026-11-27 사용자 요청) */
     var h1=sec.getBoundingClientRect().height, bd=sec.querySelector(".bk-body");
     if(shut&&bd){bd.style.display="block"}   // 접는 동안은 표가 보이다가 덮이게
@@ -2704,4 +2706,7 @@ body .bk-h button.bk-pin[aria-pressed]{width:21.6px!important;height:21.6px!impo
 
 /* 👣 걸어온 길 책 이름 글자 크기 통일: 모두 14px, 길면 두 줄까지 (2026-12-17 사용자 요청) */
 .tlv .tl-c .tl-t{font-size:14px!important;white-space:normal!important;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.35}
+
+/* 📝 다 읽고 나서 메모: 쓴 글이 다 보이게 칸이 글만큼 늘어남 (2026-12-17 사용자 요청) */
+.bmemo-ta{field-sizing:content;min-height:76px}
 </style>
