@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="app-build" content="win-20261217a">
+<meta name="app-build" content="win-20261217b">
 <script>
 /* 새 버전 확인: 예전 파일을 쓰고 있으면 한 번 새로고침 */
 (function(){try{
@@ -342,6 +342,12 @@ html,body{overflow-x:hidden;max-width:100%}
 .day.goal .c{box-shadow:0 0 0 2px #5CC9A7}
 .day.has,.day.goal{overflow:visible}
 .day .c>b{right:-6px;bottom:-3px;min-width:14px;height:14px;font-size:9px}
+
+/* 맨 위 '지금까지 모두 N건' 크게 (2026-12-17 사용자 요청) */
+.allbig{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:16px 22px;border-radius:22px;background:linear-gradient(135deg,#FFF8E6,#F6E3B4);border:1px solid #E8CF8E;box-shadow:0 6px 18px rgba(160,120,40,.14)}
+.allbig .k{font-size:16px;font-weight:700;color:#8A6A2A;letter-spacing:-.01em}
+.allbig b{font-size:46px;line-height:1;font-weight:800;color:#B8862B;letter-spacing:-.02em;white-space:nowrap}
+.allbig b small{font-size:17px;font-weight:700;color:#8A6A2A;margin-left:4px}
 </style>
 </head>
 <body>
@@ -351,6 +357,8 @@ html,body{overflow-x:hidden;max-width:100%}
     <h1 id="hello">나의 성공 노트<small id="dateLbl"></small></h1>
     <button class="rbtn" id="setBtn" aria-label="설정">⚙️</button>
   </div>
+
+  <section class="allbig"><span class="k">지금까지 모두</span><b id="allN"></b></section>
 
   <section class="today">
     <button class="undo" id="undoBtn" type="button">↩ 하나 빼기</button>
@@ -366,7 +374,6 @@ html,body{overflow-x:hidden;max-width:100%}
   </section>
 
   <div class="stats">
-    <div class="st tot"><div class="k">전체 성공</div><div class="v" id="allN"></div></div>
     <div class="st"><div class="k">이번 주</div><div class="v" id="wN"></div><div class="bar" id="wBar"><i></i></div></div>
     <div class="st"><div class="k">이번 달</div><div class="v" id="mN"></div><div class="bar" id="mBar"><i></i></div></div>
     <div class="st fire"><div class="k">연속 성공</div><div class="v" id="streak"></div></div>
@@ -447,7 +454,7 @@ function render(){
   var sk=streak(m);$("streak").innerHTML=sk+"<small>일째</small>";
   var best=0;Object.keys(m).forEach(function(k){if(m[k]>best)best=m[k]});
   $("best").innerHTML=best+"<small>건</small>";
-  $("allN").innerHTML=S.wins.length+"<small>건</small>";
+  $("allN").innerHTML=S.wins.length+"<small>건 성공</small>";
   $("totalLbl").textContent="지금까지 모두 "+S.wins.length+"건";
   var bh="";BADGES.forEach(function(b){var on=S.wins.length>=b[0];bh+='<div class="bd'+(on?" on":"")+'"><i>'+b[1]+'</i>'+b[2]+'</div>'});
   $("badges").innerHTML=bh;
