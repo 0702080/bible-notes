@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>성경 통독표</title>
-<meta name="app-build" content="td-20261216b">
+<meta name="app-build" content="td-20261216c">
 <script>
 /* 새 버전 확인: 브라우저가 예전 파일(최대 10분)을 쓰고 있으면 새 파일을 받아 한 번 새로고침 (2026-10-24, 고친 것이 바로 보이게) */
 (function(){try{
@@ -2360,8 +2360,10 @@ async function cloudSync(pushOnly){
         var moved={};
         try{
           var r2=await sbGet(tok,"/rest/v1/notes?select=user_id,data&id=eq."+encodeURIComponent(TD2?"s:tongdok":"s:tongdok2")+"&user_id=in.("+ids.join(",")+")&deleted=is.false");
-          r2.forEach(function(r){if(r.data&&r.data.home)moved[r.user_id]=1});
+          r2.forEach(function(r){if(r.data&&r.data.home)moved[r.user_id]=r});
         }catch(err){}
+        // 내 통독표(tongdok2/)에는 아내 통독표가 본거지인 친구(아내)도 보이게 — 그 사람의 아내 통독표 진도로 (2026-12-16 사용자 요청). 아내 통독표에는 여전히 나를 빼고
+        if(TD2){rows=rows.filter(function(r){return !moved[r.user_id]}); Object.keys(moved).forEach(function(u){rows.push({user_id:u,data:moved[u].data,updated_at:0})}); moved={}}
         ids=ids.filter(function(u){return !moved[u]});
         rows.forEach(function(r){if(moved[r.user_id])return;if(!r.data||!r.data.c)return;var bits=fromRuns(String(r.data.c).slice(1));if(bits)list.push({id:r.user_id,name:nm[r.user_id]||r.data.n||"친구",bits:bits,pbits:r.data.p?fromRuns(String(r.data.p).slice(1)):null,rounds:r.data.rr||{},prounds:r.data.pr||{},at:+r.data.at||+r.updated_at})});
         cloudFriends=list; saveCF(); cloudState.noRows=ids.length>list.length?ids.filter(function(u){return !list.some(function(l){return l.id===u})}).map(function(u){return nm[u]||"친구"}):[];
