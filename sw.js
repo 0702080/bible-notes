@@ -40,8 +40,8 @@ self.addEventListener("fetch", function (e) {
     };
     if (r.mode === "navigate") {   // 화면 열기: 받아 둔 것 먼저, 없으면 인터넷
       e.respondWith(caches.match(r.url, { ignoreSearch: true }).then(function (m) {
-        if (m && cell() && !/[?&]v=/.test(u.search)) return m;   // 휴대폰 데이터면 뒤에서 새로 받지도 않음 — 단 새 버전 주소(?v=)로 열면 새로 받음 (2026-12-17)
-        if (m && /[?&]v=/.test(u.search)) return fetchSave().catch(function () { return m; });
+        if (m && cell() && !/[?&]v=/.test(u.search) && !/\/win\//.test(u.pathname)) return m;   // 휴대폰 데이터면 뒤에서 새로 받지도 않음 — 단 새 버전 주소(?v=)로 열면 새로 받음 (2026-12-17)
+        if (m && (/[?&]v=/.test(u.search) || /\/win\//.test(u.pathname))) return fetchSave().catch(function () { return m; });
         var saved = fetchSave();
         if (m) { e.waitUntil(saved.catch(function () {})); return m; }
         return saved.catch(function () { return caches.match("./index.html"); });
