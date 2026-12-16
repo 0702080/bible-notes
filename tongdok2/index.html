@@ -3,15 +3,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>성경 통독표</title>
-<meta name="app-build" content="td-20261212a">
+<meta name="app-build" content="td-20261216a">
 <script>
 /* 새 버전 확인: 브라우저가 예전 파일(최대 10분)을 쓰고 있으면 새 파일을 받아 한 번 새로고침 (2026-10-24, 고친 것이 바로 보이게) */
 (function(){try{
   if(!/^https?:$/.test(location.protocol)||!window.fetch)return;
   var mine=document.querySelector('meta[name="app-build"]').content, last=0;
+  function verText(){   // 데이터 아끼기 (2026-12-16 사용자 요청): 파일 전체를 받지 않고 머리(HEAD)만 물어 ETag가 그대로면 끝 — 바뀌었을 때만 받음
+    var u=location.href.split("#")[0], K="bible-etag:"+location.pathname, e="", seen={};
+    return fetch(u,{method:"HEAD",cache:"no-store"}).then(function(h){
+      e=h.ok&&(h.headers.get("etag")||h.headers.get("last-modified"))||"";
+      try{seen=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(x){}
+      if(e&&seen.e===e&&seen.b)return 'name="app-build" content="'+seen.b+'"';
+      return fetch(u,{cache:"no-cache",headers:{"Accept":"text/html"}}).then(function(r){return r.text()}).then(function(t){
+        var m=t.match(/name="app-build" content="([^"]+)"/); if(m&&e)try{localStorage.setItem(K,JSON.stringify({e:e,b:m[1]}))}catch(x){}
+        return t});
+    });
+  }
   function check(){
     if(Date.now()-last<60000)return; last=Date.now();
-    fetch(location.href.split("#")[0],{cache:"reload"}).then(function(r){return r.text()}).then(function(t){
+    verText().then(function(t){
       var m=t.match(/name="app-build" content="([^"]+)"/); if(!m||m[1]===mine)return;
       var k="bible-td-reloaded-"+m[1]; try{if(sessionStorage.getItem(k))return}catch(e){}
       var a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){last=0;return}
@@ -25,6 +36,7 @@
 }catch(e){}})();
 </script>
 <meta name="theme-color" content="#2A211C">
+<style>@font-face{font-family:"Binggrae";src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/Binggrae.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -2325,8 +2337,13 @@ async function cloudSync(pushOnly){
     var row={user_id:uid,id:CLOUD_ID,data:{c:"2"+toRuns(RB),at:meAt||Date.now(),n:myName,p:"2"+toRuns(PB),pat:pilAt,rr:RND.r,pr:RND.p,rat:rndAt},updated_at:Date.now(),deleted:false,visibility:"friends"};
     // 본거지 표시: 내 통독표는 묵상 노트 메뉴로 연 사람(나), 아내 통독표는 주소로 바로 연 사람(아내·아내 친구)
     try{if(!TD2||sessionStorage.getItem(KP+"from")==="notes")localStorage.setItem(KP+"home","1"); if(localStorage.getItem(KP+"home"))row.data.home=1}catch(e){}
-    var pr=await fetch(SB_URL+"/rest/v1/notes?on_conflict=user_id,id",{method:"POST",headers:Object.assign(sbH(tok),{"Prefer":"resolution=merge-duplicates,return=minimal"}),body:JSON.stringify([row])});
-    if(!pr.ok)throw new Error("up "+pr.status);
+    // 데이터 아끼기 (2026-12-16): 지난번 올린 것과 같으면 다시 올리지 않음
+    var upKey=KP+"lastup", upJs=uid+JSON.stringify(row.data), upOld="";try{upOld=localStorage.getItem(upKey)||""}catch(e){}
+    if(upJs!==upOld){
+      var pr=await fetch(SB_URL+"/rest/v1/notes?on_conflict=user_id,id",{method:"POST",headers:Object.assign(sbH(tok),{"Prefer":"resolution=merge-duplicates,return=minimal"}),body:JSON.stringify([row])});
+      if(!pr.ok)throw new Error("up "+pr.status);
+      try{localStorage.setItem(upKey,upJs)}catch(e){}
+    }
     if(!pushOnly){
       // 3) 친구들 진도 받기
       var fr=await sbGet(tok,"/rest/v1/friendships?select=requester,addressee,status&status=eq.accepted");
@@ -2473,8 +2490,8 @@ async function drawFriends(){
     })});
   }catch(e){box.textContent="친구 정보를 받지 못했어요. 인터넷 연결을 확인해 주세요."}
 }
-document.addEventListener("visibilitychange",function(){if(!document.hidden&&sbSession())cloudSync(false)});
-setInterval(function(){if(!document.hidden&&sbSession())cloudSync(false)},60000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&sbSession()&&Date.now()-(cloudState.at||0)>60000)cloudSync(false)});   // 1분 안에 다시 돌아오면 건너뜀 (데이터 아끼기 2026-12-16)
+setInterval(function(){if(!document.hidden&&sbSession())cloudSync(false)},300000);   // 친구 진도 확인은 5분마다 (데이터 아끼기 2026-12-16, 예전 1분)
 
 /* ── 통독 / 필사 바꾸기 ── */
 function setMode(m,draw){
@@ -2673,5 +2690,6 @@ body .bk-h button.bk-pin[aria-pressed]{width:21.6px!important;height:21.6px!impo
 .bmemo-d{font-size:12px;color:rgba(244,232,208,.62);margin:0 0 4px 2px}
 .bmemo-ta{display:block;width:100%;box-sizing:border-box;min-height:76px;resize:none;overflow:hidden;padding:9px 11px;border-radius:11px;border:1px solid rgba(255,226,180,.24);background:rgba(20,14,9,.5);color:#F4E8D0;font:inherit;font-size:15px;line-height:1.6;outline:none}
 .bmemo-ta:focus{border-color:#E0B04A}
+.bmemo-ta{font-family:"Binggrae","Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif}   /* 메모 글씨는 묵상 노트 본 글꼴 빙그레체 (2026-12-16 사용자 요청) */
 .bmemo-ta::placeholder{color:rgba(244,232,208,.38)}
 </style>

@@ -3,15 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="app-build" content="win-2026-12-11-face2">
+<meta name="app-build" content="win-20261216a">
 <script>
 /* 새 버전 확인: 예전 파일을 쓰고 있으면 한 번 새로고침 */
 (function(){try{
   if(!/^https?:$/.test(location.protocol)||!window.fetch)return;
   var mine=document.querySelector('meta[name="app-build"]').content,last=0;
+  function verText(){   // 데이터 아끼기 (2026-12-16 사용자 요청): 파일 전체를 받지 않고 머리(HEAD)만 물어 ETag가 그대로면 끝 — 바뀌었을 때만 받음
+    var u=location.href.split("#")[0], K="bible-etag:"+location.pathname, e="", seen={};
+    return fetch(u,{method:"HEAD",cache:"no-store"}).then(function(h){
+      e=h.ok&&(h.headers.get("etag")||h.headers.get("last-modified"))||"";
+      try{seen=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(x){}
+      if(e&&seen.e===e&&seen.b)return 'name="app-build" content="'+seen.b+'"';
+      return fetch(u,{cache:"no-cache",headers:{"Accept":"text/html"}}).then(function(r){return r.text()}).then(function(t){
+        var m=t.match(/name="app-build" content="([^"]+)"/); if(m&&e)try{localStorage.setItem(K,JSON.stringify({e:e,b:m[1]}))}catch(x){}
+        return t});
+    });
+  }
   function check(){
     if(Date.now()-last<60000)return; last=Date.now();
-    fetch(location.href.split("#")[0],{cache:"reload"}).then(function(r){return r.text()}).then(function(t){
+    verText().then(function(t){
       var m=t.match(/name="app-build" content="([^"]+)"/); if(!m||m[1]===mine)return;
       var k="win-reloaded-"+m[1]; try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}
       var a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;

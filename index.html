@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261212-icfsv1">
+<meta name="app-build" content="b20261216-data1">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -37,9 +37,20 @@ function taAuto(t,calc){
 (function(){try{
   if(!/^https?:$/.test(location.protocol)||!window.fetch)return;
   var mine=document.querySelector('meta[name="app-build"]').content, last=0;
+  function verText(){   // 데이터 아끼기 (2026-12-16 사용자 요청): 파일 전체를 받지 않고 머리(HEAD)만 물어 ETag가 그대로면 끝 — 바뀌었을 때만 받음
+    var u=location.href.split("#")[0], K="bible-etag:"+location.pathname, e="", seen={};
+    return fetch(u,{method:"HEAD",cache:"no-store"}).then(function(h){
+      e=h.ok&&(h.headers.get("etag")||h.headers.get("last-modified"))||"";
+      try{seen=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(x){}
+      if(e&&seen.e===e&&seen.b)return 'name="app-build" content="'+seen.b+'"';
+      return fetch(u,{cache:"no-cache",headers:{"Accept":"text/html"}}).then(function(r){return r.text()}).then(function(t){
+        var m=t.match(/name="app-build" content="([^"]+)"/); if(m&&e)try{localStorage.setItem(K,JSON.stringify({e:e,b:m[1]}))}catch(x){}
+        return t});
+    });
+  }
   function check(){
     if(Date.now()-last<60000)return; last=Date.now();
-    fetch(location.href.split("#")[0],{cache:"reload",headers:{"Accept":"text/html"}}).then(function(r){return r.text()}).then(function(t){
+    verText().then(function(t){
       var m=t.match(/name="app-build" content="([^"]+)"/); if(!m||m[1]===mine)return;
       var k="bible-reloaded-"+m[1]; try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}
       var a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){try{sessionStorage.removeItem(k)}catch(e){} last=0; return}   // 글을 쓰는 중이면 다음에 — 칸에서 나오면 다시 확인 (2026-12-03: 고치기 중이라 새 버전이 안 들어오던 것)
@@ -23496,8 +23507,19 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var url="https://api.github.com/repos/"+c.repo+"/contents/"+encodeURIComponent(c.path||"notes.json").replace(/%2F/g,"/");
     var h={"Authorization":"Bearer "+c.token,"Accept":raw?"application/vnd.github.raw+json":"application/vnd.github+json"};
     if(body)h["Content-Type"]="application/json";
-    return fetch(url+(method==="GET"?"?t="+Date.now():""),{method:method,headers:h,body:body?JSON.stringify(body):undefined,cache:"no-store"});
+    if(method!=="GET")return fetch(url,{method:method,headers:h,body:body?JSON.stringify(body):undefined,cache:"no-store"});
+    // 데이터 아끼기 (2026-12-16 사용자 요청): 지난번 받은 파일의 ETag를 보내 그대로면 304(몇 바이트)만 받고, 받아 둔 내용을 다시 씀
+    var key=c.repo+"/"+(c.path||"notes.json")+(raw?"#raw":""), old=ghEtag[key];
+    if(old)h["If-None-Match"]=old.e;
+    return fetch(url+"?t="+Date.now(),{method:"GET",headers:h,cache:"no-store"}).then(async function(r){
+      if(r.status===304&&old)return new Response(old.t,{status:200,headers:{"Content-Type":"application/json"}});
+      var et=r.ok&&r.headers.get("etag");
+      if(!et){delete ghEtag[key];return r}
+      var t=await r.text(); ghEtag[key]={e:et,t:t};
+      return new Response(t,{status:r.status,headers:{"Content-Type":"application/json"}});
+    });
   }
+  var ghEtag={};
   function ghErr(r){
     if(r.status===401)return "토큰이 맞지 않거나 기한이 지났어요.";
     if(r.status===403)return "토큰에 이 저장소 쓰기 권한(Contents: Read and write)이 없어요.";
@@ -24627,32 +24649,41 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   $("frBtn").addEventListener("click",openFr);
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&frBox&&!frBox.hidden)closeFr()});
   setTimeout(function(){if(sbSession()){sbDirty.add("__me");frLoad()}},2500);
-  setInterval(function(){if(sbSession()&&document.visibilityState==="visible"&&navigator.onLine){var a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)))frLoad()}},300000);
-  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&sbSession()&&(!frData||Date.now()-frData.at>60000))frLoad()});
+  setInterval(function(){if(sbSession()&&document.visibilityState==="visible"&&navigator.onLine){var a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)))frLoad()}},900000);   // 친구 노트는 15분마다 (데이터 아끼기 2026-12-16, 예전 5분)
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&sbSession()&&(!frData||Date.now()-frData.at>600000))frLoad()});
   (function wait(){if(typeof backend!=="undefined"&&backend)setTimeout(sbFromHash,300);else setTimeout(wait,200)})();
   setTimeout(function(){if(sbSession())sbSync("start")},1200);
   setInterval(function(){
     if(!sbSession()||document.visibilityState!=="visible"||!navigator.onLine)return;
     var a=document.activeElement; if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&sbDirty.size===0)return;
     sbSync("tick");
-  },30000);
+  },120000);   // 2분마다 (데이터 아끼기 2026-12-16, 예전 30초) — 앱으로 돌아올 때·고친 뒤에는 따로 바로 맞춤
   document.addEventListener("visibilitychange",function(){
     if(!sbSession())return;
-    if(document.visibilityState==="visible")sbSync("start");
+    if(document.visibilityState==="visible"){if(sbDirty.size||Date.now()-(sbState.at||0)>60000)sbSync("start")}   // 1분 안에 다시 돌아오면 건너뜀 (데이터 아끼기 2026-12-16)
     else{flushAll();if(sbDirty.size){clearTimeout(sbTimer);sbSync("auto")}}
   });
   window.addEventListener("online",function(){if(sbSession())sbSync("auto")});
 
   /* ---------- 공개 노트 파일 받기: 토큰 없는 브라우저도 GitHub의 notes.json을 받아서 보여 줌 ----------
      (공개 저장소라 주소를 아는 사람은 누구나 볼 수 있음. 올리기는 토큰을 넣은 브라우저에서 ☁️ GitHub 동기화로) */
-  var PUB_NOTES="https://raw.githubusercontent.com/0702080/bible-notes-data/main/notes.json", pubBusy=false;
+  var PUB_NOTES="https://raw.githubusercontent.com/0702080/bible-notes-data/main/notes.json", pubBusy=false, pubEt={a:"",r:""};
   async function pubPull(why){
     if(ghCfg()||sbSession()||pubBusy||!navigator.onLine||!backend)return;
     pubBusy=true;
     try{
       // GitHub API는 올린 즉시 최신 파일을 줌 (시간당 60번 제한) → 막히면 raw 주소로 (몇 분 늦을 수 있음)
-      var r=null; try{r=await fetch("https://api.github.com/repos/0702080/bible-notes-data/contents/notes.json?t="+Date.now(),{cache:"no-store",headers:{"Accept":"application/vnd.github.raw+json"}})}catch(e){}
-      if(!r||!r.ok)r=await fetch(PUB_NOTES+"?t="+Date.now(),{cache:"no-store"});
+      // 데이터 아끼기 (2026-12-16): ETag가 그대로면(304) 받지도 합치지도 않음
+      var r=null, h1={"Accept":"application/vnd.github.raw+json"}; if(pubEt.a)h1["If-None-Match"]=pubEt.a;
+      try{r=await fetch("https://api.github.com/repos/0702080/bible-notes-data/contents/notes.json?t="+Date.now(),{cache:"no-store",headers:h1})}catch(e){}
+      if(r&&r.status===304)return;
+      if(r&&r.ok)pubEt.a=r.headers.get("etag")||"";
+      else{
+        var h2={}; if(pubEt.r)h2["If-None-Match"]=pubEt.r;
+        r=await fetch(PUB_NOTES+"?t="+Date.now(),{cache:"no-store",headers:h2});
+        if(r.status===304)return;
+        if(r.ok)pubEt.r=r.headers.get("etag")||"";
+      }
       if(!r.ok)return;
       var obj=JSON.parse(await r.text()); if(!obj||!Array.isArray(obj.notes))return;
       var res=mergeData(obj,true);
