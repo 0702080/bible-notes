@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>성경 통독표</title>
-<meta name="app-build" content="td-20261217b">
+<meta name="app-build" content="td-20261217c">
 <script>
 /* 새 버전 확인: 브라우저가 예전 파일(최대 10분)을 쓰고 있으면 새 파일을 받아 한 번 새로고침 (2026-10-24, 고친 것이 바로 보이게) */
 (function(){try{
@@ -1174,10 +1174,10 @@ function friendChipsHTML(bi,F){
   return s+'</div>';
 }
 function bodyHTML(bi){
-  if(!cmpOn())return chipsHTML(bi)+roundCtl(bi)+memoHTML(bi);
+  if(!cmpOn())return chipsHTML(bi)+roundCtl(bi)+cmListHTML(bi)+memoHTML(bi);
   var total=BOOKS[bi][1];
   return '<div class="who me-who">🙋 '+ME_LABEL+' <span>'+bookDone(bi)+' / '+total+'</span></div>'+chipsHTML(bi)+roundCtl(bi)
-    +viewFriends().map(function(F){var fr=+(F.rnd&&F.rnd[bi])||0;return '<div class="who fr-who" style="--fc:'+F.col+'">👤 '+esc(frLabel(F))+' <span>'+countRange(F.bits,OFF[bi],OFF[bi]+total)+' / '+total+(fr?' · '+(fr+1)+'회째':'')+'</span></div>'+friendChipsHTML(bi,F)}).join("")+memoHTML(bi);
+    +viewFriends().map(function(F){var fr=+(F.rnd&&F.rnd[bi])||0;return '<div class="who fr-who" style="--fc:'+F.col+'">👤 '+esc(frLabel(F))+' <span>'+countRange(F.bits,OFF[bi],OFF[bi]+total)+' / '+total+(fr?' · '+(fr+1)+'회째':'')+'</span></div>'+friendChipsHTML(bi,F)}).join("")+cmListHTML(bi)+memoHTML(bi);
 }
 /* 📝 다 읽은 책 메모 (2026-12-12 사용자 요청): 한 번이라도 다 읽은(쓴) 책은 표 아래 메모 칸, 다시 읽은 뒤에도 '＋ 새 메모'로 더 적음
    저장 KP+"bmemo" {r:{책번호:[{id,t,at,n:몇 회째}]},p:{…}} — 이 기기만 (친구 공개 클라우드 줄에는 안 올림) */
@@ -1217,6 +1217,52 @@ document.addEventListener("focusout",function(e){
 var bmPend=0;
 function bmTyping(){var a=document.activeElement;return a&&a.classList&&a.classList.contains("bmemo-ta")}
 function bmFitAll(){document.querySelectorAll(".bmemo-ta").forEach(bmFit)}
+/* ✍️ 장 메모 (2026-12-17 사용자 요청): 장 번호 칸을 꾹 눌렀다 그대로 떼면 그 장 메모 창(아래에서 올라옴) — 읽고 느낀 점·깨달은 점.
+   꾹 누른 채 다른 칸으로 끌면 예전처럼 칠하기. 메모가 있는 칸은 아래 작은 금빛 줄, 책 표 아래 '✍️ 장 메모' 목록(누르면 그 메모).
+   저장 KP+"cmemo" {r:{장 번호(idx):{t,at}},p:{…}} — 통독·필사 따로, 이 기기만 */
+var CM_KEY=KP+"cmemo", CM={r:{},p:{}};
+try{var cmj=JSON.parse(localStorage.getItem(CM_KEY)||"null");if(cmj)CM={r:cmj.r||{},p:cmj.p||{}}}catch(e){}
+function cmObj(){return pMode?CM.p:CM.r}
+function cmGet(idx){var x=cmObj()[idx];return x&&x.t&&x.t.trim()?x:null}
+function cmSave(){try{localStorage.setItem(CM_KEY,JSON.stringify(CM))}catch(e){}}
+function cmListHTML(bi){
+  var L=[]; for(var c=1;c<=BOOKS[bi][1];c++){var x=cmGet(OFF[bi]+c-1); if(x)L.push([c,x])}
+  if(!L.length)return '';
+  return '<div class="cmlist"><div class="cmlist-h">✍️ 장 메모 <span>'+L.length+'</span></div>'+L.map(function(a){
+    return '<button type="button" class="cmit" data-act="cmopen" data-i="'+(OFF[bi]+a[0]-1)+'"><b>'+a[0]+'장</b><span>'+esc(a[1].t.replace(/\s+/g," ").slice(0,90))+'</span><small>'+bmDate(a[1].at)+'</small></button>'}).join("")+'</div>';
+}
+var cmCur=-1;
+function cmOpen(idx){
+  var bi=bookOf(idx), c=idx-OFF[bi]+1, box=document.getElementById("cmSheet");
+  if(!box){box=document.createElement("div");box.id="cmSheet";box.className="cmsheet";document.body.appendChild(box);
+    box.addEventListener("click",function(e){if(e.target===box)cmClose()})}
+  cmCur=idx; var x=cmObj()[idx];
+  box.innerHTML='<div class="cmcard" role="dialog" aria-modal="true"><div class="cmhead"><b>'+esc(BOOKS[bi][0])+' '+c+'장</b><small id="cmWhen">'+(x&&x.t?bmDate(x.at)+' 적음':(pMode?'쓰고':'읽고')+' 느낀 점')+'</small>'
+    +'<button type="button" class="cmx" aria-label="닫기">✕</button></div>'
+    +'<textarea class="cmta" placeholder="'+c+'장을 '+(pMode?'쓰고':'읽고')+' 느낀 점, 깨달은 점, 마음에 남은 말씀을 적어 보세요">'+esc(x?x.t:"")+'</textarea>'
+    +'<div class="cmfoot"><button type="button" class="cmchk">'+(me[idx]?'체크 풀기':(pMode?'✓ 썼어요':'✓ 읽었어요'))+'</button><button type="button" class="cmdel"'+(x&&x.t?'':' hidden')+'>지우기</button><button type="button" class="cmok">저장</button></div></div>';
+  box.hidden=false; document.body.classList.add("cmopen");
+  var ta=box.querySelector(".cmta");
+  ta.addEventListener("input",function(){var o=cmObj(); if(ta.value.trim())o[idx]={t:ta.value.slice(0,4000),at:Date.now()}; else delete o[idx]; cmSave();
+    box.querySelector(".cmdel").hidden=!ta.value.trim(); var w=document.getElementById("cmWhen"); if(w&&ta.value.trim())w.textContent=bmDate(Date.now())+' 적음'});
+  box.querySelector(".cmx").addEventListener("click",cmClose);
+  box.querySelector(".cmok").addEventListener("click",cmClose);
+  var del=box.querySelector(".cmdel"), dT=0;
+  del.addEventListener("click",function(){if(!del.classList.contains("arm")){del.classList.add("arm");del.textContent="한 번 더 누르면 지워요";clearTimeout(dT);dT=setTimeout(function(){del.classList.remove("arm");del.textContent="지우기"},3000);return}
+    delete cmObj()[idx]; cmSave(); ta.value=""; cmClose()});
+  box.querySelector(".cmchk").addEventListener("click",function(){
+    var b2=bookOf(idx); me[idx]=me[idx]?0:1; logRead(me[idx]?1:-1,pMode); dayMark(idx,!!me[idx],pMode); save();
+    repaintBook(b2); renderSummary(); renderShelf(); if(!pMode){lastOT=countRange(me,0,OT_TOTAL);lastNT=countRange(me,OT_TOTAL,TOTAL)}
+    this.textContent=me[idx]?'체크 풀기':(pMode?'✓ 썼어요':'✓ 읽었어요')});
+  cmVV(); if(!(x&&x.t))setTimeout(function(){try{ta.focus()}catch(e){}},60);
+}
+function cmClose(){var box=document.getElementById("cmSheet"); if(!box||box.hidden)return;
+  var a=document.activeElement; if(a&&a.blur)a.blur();
+  box.hidden=true; document.body.classList.remove("cmopen"); var idx=cmCur; cmCur=-1; if(idx>=0)repaintBook(bookOf(idx))}
+function cmVV(){var box=document.getElementById("cmSheet"), v=window.visualViewport; if(!box||box.hidden||!v)return;
+  box.style.bottom=Math.max(0,innerHeight-v.height-v.offsetTop)+"px"; box.style.top=v.offsetTop+"px"}
+if(window.visualViewport){visualViewport.addEventListener("resize",cmVV);visualViewport.addEventListener("scroll",cmVV)}
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&cmCur>=0)cmClose()});
 /* 책 갈래: 색으로 구분하려고 쓴다 */
 function bookGroup(bi){
   if(bi<5)return "law"; if(bi<17)return "hist"; if(bi<22)return "poem"; if(bi<27)return "major"; if(bi<39)return "minor";
@@ -1326,7 +1372,7 @@ function chipsHTML(bi){
       // 📅 한 달(30일)로 나눈 하루 몫 — 짝수 날 몫은 원 바탕을 살짝 다르게 (2026-12-10 사용자 요청)
     s+='<button class="chip'+rc+'" type="button" data-act="chip" data-i="'+idx+'"'
       +(st?' data-s="'+st+'"':'')+(dy>=0&&dy%2?' data-dy':'')+(dy===TODAY_D?' data-td':'')+(c%5===0?' data-five':'')
-      +' aria-pressed="'+(!!me[idx])+'" aria-label="'+BOOKS[bi][0]+' '+c+'장'+(o?(pMode?' (읽음)':' (필사함)'):'')+'">'+c+(o?'<i class="om" aria-hidden="true"></i>':'')+'</button>';
+      +' aria-pressed="'+(!!me[idx])+'" aria-label="'+BOOKS[bi][0]+' '+c+'장'+(o?(pMode?' (읽음)':' (필사함)'):'')+'">'+c+(o?'<i class="om" aria-hidden="true"></i>':'')+(cmGet(idx)?'<i class="cm" aria-hidden="true"></i>':'')+'</button>';
   }
   for(var e=total%10?10-total%10:0;e>0;e--)s+='<span></span>';   // 마지막 줄을 빈칸으로 채워 표 모양 유지
   return s+'</div>';
@@ -2073,6 +2119,7 @@ document.addEventListener("click",function(ev){
   if(act==="memoadd"){var mb=+el.dataset.b, L0=bmList(mb), emp=L0.find(function(y){return !y.t.trim()});
     if(!emp){emp={id:"m"+Date.now().toString(36),t:"",at:Date.now(),n:bmTimes(mb)};L0.unshift(emp)} else emp.at=Date.now();
     bmNew[emp.id]=1; repaintBook(mb); var ta=document.querySelector('.bmemo-ta[data-k="'+emp.id+'"]'); if(ta){bmFit(ta);ta.focus()} return}
+  if(act==="cmopen"){cmOpen(+el.dataset.i);return}
   if(act==="fold"){var fb=+el.dataset.b;setFold(fb,!folded[fb],1);saveFold();syncFoldAll();return}
   if(act==="foldall"){
     foldRange(el.dataset.t,/접기$/.test(el.textContent)); return;
@@ -2143,7 +2190,7 @@ document.addEventListener("click",function(ev){
   /* 위아래로 굴리다 장이 체크되던 문제 (2026-11-06 사용자 요청): 화면이 굴러가는 중에 손을 댔거나(굴러가던 것을 멈추는 손길),
      손가락이 10px 넘게 움직였거나, 누르는 동안 화면이 굴렀으면 그 손길의 체크(click)는 버림 */
   var lastScroll=0, T0=null, noTap=false, noTapT=0;
-  window.addEventListener("scroll",function(){lastScroll=Date.now(); if(T0)T0.scrolled=true; cancelArm()},{passive:true});
+  window.addEventListener("scroll",function(){lastScroll=Date.now(); if(T0)T0.scrolled=true; cancelArm(); if(H&&!document.body.classList.contains("cmopen"))unhold()},{passive:true});
   function chipAt(x,y){var t=document.elementFromPoint(x,y);return t&&t.closest?t.closest('.chip[data-act="chip"]'):null}
   function buzzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
   function paint(c){
@@ -2164,13 +2211,16 @@ document.addEventListener("click",function(ev){
     var b0=bookOf(i0); if(me[i0]&&D.full[b0]){D.wait={c:c,b:b0}; buzzz(25); return}
     paint(c); buzzz(25);
   }
-  function arm(c,x,y){cancelArm(); P={c:c,x:x,y:y,t:setTimeout(function(){if(!P)return;var c0=P.c;P=null;begin(c0)},300)}}
+  var H=null;   /* ✍️ 꾹 누른 채 기다리는 중 — 다른 칸으로 끌면 칠하기, 그대로 떼면 그 장 메모 (2026-12-17) */
+  function arm(c,x,y){cancelArm(); P={c:c,x:x,y:y,t:setTimeout(function(){if(!P)return;var c0=P.c;P=null;H={c:c0};c0.classList.add("lphold");buzzz(20)},350)}}
+  function unhold(){if(H){H.c.classList.remove("lphold");H=null}}
   function cancelArm(){if(P){clearTimeout(P.t);P=null}}
   function move(x,y){
     if(P){var dx=Math.abs(x-P.x),dy=Math.abs(y-P.y);
       if(dx>12&&dx>dy*2){var c1=P.c;cancelArm();begin(c1)}   // 기다리지 않고 바로 옆으로 밀어도 칠하기 시작 (위아래로 밀면 스크롤)
       else if(dx>10||dy>10)cancelArm();
     }
+    if(H){var ch=chipAt(x,y); if(ch&&ch!==H.c){var c2=H.c; unhold(); begin(c2)} else return true}
     if(!D)return false;
     var c=chipAt(x,y);
     if(D.wait&&c&&c!==D.wait.c){var w=D.wait; D.wait=null; newRound(w.b); paint(document.querySelector('.chip[data-act="chip"][data-i="'+w.c.dataset.i+'"]')||w.c); c=chipAt(x,y)}
@@ -2185,7 +2235,9 @@ document.addEventListener("click",function(ev){
     repaintBook(bi); buzzz([12,40,12]);
   }
   function end(){
-    cancelArm(); if(!D)return;
+    cancelArm();
+    if(H){var hc=H.c; unhold(); eat=true; setTimeout(function(){eat=false},450); cmOpen(+hc.dataset.i); return}
+    if(!D)return;
     if(D.wait){var w0=D.wait; D.wait=null; paint(w0.c)}
     var d=D; D=null; document.body.classList.remove("painting"); eat=true; setTimeout(function(){eat=false},450);
     if(!d.n)return;
@@ -2199,7 +2251,7 @@ document.addEventListener("click",function(ev){
   }
   // 터치
   document.addEventListener("touchstart",function(e){
-    if(e.touches.length!==1){cancelArm();if(T0)T0.moved=true;return}
+    if(e.touches.length!==1){cancelArm();unhold();if(T0)T0.moved=true;return}
     var t=e.touches[0], fling=Date.now()-lastScroll<300;
     T0={x:t.clientX,y:t.clientY,fling:fling,moved:false,scrolled:false};
     var c=e.target.closest&&e.target.closest('.chip[data-act="chip"]'); if(c&&!fling)arm(c,t.clientX,t.clientY);
@@ -2222,7 +2274,7 @@ document.addEventListener("click",function(ev){
   });
   document.addEventListener("pointermove",function(e){if(e.pointerType==="mouse")move(e.clientX,e.clientY)});
   document.addEventListener("pointerup",function(e){if(e.pointerType==="mouse")end()});
-  document.addEventListener("contextmenu",function(e){if(D||P)e.preventDefault()});
+  document.addEventListener("contextmenu",function(e){if(D||P||H)e.preventDefault()});
   document.addEventListener("click",function(e){if(noTap&&e.target.closest&&e.target.closest('.chip[data-act="chip"]')){e.stopPropagation();e.preventDefault();noTap=false;return}if(eat&&e.target.closest&&e.target.closest(".chip")){e.stopPropagation();e.preventDefault();eat=false}},true);
 })();
 function bookOf(idx){
@@ -2709,4 +2761,33 @@ body .bk-h button.bk-pin[aria-pressed]{width:21.6px!important;height:21.6px!impo
 
 /* 📝 다 읽고 나서 메모: 쓴 글이 다 보이게 칸이 글만큼 늘어남 (2026-12-17 사용자 요청) */
 .bmemo-ta{field-sizing:content;min-height:76px}
+
+/* ✍️ 장 메모 (2026-12-17) */
+.chip .cm{position:absolute;left:50%;bottom:9%;width:30%;height:3px;margin-left:-15%;border-radius:2px;background:#E0A93A;box-shadow:0 0 3px rgba(224,169,58,.7);z-index:2;pointer-events:none}
+.chip.lphold::before{transform:translate(-50%,-50%) scale(1.18);box-shadow:0 0 0 3px #E0B04A,0 0 12px rgba(224,176,74,.7)!important;transition:transform .15s}
+.cmlist{margin:14px 12px 4px;padding:12px 12px 8px;border-radius:14px;background:rgba(40,30,20,.55);border:1px solid rgba(255,226,180,.16)}
+.cmlist-h{font-size:14.5px;font-weight:700;color:#F4E8D0;margin-bottom:6px}
+.cmlist-h span{font-size:12px;font-weight:700;color:#2A1F08;background:#E0B04A;border-radius:9px;padding:1px 7px;margin-left:4px}
+.cmit{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;width:100%;text-align:left;padding:9px 4px;border:0;border-top:1px solid rgba(255,226,180,.12);background:none;color:#F4E8D0;font:inherit;cursor:pointer}
+.cmit:first-of-type{border-top:0}
+.cmit b{font-size:14px;color:#F2C35E;white-space:nowrap}
+.cmit span{font-size:14px;line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;word-break:keep-all;overflow-wrap:anywhere}
+.cmit small{font-size:11.5px;color:rgba(244,232,208,.55);white-space:nowrap}
+.cmsheet{position:fixed;left:0;right:0;top:0;bottom:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.cmsheet[hidden]{display:none}
+.cmcard{width:100%;max-width:680px;box-sizing:border-box;background:#2E241A;border:1px solid rgba(255,226,180,.22);border-bottom:0;border-radius:18px 18px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0));box-shadow:0 -8px 24px rgba(0,0,0,.4);max-height:100%;display:flex;flex-direction:column}
+.cmhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.cmhead b{font-size:18px;color:#F2C35E}
+.cmhead small{flex:1;font-size:12.5px;color:rgba(244,232,208,.6)}
+.cmx{width:34px;height:34px;border-radius:50%;border:1px solid #8A4A5A;background:linear-gradient(180deg,#F5B6C6,#D98098);color:#3A1420;font-size:15px;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 3px 0 #7A3A4A;cursor:pointer;flex:none}
+.cmx:active{transform:translateY(3px);box-shadow:none}
+.cmta{display:block;width:100%;box-sizing:border-box;min-height:150px;height:34vh;max-height:60vh;flex:1 1 auto;resize:none;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,226,180,.3);background:rgba(20,14,9,.55);color:#F4E8D0;font-family:"Binggrae","Noto Sans KR",system-ui,sans-serif;font-size:15.5px;line-height:1.65;outline:none}
+.cmta:focus{border-color:#E0B04A}
+.cmta::placeholder{color:rgba(244,232,208,.38)}
+.cmfoot{display:flex;gap:8px;margin-top:12px}
+.cmfoot button{height:38px;padding:0 14px;border-radius:19px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;border:1px solid #6E6A82;color:#F4E8D0;background:linear-gradient(180deg,#4A4658,#2C2A36);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 #1A1820}
+.cmfoot button:active{transform:translateY(3px);box-shadow:none}
+.cmfoot .cmdel{color:#FFB3C4}
+.cmfoot .cmdel.arm{background:linear-gradient(180deg,#F5B6C6,#D98098);color:#3A1420;border-color:#8A4A5A}
+.cmfoot .cmok{margin-left:auto;padding:0 22px;color:#2A1F08;border-color:#8A6A28;background:linear-gradient(180deg,#FFE7A8,#E0B04A);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 0 #6E521C}
 </style>
