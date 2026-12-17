@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>성경 통독표</title>
-<meta name="app-build" content="td-20261217f">
+<meta name="app-build" content="td-20261217g">
 <script>
 /* 새 버전 확인: 브라우저가 예전 파일(최대 10분)을 쓰고 있으면 새 파일을 받아 한 번 새로고침 (2026-10-24, 고친 것이 바로 보이게) */
 (function(){try{
@@ -796,6 +796,8 @@ body{background:transparent}
 .yrseg button:active{transform:translateY(2px);box-shadow:0 1px 0 #1C1A22}
 .yrseg button[aria-pressed="true"]{background:linear-gradient(180deg,#F6D77A,#D9A93A);color:#3A2810;border-color:#C99A30;box-shadow:0 3px 0 #8A6418,0 4px 8px rgba(0,0,0,.25)}
 .yrnote{font-size:12.5px;color:#F2C94C;font-weight:700}
+.yrseg button.yrnext{opacity:.5;background:linear-gradient(180deg,#3A3746,#24222C);border-style:dashed}
+.yrseg .yrtip{flex-basis:100%;font-weight:600}
 body.arcview .tools,body.arcview .sumfr,body.arcview #cloud{display:none!important}
 body.arcview .chips .chip{cursor:default}
 .bmemo-ro{white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;font-size:14px;line-height:1.7;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06)}
@@ -2148,6 +2150,7 @@ document.addEventListener("click",function(ev){
   var el=ev.target.closest("[data-act]"); if(!el)return;
   var act=el.dataset.act;
   if(act==="year"){viewYear(+el.dataset.y);return}
+  if(act==="yearnext"){var tp=document.querySelector("#yrSeg .yrtip"); if(tp){tp.textContent=(YR+1)+"년 1월 1일부터 새로 시작돼요 · 그때 "+YR+"년은 기록으로 남아요";tp.hidden=false;clearTimeout(tp._t);tp._t=setTimeout(function(){tp.hidden=true},4000)}return}
   if(arcView&&act==="friends")return;
   if(act==="pin"){
     var pb=+el.dataset.b; if(pins[pb])delete pins[pb]; else{pins[pb]=Date.now();delete folded[pb];saveFold()}
@@ -2616,10 +2619,10 @@ function setMode(m,draw){
 var LIVE=null;
 function drawYrSeg(){
   var box=$("yrSeg"); if(!box)return; var ys=arcYears();
-  if(!ys.length){box.hidden=true;return}
-  box.hidden=false;
-  box.innerHTML=[YR].concat(ys).map(function(y){var on=(arcView||YR)===y;return '<button type="button" data-act="year" data-y="'+y+'" aria-pressed="'+on+'">'+y+(y===YR?'':' 기록')+'</button>'}).join("")
-    +(arcView?'<span class="yrnote">'+arcView+'년 기록을 고치는 중 · 체크·메모는 그해에 저장돼요</span>':'');
+  box.hidden=false;   /* 늘 보임 (2026-12-17 사용자 요청: 지금도 보이게) — 지난해 기록이 없으면 올해 + 다음 해(흐린 칩, 누르면 언제 시작하는지 알림) */
+  box.innerHTML=(ys.length?'':'<button type="button" class="yrnext" data-act="yearnext">'+(YR+1)+'</button>')
+    +[YR].concat(ys).map(function(y){var on=(arcView||YR)===y;return '<button type="button" data-act="year" data-y="'+y+'" aria-pressed="'+on+'">'+y+(y===YR?'':' 기록')+'</button>'}).join("")
+    +(arcView?'<span class="yrnote">'+arcView+'년 기록을 고치는 중 · 체크·메모는 그해에 저장돼요</span>':'<span class="yrnote yrtip" hidden></span>');
 }
 function viewYear(y){
   if(!y||y===YR){
