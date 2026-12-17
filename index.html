@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261217s">
+<meta name="app-build" content="b20261217u">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6558,6 +6558,11 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .bview .bvbar button.bvmore{color:#3A2808;border-color:#C9A04A;background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.45),rgba(255,255,255,0) 55%),linear-gradient(180deg,#F2D27A,#C9963A);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 3px rgba(0,0,0,.18),0 4px 0 #6A4A14,0 7px 12px rgba(0,0,0,.45)}
 .bview .bvbar .bvfm,.bview .bvbar .bvfp{padding:0 10px;font-size:13px;font-weight:700}
 .bview .bvbar .bvttl{flex:1;min-width:0;font-size:15.5px;padding:0 2px;text-align:center}
+/* 🟢 성경 보기 누른 절은 밝은 민트색 (2026-12-17) */
+.bview .bvv{cursor:pointer;border-radius:10px;transition:background .18s,color .18s;-webkit-tap-highlight-color:transparent}
+.bview .bvv.bvmint{background:rgba(94,234,196,.16);box-shadow:0 0 0 4px rgba(94,234,196,.16)}
+.bview .bvv.bvmint .bvt{color:#7FFFD8}
+.bview .bvv.bvmint .bvnum{color:#5EEAC4;font-weight:700}
 /* 📚 성경 목록: 책마다 카드 + 장 번호 동그라미, 찾기 칸 (2026-12-17 사용자 요청) */
 .bview.bvlmode .bvprev,.bview.bvlmode .bvnext,.bview.bvlmode .bvfm,.bview.bvlmode .bvfp,.bview.bvlmode .bvmore{display:none}
 .bview.bvlmode .bvttl{font-size:17px}
@@ -6870,6 +6875,9 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   function qid(){return "q"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 
   var USFM=["gen","exo","lev","num","deu","jos","jdg","rut","1sa","2sa","1ki","2ki","1ch","2ch","ezr","neh","est","job","psa","pro","ecc","sng","isa","jer","lam","ezk","dan","hos","jol","amo","oba","jnh","mic","nam","hab","zep","hag","zec","mal","mat","mrk","luk","jhn","act","rom","1co","2co","gal","eph","php","col","1th","2th","1ti","2ti","tit","phm","heb","jas","1pe","2pe","1jn","2jn","3jn","jud","rev"];
+  /* 책마다 장 수 — 없는 장(요한복음 629장 같은 것)은 담지도 보이지도 않게 (2026-12-17) */
+  var BOOK_CH=[50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22];
+  function chOk(b,c){return b>=0&&c>0&&c<=(BOOK_CH[b]||0)}
   function chapLabel(n){return BOOKS[n.book]+" "+n.chapter+(n.book===18?"편":"장")}
   function chapLinks(n){
     if(!(n.book>=0&&n.book<66&&n.chapter>0))return null;
@@ -22660,12 +22668,20 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   var MYCH="bible-my-chapters";
   function myChapters(){try{var o=JSON.parse(localStorage.getItem(MYCH)||"{}");return o&&typeof o==="object"?o:{}}catch(e){return {}}}
   function saveMyChapter(key,verses){var o=myChapters();o[key]={v:verses,at:Date.now()};try{localStorage.setItem(MYCH,JSON.stringify(o))}catch(e){toast("저장 공간이 부족해요")}}
-  var _saveMyChapter=saveMyChapter; saveMyChapter=function(k,v){_saveMyChapter(k,v);if(typeof sbMark==="function")sbMark("__chapters")};
+  var _saveMyChapter=saveMyChapter; saveMyChapter=function(k,v){var kp=String(k).split("-");if(!chOk(USFM.indexOf(kp[0]),+kp[1])){toast("그 책에는 "+kp[1]+"장이 없어요");return}_saveMyChapter(k,v);if(typeof sbMark==="function")sbMark("__chapters")};
   /* ---------- 📖 성경 보기 (2026-12-16 사용자 요청: 장 하나를 붙여 넣으면 성경 앱처럼 — 필사할 때 보며 씀) ----------
      맨 위 동그라미(#bibleViewBtn). 본문은 성경 읽기 창과 같은 저장(bible-my-chapters, 키 usfm-장). 머리 줄 "(느헤미야 13장 / 개역개정)"이 있으면 책·장을 저절로 앎.
      옆으로 밀면 담아 둔 앞뒤 장, 가-/가+ 글자 크기(bible-bv-fs), 마지막으로 본 장(bible-bv-last) */
   var BV=null;
-  function bvKeys(){return Object.keys(myChapters()).filter(function(k){var p=k.split("-");return USFM.indexOf(p[0])>=0&&+p[1]>0}).sort(function(a,b){var x=a.split("-"),y=b.split("-");return (USFM.indexOf(x[0])-USFM.indexOf(y[0]))||(+x[1]-+y[1])})}
+  /* 잘못 담긴 장(장 수보다 큰 번호, 예: "요한복음 6:29"를 629장으로)은 앞자리로 맞는 장을 찾아 옮기고(그 장이 비어 있을 때만), 못 고치면 목록에서 뺌 (2026-12-17 사용자 요청) */
+  function bvFixKeys(){
+    var o=myChapters(), ch=0;
+    Object.keys(o).forEach(function(k){var p=k.split("-"), b=USFM.indexOf(p[0]), c=+p[1]; if(b<0||chOk(b,c))return;
+      var s=String(p[1]); for(var n=s.length-1;n>0;n--){var c2=+s.slice(0,n); if(chOk(b,c2)){var k2=p[0]+"-"+c2; if(!o[k2]){o[k2]=o[k];o[k2].at=Date.now()} delete o[k]; ch=1; return}}
+      delete o[k]; ch=1});
+    if(ch){try{localStorage.setItem(MYCH,JSON.stringify(o))}catch(e){} try{var l=localStorage.getItem("bible-bv-last")||"",lp=l.split("-");if(l&&!o[l])localStorage.removeItem("bible-bv-last")}catch(e){} if(typeof sbMark==="function")sbMark("__chapters")}
+  }
+  function bvKeys(){bvFixKeys();return Object.keys(myChapters()).filter(function(k){var p=k.split("-");return chOk(USFM.indexOf(p[0]),+p[1])}).sort(function(a,b){var x=a.split("-"),y=b.split("-");return (USFM.indexOf(x[0])-USFM.indexOf(y[0]))||(+x[1]-+y[1])})}
   function bvName(k){var p=k.split("-"),b=USFM.indexOf(p[0]);return BOOKS[b]+" "+p[1]+(b===18?"편":"장")}
   function bvDetect(txt){
     var L=String(txt||"").replace(/\r/g,"").split("\n").slice(0,4).join(" ");
@@ -22675,6 +22691,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     return b>=0?{b:b,c:+m[2]}:null;
   }
   function bvFs(d){var f=+localStorage.getItem("bible-bv-fs")||19; if(d){f=Math.max(14,Math.min(30,f+d));try{localStorage.setItem("bible-bv-fs",f)}catch(e){}} if(BV)BV.style.setProperty("--bvfs",f+"px"); return f}
+  function bvMk(k,v){var o={};try{o=JSON.parse(localStorage.getItem("bible-bv-mint")||"{}")||{}}catch(e){} if(v===undefined)return (o[k]||[]).slice(); if(v.length)o[k]=v;else delete o[k]; try{localStorage.setItem("bible-bv-mint",JSON.stringify(o))}catch(e){}}
   function bvShow(k){
     var o=myChapters()[k], box=BV.querySelector(".bvbody"), ttl=BV.querySelector(".bvttl"); BV.classList.remove("bvlmode");
     BV.querySelector(".bvpaste").hidden=true; BV.querySelector(".bvlist").hidden=true; box.hidden=false; box.textContent="";
@@ -22685,7 +22702,10 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var h=document.createElement("h2"); h.className="bvh"; h.textContent=bvName(k); cd.appendChild(h);
     var sb=document.createElement("div"); sb.className="bvsub"; sb.textContent=o.v.length+"절 · 개역개정"; cd.appendChild(sb);
     var hr=document.createElement("div"); hr.className="bvhr"; cd.appendChild(hr);
-    o.v.forEach(function(x){var p=document.createElement("p"); p.className="bvv"; var n=document.createElement("span"); n.className="bvnum"; n.textContent=x.v; var t=document.createElement("span"); t.className="bvt"; t.textContent=String(x.t).replace(/^[^가-힣ㄱ-ㅎA-Za-z0-9"'“‘(\[「『〈《]+/,""); p.appendChild(n); p.appendChild(t); cd.appendChild(p)});
+    o.v.forEach(function(x){var p=document.createElement("p"); p.className="bvv"; var n=document.createElement("span"); n.className="bvnum"; n.textContent=x.v; var t=document.createElement("span"); t.className="bvt"; t.textContent=String(x.t).replace(/^[^가-힣ㄱ-ㅎA-Za-z0-9"'“‘(\[「『〈《]+/,""); p.appendChild(n); p.appendChild(t); p.dataset.v=x.v; if(bvMk(k).indexOf(String(x.v))>=0)p.classList.add("bvmint"); cd.appendChild(p)});
+    /* 👆 절을 누르면 밝은 민트색, 다시 누르면 풂 — 장마다 이 기기에 기억 (2026-12-17 사용자 요청) */
+    cd.onclick=function(e){var p=e.target.closest(".bvv"); if(!p)return; var sel=window.getSelection&&String(window.getSelection()); if(sel&&sel.trim())return;
+      var on=p.classList.toggle("bvmint"), m=bvMk(k), v=String(p.dataset.v), i=m.indexOf(v); if(on&&i<0)m.push(v); if(!on&&i>=0)m.splice(i,1); bvMk(k,m)};
     var ks=bvKeys(), i=ks.indexOf(k);
     BV.querySelector(".bvprev").disabled=i<=0; BV.querySelector(".bvnext").disabled=i<0||i>=ks.length-1;
     BV.querySelector(".bvscroll").scrollTop=0;
