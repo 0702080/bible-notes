@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261217ab">
+<meta name="app-build" content="b20261217ac">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -22746,6 +22746,14 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
           finish(true,function(a,i){ if(i>0&&all){a[i-1].t=(a[i-1].t+" "+all).trim()} }); return}
       };
       t.onblur=nb.onblur=function(){setTimeout(function(){var ae=document.activeElement; if(ae!==t&&ae!==nb)finish(true)},120)};
+      /* 👆👆 고치는 절을 두 번 누르면 저장하고 읽기로 (2026-12-17 사용자 요청) — 짧고 거의 안 움직인 누름 두 번(0.42초·40px 안), 연 뒤 0.6초는 무시 */
+      var edAt=Date.now(), dt={t:0,x:0,y:0}, ts=null;
+      p.addEventListener("touchstart",function(e){var q=e.touches[0]; ts={x:q.clientX,y:q.clientY,t:Date.now()}},{passive:true});
+      p.addEventListener("touchend",function(e){ if(done||!ts)return; var q=e.changedTouches[0], now=Date.now();
+        if(now-ts.t>350||Math.abs(q.clientX-ts.x)>10||Math.abs(q.clientY-ts.y)>10||now-edAt<600){ts=null;return}
+        if(now-dt.t<420&&Math.abs(q.clientX-dt.x)<40&&Math.abs(q.clientY-dt.y)<40){e.preventDefault(); dt.t=0; finish(true); return}
+        dt={t:now,x:q.clientX,y:q.clientY}; ts=null});
+      p.addEventListener("dblclick",function(e){ if(done||Date.now()-edAt<600)return; e.preventDefault(); finish(true)});
     }
     cd.onclick=function(e){if(cd.querySelector(".bvediting"))return; if(Date.now()-lpEat<800)return; var p=e.target.closest(".bvv"); if(!p)return; var sel=window.getSelection&&String(window.getSelection()); if(sel&&sel.trim())return;
       /* ✏️ 같은 절을 빠르게 두 번 누르면(0.35초) 첫 누름의 민트 표시를 되돌리고 그 장 고치기로 (2026-12-17 사용자 요청) */
