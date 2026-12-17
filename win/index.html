@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="app-build" content="win-20261217c">
+<meta name="app-build" content="win-20261217d">
 <script>
 /* 새 버전 확인: 예전 파일을 쓰고 있으면 한 번 새로고침 */
 (function(){try{
@@ -278,6 +278,11 @@ body{background:radial-gradient(90% 40% at 50% 0,#2A2119 0,#15110E 70%) fixed}
 
 /* 맨 위 말씀 마가복음 11:23 (2026-12-10 사용자 요청) */
 .topverse{margin:4px 0 14px;text-align:center;font-family:"Noto Serif KR","Nanum Myeongjo",serif;font-size:14.5px;font-weight:600;line-height:1.6;color:var(--gold);word-break:keep-all;letter-spacing:-.1px}
+.topverse.vflash{animation:vFlash 2.2s ease-out}
+@keyframes vFlash{0%,100%{transform:scale(1);text-shadow:none;background:transparent}
+10%,40%,70%{transform:scale(1.06);text-shadow:0 0 14px rgba(242,201,76,.95),0 0 28px rgba(242,201,76,.6);background:rgba(242,201,76,.22)}
+25%,55%{transform:scale(1);text-shadow:none;background:rgba(242,201,76,.06)}}
+.topverse{border-radius:12px;transition:background .2s}
 .topverse small{display:block;margin-top:4px;font-family:Pretendard,sans-serif;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.4px}
 .top{margin-top:0}
 
@@ -507,12 +512,18 @@ function drawMonth(m){
   $("view").innerHTML=h;
 }
 
+/* 말씀 각인: 실적 등록 때 맨 위 말씀이 깜빡이고 진동 */
+function verseFlash(){var v=document.querySelector(".topverse");if(!v)return;
+  var r=v.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)scrollTo({top:0,behavior:"smooth"});
+  v.classList.remove("vflash");void v.offsetWidth;v.classList.add("vflash");
+  setTimeout(function(){buzz([120,120,120,120,300])},350);
+  setTimeout(function(){v.classList.remove("vflash")},2300)}
 /* 더하기 */
 function addWin(t){
   var before=S.wins.length,m0=byDay();
   S.wins.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:t,m:""});save();
   var m=byDay(),k=dk(new Date(t)),n=m[k];
-  buzz([20,40,20]);confetti(n>=S.goal.d?160:70);
+  buzz([20,40,20]);confetti(n>=S.goal.d?160:70);verseFlash();
   var b=BADGES.filter(function(x){return before<x[0]&&S.wins.length>=x[0]})[0];
   var wasGoal=(m0[k]||0)<S.goal.d&&n>=S.goal.d&&k===dk(new Date());
   render();
