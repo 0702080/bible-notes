@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>성경 통독표</title>
-<meta name="app-build" content="td-20261217d">
+<meta name="app-build" content="td-20261217e">
 <script>
 /* 새 버전 확인: 브라우저가 예전 파일(최대 10분)을 쓰고 있으면 새 파일을 받아 한 번 새로고침 (2026-10-24, 고친 것이 바로 보이게) */
 (function(){try{
@@ -796,7 +796,7 @@ body{background:transparent}
 .yrseg button:active{transform:translateY(2px);box-shadow:0 1px 0 #1C1A22}
 .yrseg button[aria-pressed="true"]{background:linear-gradient(180deg,#F6D77A,#D9A93A);color:#3A2810;border-color:#C99A30;box-shadow:0 3px 0 #8A6418,0 4px 8px rgba(0,0,0,.25)}
 .yrnote{font-size:12.5px;color:#F2C94C;font-weight:700}
-body.arcview .tools,body.arcview .sumfr,body.arcview #cloud,body.arcview .bk-pin,body.arcview .bmemo-add{display:none!important}
+body.arcview .tools,body.arcview .sumfr,body.arcview #cloud{display:none!important}
 body.arcview .chips .chip{cursor:default}
 .bmemo-ro{white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;font-size:14px;line-height:1.7;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06)}
 </style>
@@ -1014,8 +1014,8 @@ var RND_KEY=KP+"rounds", RND={r:{},p:{}}, rndAt=0;
 try{var rj=JSON.parse(localStorage.getItem(RND_KEY)||"null");if(rj){RND={r:rj.r||{},p:rj.p||{}};rndAt=+rj.t||0}}catch(e){}
 function rounds(){return pMode?RND.p:RND.r}
 function rndOf(bi){return +rounds()[bi]||0}
-function storeRnd(){if(arcView)return;try{localStorage.setItem(RND_KEY,JSON.stringify({r:RND.r,p:RND.p,t:rndAt}))}catch(e){}}
-function saveRnd(){if(arcView)return;rndAt=(typeof stamp==="function")?stamp(rndAt):Math.max(Date.now(),rndAt+1);storeRnd();if(typeof cloudPush==="function")cloudPush()}
+function storeRnd(){if(arcView){arcSave();return}try{localStorage.setItem(RND_KEY,JSON.stringify({r:RND.r,p:RND.p,t:rndAt}))}catch(e){}}
+function saveRnd(){if(arcView){arcSave();return}rndAt=(typeof stamp==="function")?stamp(rndAt):Math.max(Date.now(),rndAt+1);storeRnd();if(typeof cloudPush==="function")cloudPush()}
 /* 회차 색 (2026-10-15 사용자 요청: 처음과 반복이 확실히 다르게, 여러 색으로)
    1회째는 기본색(통독 노랑 / 필사 보라), 2회째부터 10회째까지 모두 다른 색, 그 뒤로는 2회째 색부터 다시 */
 var RCOL_R=["#EE8467","#4FAE78","#6F8FE8","#A57BD8","#E46FA6","#2FB3A6","#4C5FB8","#8DBF3A","#D9534F"];
@@ -1061,9 +1061,9 @@ var meAt=0;   // 내 체크를 마지막으로 바꾼 시각 (여러 기기에�
 /* 바꾼 시각: 지금 시각과 '마지막으로 맞춘 시각+1' 중 큰 것. 시계가 앞선 다른 기기(PC 등)에서 올린 진도가 있어도
    휴대폰에서 방금 바꾼 것이 늘 더 새것이 되어, 클라우드의 예전 진도로 되돌아가지 않음 (2026-10-24 사용자 요청: 3회째가 2회째로 돌아감) */
 function stamp(old){return Math.max(Date.now(),(+old||0)+1)}
-function storePil(){if(arcView)return;try{localStorage.setItem(PIL_KEY,JSON.stringify({b:toB64(PB),t:pilAt}))}catch(e){}}
+function storePil(){if(arcView){arcSave();return}try{localStorage.setItem(PIL_KEY,JSON.stringify({b:toB64(PB),t:pilAt}))}catch(e){}}
 function save(){
-  if(arcView)return;
+  if(arcView){arcSave();return}
   if(pMode){pilAt=stamp(pilAt);storePil();if(typeof cloudPush==="function")cloudPush();setTimeout(daySweep,0);return}
   var b=toB64(me), old=null; try{old=JSON.parse(localStorage.getItem(LS)||"null")}catch(e){}
   if(!old||old.b!==b)meAt=stamp(meAt);
@@ -1217,13 +1217,12 @@ function bodyHTML(bi){
 var BM_KEY=KP+"bmemo", BM={r:{},p:{}}, bmNew={};
 try{var bmj=JSON.parse(localStorage.getItem(BM_KEY)||"null");if(bmj)BM={r:bmj.r||{},p:bmj.p||{}}}catch(e){}
 function bmList(bi){var o=pMode?BM.p:BM.r;return o[bi]||(o[bi]=[])}
-function bmSave(){if(arcView)return;try{var c={r:{},p:{}};["r","p"].forEach(function(k){for(var b in BM[k]){var a=BM[k][b].filter(function(x){return x.t.trim()});if(a.length)c[k][b]=a}});localStorage.setItem(BM_KEY,JSON.stringify(c))}catch(e){}}
+function bmSave(){if(arcView){arcSave();return}try{var c={r:{},p:{}};["r","p"].forEach(function(k){for(var b in BM[k]){var a=BM[k][b].filter(function(x){return x.t.trim()});if(a.length)c[k][b]=a}});localStorage.setItem(BM_KEY,JSON.stringify(c))}catch(e){}}
 function bmTimes(bi){return rndOf(bi)+(bookDone(bi)===BOOKS[bi][1]?1:0)}
 function bmDate(t){var d=new Date(t);return (d.getMonth()+1)+'월 '+d.getDate()+'일'}
 function memoHTML(bi){
   var n=bmTimes(bi); if(!n)return '';
   var L=bmList(bi).filter(function(x){return x.t.trim()||bmNew[x.id]});
-  if(arcView){if(!L.length)return '';return '<div class="bmemo"><div class="bmemo-h"><span>📝 다 '+(pMode?'쓰고':'읽고')+' 나서</span></div>'+L.slice().sort(function(a,b){return b.at-a.at}).map(function(x){return '<div class="bmemo-it"><div class="bmemo-d">'+bmDate(x.at)+' · '+x.n+'회째</div><div class="bmemo-ro">'+esc(x.t)+'</div></div>'}).join("")+'</div>'}
   if(!L.length){var x0={id:"m"+Date.now().toString(36)+bi,t:"",at:Date.now(),n:n};bmList(bi).unshift(x0);bmNew[x0.id]=1;L=[x0]}
   var vb=pMode?'쓰고':'읽고';
   return '<div class="bmemo"><div class="bmemo-h"><span>📝 다 '+vb+' 나서</span><button type="button" class="bmemo-add" data-act="memoadd" data-b="'+bi+'">＋ 새 메모</button></div>'
@@ -1258,7 +1257,7 @@ var CM_KEY=KP+"cmemo", CM={r:{},p:{}};
 try{var cmj=JSON.parse(localStorage.getItem(CM_KEY)||"null");if(cmj)CM={r:cmj.r||{},p:cmj.p||{}}}catch(e){}
 function cmObj(){return pMode?CM.p:CM.r}
 function cmGet(idx){var x=cmObj()[idx];return x&&x.t&&x.t.trim()?x:null}
-function cmSave(){if(arcView)return;try{localStorage.setItem(CM_KEY,JSON.stringify(CM))}catch(e){}}
+function cmSave(){if(arcView){arcSave();return}try{localStorage.setItem(CM_KEY,JSON.stringify(CM))}catch(e){}}
 function cmListHTML(bi){
   var L=[]; for(var c=1;c<=BOOKS[bi][1];c++){var x=cmGet(OFF[bi]+c-1); if(x)L.push([c,x])}
   if(!L.length)return '';
@@ -1277,7 +1276,7 @@ function cmOpen(idx){
     +'<div class="cmfoot"><button type="button" class="cmchk">'+(me[idx]?'체크 풀기':(pMode?'✓ 썼어요':'✓ 읽었어요'))+'</button><button type="button" class="cmdel"'+(x&&x.t?'':' hidden')+'>지우기</button><button type="button" class="cmok">저장</button></div></div>';
   box.hidden=false; document.body.classList.add("cmopen");
   var ta=box.querySelector(".cmta");
-  if(arcView){ta.readOnly=true;box.querySelector(".cmchk").hidden=true;box.querySelector(".cmdel").hidden=true;box.querySelector(".cmok").textContent="닫기"}
+
   ta.addEventListener("input",function(){var o=cmObj(); if(ta.value.trim())o[idx]={t:ta.value.slice(0,4000),at:Date.now()}; else delete o[idx]; cmSave();
     box.querySelector(".cmdel").hidden=!ta.value.trim(); var w=document.getElementById("cmWhen"); if(w&&ta.value.trim())w.textContent=bmDate(Date.now())+' 적음'});
   box.querySelector(".cmx").addEventListener("click",cmClose);
@@ -1651,7 +1650,7 @@ try{var hj=JSON.parse(localStorage.getItem(HIST_KEY)||"null");if(hj&&Array.isArr
 var histReady=false; setTimeout(function(){histReady=true;try{histSync()}catch(e){}},0);   // 저장된 진도를 다 불러온 뒤부터 센다
 function histSync(){
   if(!histReady)return;
-  var snap={r:{},p:{}}, first=!HIST.snap, ch=first, today=dayKey();
+  var snap={r:{},p:{}}, first=!HIST.snap, ch=first, today=arcView?arcView+"-12-31":dayKey();
   [["r",RB],["p",PB]].forEach(function(x){
     var m=x[0], arr=x[1], R=RND[m]||{};
     for(var bi=0;bi<BOOKS.length;bi++){
@@ -1663,7 +1662,7 @@ function histSync(){
     }
   });
   HIST.snap=snap;
-  if(ch&&!arcView)try{localStorage.setItem(HIST_KEY,JSON.stringify(HIST))}catch(e){}
+  if(ch&&arcView)arcSave(); else if(ch)try{localStorage.setItem(HIST_KEY,JSON.stringify(HIST))}catch(e){}
 }
 (function(){
   var tg=document.getElementById("ovwTg"); if(!tg)return;
@@ -2109,7 +2108,7 @@ setTimeout(function(){try{   // 이미 넘은 자리는 본 것으로 (지금 10
   [["r",RB],["p",PB]].forEach(function(x){var c=countRange(x[1],0,TOTAL); MILES.forEach(function(m){if(c>=m.n)celSeen[x[0]+":"+m.n]=1}); if(countRange(x[1],0,OT_TOTAL)===OT_TOTAL)celSeen[x[0]+":ot"]=1; if(countRange(x[1],OT_TOTAL,TOTAL)===NT_TOTAL)celSeen[x[0]+":nt"]=1});
   localStorage.setItem(CEL_SEEN_KEY,JSON.stringify(celSeen));
 }catch(e){}},0);
-function celOnce(k){k=(pMode?"p:":"r:")+k; if(celSeen[k])return false; celSeen[k]=1; try{localStorage.setItem(CEL_SEEN_KEY,JSON.stringify(celSeen))}catch(e){} return true}
+function celOnce(k){if(arcView)return false;k=(pMode?"p:":"r:")+k; if(celSeen[k])return false; celSeen[k]=1; try{localStorage.setItem(CEL_SEEN_KEY,JSON.stringify(celSeen))}catch(e){} return true}
 function checkMilestones(before,after,finishedBooks){
   // 책 한 권 완독 축하 창은 뺌 (2026-10-24 사용자 요청)
   for(var m=0;m<MILES.length;m++){
@@ -2148,10 +2147,10 @@ document.addEventListener("click",function(ev){
   var el=ev.target.closest("[data-act]"); if(!el)return;
   var act=el.dataset.act;
   if(act==="year"){viewYear(+el.dataset.y);return}
-  if(arcView&&/^(pin|chip|memoadd|friends|round|unround)$/.test(act))return;
+  if(arcView&&act==="friends")return;
   if(act==="pin"){
     var pb=+el.dataset.b; if(pins[pb])delete pins[pb]; else{pins[pb]=Date.now();delete folded[pb];saveFold()}
-    try{localStorage.setItem(PIN_KEY,JSON.stringify(pins))}catch(e){}
+    if(arcView)arcSave(); else try{localStorage.setItem(PIN_KEY,JSON.stringify(pins))}catch(e){}
     renderBooks(); if(pins[pb])window.scrollTo({top:0,behavior:"smooth"});
     return;
   }
@@ -2241,7 +2240,6 @@ document.addEventListener("click",function(ev){
     c.setAttribute("aria-pressed",String(!!D.fill)); buzzz(6);
   }
   function begin(c){
-    if(arcView)return;
     var i0=+c.dataset.i;
     D={fill:me[i0]?0:1,done:{},books:{},n:0,before:everCount(),full:{}};
     BOOKS.forEach(function(b,bi){D.full[bi]=bookDone(bi)===b[1]});
@@ -2620,7 +2618,7 @@ function drawYrSeg(){
   if(!ys.length){box.hidden=true;return}
   box.hidden=false;
   box.innerHTML=[YR].concat(ys).map(function(y){var on=(arcView||YR)===y;return '<button type="button" data-act="year" data-y="'+y+'" aria-pressed="'+on+'">'+y+(y===YR?'':' 기록')+'</button>'}).join("")
-    +(arcView?'<span class="yrnote">'+arcView+'년 기록 · 보기만 해요</span>':'');
+    +(arcView?'<span class="yrnote">'+arcView+'년 기록을 고치는 중 · 체크·메모는 그해에 저장돼요</span>':'');
 }
 function viewYear(y){
   if(!y||y===YR){
@@ -2641,6 +2639,14 @@ function viewYear(y){
   document.body.classList.toggle("arcview",!!arcView);
   drawYrSeg(); renderAll(); window.scrollTo({top:0,behavior:"smooth"});
 }
+/* 지난해 기록 고치기 (2026-12-17 사용자 요청): 기록을 보는 동안 체크·회차·메모·고정을 바꾸면 그해 기록(KP+"arch-연도")에 저장. 하루 기록·클라우드는 안 건드림 */
+function arcSave(){try{
+  if(!arcView)return; var A=arcGet(arcView)||{y:arcView,at:Date.now()}, t=Date.now();
+  var c={r:{},p:{}};["r","p"].forEach(function(k){for(var b in BM[k]){var a=BM[k][b].filter(function(x){return x.t.trim()});if(a.length)c[k][b]=a}});
+  A.v1=JSON.stringify({n:myName,b:toB64(RB),t:t}); A.pilsa=JSON.stringify({b:toB64(PB),t:t}); A.rounds=JSON.stringify({r:RND.r,p:RND.p,t:t});
+  A.hist=JSON.stringify(HIST); A.bmemo=JSON.stringify(c); A.cmemo=JSON.stringify(CM); A.pin=JSON.stringify(pins); A.ed=t;
+  localStorage.setItem(ARC_P+arcView,JSON.stringify(A));
+}catch(e){}}
 /* 다른 기기에서 올린 지난해 줄을 그해 기록에 더 새것이면 넣어 둠 (그 기기만 지난해 진도를 더 했을 때) */
 function arcFromCloud(md){try{
   var y=+md.y||yOf(Math.max(+md.at||0,+md.pat||0)); if(!y||y>=YR)return;
