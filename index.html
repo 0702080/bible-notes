@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261217aa">
+<meta name="app-build" content="b20261217ab">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6525,7 +6525,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .bvh{font-size:1.25em;font-weight:700;margin:6px 0 22px;letter-spacing:.06em;color:#1F1D1A;text-align:center}
 .bvv{display:grid;grid-template-columns:1.6em 1fr;margin:0 0 1.014em;line-height:1.95;letter-spacing:.09em;word-break:keep-all;overflow-wrap:break-word}
 .bview .bvnum{font-size:.68em;color:#B0874A;font-weight:700;letter-spacing:0;padding-top:.45em;font-family:"Binggrae","Noto Sans KR",sans-serif}
-.bvt{user-select:text;-webkit-user-select:text}
+.bvt{user-select:text;-webkit-user-select:text;white-space:pre-wrap}
 .bvlist{max-width:680px;margin:0 auto;padding:14px 16px 60px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;font-family:"Binggrae","Noto Sans KR",sans-serif}
 .bvlist button{background:#F6F1E6;border:1px solid #E5DCC8;border-radius:12px;padding:12px;color:#3A352C;font:inherit;font-size:15px}
 .bvlist .on{border-color:#B0874A;background:#FBF0D8;font-weight:700}
@@ -22731,15 +22731,17 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       function idx(a,v){for(var i=0;i<a.length;i++)if(String(a[i].v)===v)return i;return -1}
       function caret(){var s=getSelection(); if(!s.rangeCount)return t.textContent.length; var r=s.getRangeAt(0).cloneRange(), pre=document.createRange(); pre.selectNodeContents(t); pre.setEnd(r.startContainer,r.startOffset); return pre.toString().length}
       function finish(save,fn){
-        if(done)return; done=1; var a=vs(), i=idx(a,v0), txt=t.textContent.replace(/\s+/g," ").trim(), num=nb.textContent.replace(/[^0-9]/g,"");
+        if(done)return; done=1; var a=vs(), i=idx(a,v0), txt=(t.innerText||t.textContent).replace(/\r/g,"").split("\n").map(function(L){return L.replace(/[ \t\u00a0]+/g," ").trim()}).join("\n").replace(/\n{3,}/g,"\n\n").trim(), num=nb.textContent.replace(/[^0-9]/g,"");
         if(save&&i>=0){ if(!txt)a.splice(i,1); else {a[i].t=txt; if(num&&num!==v0&&idx(a,num)<0)a[i].v=+num||a[i].v} if(fn)fn(a,i); a.sort(function(x,y){return (+x.v)-(+y.v)}); saveMyChapter(k,a) }
         var sc=BV.querySelector(".bvscroll"); BV._keep=sc.scrollTop; bvShow(k);
       }
       t.onkeydown=nb.onkeydown=function(e){
         if(e.key==="Escape"){e.preventDefault();finish(false);return}
         if(e.key==="Enter"&&e.target===nb){e.preventDefault();finish(true);return}
-        if(e.key==="Enter"&&e.target===t){e.preventDefault(); var c=caret(), full=t.textContent, after=full.slice(c).trim(); t.textContent=full.slice(0,c);
-          finish(true,function(a,i){ if(!after)return; if(a[i+1])a[i+1].t=(after+" "+a[i+1].t).trim(); else a.push({v:(+a[i].v)+1,t:after}) }); return}
+        if(e.key==="Enter"&&e.target===t){e.preventDefault(); /* ↵ 엔터는 같은 절 안에서 줄 바꿈 — 다음 절로 넘기지 않음 (2026-12-17 사용자 요청) */
+          var ok=false; try{ok=document.execCommand("insertText",false,"\n")}catch(er){}
+          if(!ok){var s2=getSelection(); if(s2.rangeCount){var r2=s2.getRangeAt(0); r2.deleteContents(); var tn=document.createTextNode("\n"); r2.insertNode(tn); r2.setStartAfter(tn); r2.collapse(true); s2.removeAllRanges(); s2.addRange(r2)}}
+          return}
         if(e.key==="Backspace"&&e.target===t&&caret()===0&&!String(getSelection())){e.preventDefault(); var all=t.textContent.trim(); t.textContent="";
           finish(true,function(a,i){ if(i>0&&all){a[i-1].t=(a[i-1].t+" "+all).trim()} }); return}
       };
