@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261217af">
+<meta name="app-build" content="b20261217ag">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6560,6 +6560,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .bview .bvbar .bvttl{flex:1;min-width:0;font-size:15.5px;padding:0 2px;text-align:center}
 /* 🟢 성경 보기 누른 절은 밝은 민트색 (2026-12-17) */
 .bview .bvv{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;border-radius:10px;transition:background .18s,color .18s;-webkit-tap-highlight-color:transparent}
+.bview .bvv{transition:background-color .25s,box-shadow .25s}
 .bview .bvv.bvmint{background:rgba(94,234,196,.16);box-shadow:0 0 0 4px rgba(94,234,196,.16)}
 .bview .bvv.bvmint .bvt{color:#7FFFD8}
 .bview .bvv.bvmint .bvnum{color:#5EEAC4;font-weight:700}
@@ -22795,10 +22796,23 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var bsc=BV.querySelector(".bvscroll"); bsc.scrollTop=0;
     BV.querySelector(".bvfoot").hidden=false; bvFoot();
     /* 표시해 둔 절이 있으면 열 때 그 절로 (2026-12-17) */
-    if(BV._keep!=null){var kp=BV._keep;BV._keep=null;requestAnimationFrame(function(){bsc.scrollTop=kp;bvFoot()})} else
-    var mk=cd.querySelector(".bvv.bvmint"); if(BV._keep==null&&mk)requestAnimationFrame(function(){bsc.scrollTop=Math.max(0,mk.getBoundingClientRect().top-bsc.getBoundingClientRect().top+bsc.scrollTop-bsc.clientHeight*0.25); bvFoot()});
+    if(BV._keep!=null){var kp=BV._keep;BV._keep=null;BV._noAuto=Date.now()+400;requestAnimationFrame(function(){bsc.scrollTop=kp;bvFoot()})} else
+    var mk=cd.querySelector(".bvv.bvmint"); if(BV._keep==null&&mk)requestAnimationFrame(function(){BV._noAuto=Date.now()+400; var r=mk.getBoundingClientRect(); bsc.scrollTop=Math.max(0,r.top+r.height/2-bsc.getBoundingClientRect().top+bsc.scrollTop-bsc.clientHeight*0.62); bvFoot()});
+    if(!(BV._noAuto>Date.now())&&!cd.querySelector(".bvv.bvmint"))requestAnimationFrame(function(){bvAuto();bvFoot()});
   }
   /* 아래 줄: 지금 읽는 절 / 모두 몇 절, 남은 절 수 — 화면이 올라갈수록 남은 절이 줄어듦 (2026-12-16 사용자 요청) */
+  /* 🟢 읽는 자리 저절로 표시 (2026-12-17 사용자 요청: 고르지 않아도 화면 아래쪽 이 정도 자리의 절이 민트로): 굴릴 때 읽는 줄(보이는 칸 62% 높이)에 걸린 절로 민트 표시가 옮겨 가고 그 절을 저장.
+     맨 위에선 줄이 위쪽(12%)에서 시작해 첫 절부터, 맨 아래로 갈수록 줄이 내려가 끝 절까지 닿음. 장을 연 직후·절 고치는 중엔 안 움직임 */
+  function bvAuto(){
+    if(!BV||BV._noAuto>Date.now())return; var sc=BV.querySelector(".bvscroll"), cd=sc.querySelector(".bvcard"); if(!cd||cd.querySelector(".bvediting"))return;
+    var vs=cd.querySelectorAll(".bvv"), n=vs.length; if(!n)return;
+    var H=sc.clientHeight, rem=sc.scrollHeight-H-sc.scrollTop, y=Math.min(H*0.62,H*0.12+sc.scrollTop); y=Math.max(y,H*0.88-rem);
+    var line=sc.getBoundingClientRect().top+y, pick=vs[n-1];
+    for(var i=0;i<n;i++){if(vs[i].getBoundingClientRect().bottom>=line){pick=vs[i];break}}
+    if(pick.classList.contains("bvmint"))return;
+    cd.querySelectorAll(".bvv.bvmint").forEach(function(q){q.classList.remove("bvmint")}); pick.classList.add("bvmint");
+    var k=BV.dataset.key; if(k)bvMk(k,[String(pick.dataset.v)]);
+  }
   function bvFoot(){
     var f=BV&&BV.querySelector(".bvfoot"); if(!f||f.hidden)return;
     var sc=BV.querySelector(".bvscroll"), vs=sc.querySelectorAll(".bvv"), n=vs.length; if(!n)return;
@@ -22959,7 +22973,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         '<div class="bvscroll"><div class="bvbody"></div><div class="bvlist" hidden></div>'+
         '<div class="bvpaste" hidden><p class="bvphint">성경 앱에서 한 장을 복사해 붙여 넣으세요. "(느헤미야 13장 / 개역개정)" 줄이 있으면 책과 장을 저절로 알아요.</p><textarea class="bvta" placeholder="(느헤미야 13장 / 개역개정)&#10;1. 그 날 모세의 책을 낭독하여…&#10;2. …"></textarea><div class="bvsel"><select class="bvbk" aria-label="책"></select><input class="bvch" type="number" inputmode="numeric" min="1" max="150" placeholder="장" aria-label="장"></div><p class="bvmsg"></p><div class="bvpb"><button type="button" class="bvcan">취소</button><button type="button" class="bvok">저장하고 보기</button></div></div></div>';
       var ft=document.createElement("div"); ft.className="bvfoot"; ft.hidden=true; ft.innerHTML='<span class="bvleft"></span><span class="bvpos"></span>'; BV.appendChild(ft);
-      BV.querySelector(".bvscroll").addEventListener("scroll",function(){if(!BV._fq){BV._fq=1;requestAnimationFrame(function(){BV._fq=0;bvFoot()})}},{passive:true});
+      BV.querySelector(".bvscroll").addEventListener("scroll",function(){if(!BV._fq){BV._fq=1;requestAnimationFrame(function(){BV._fq=0;bvAuto();bvFoot()})}},{passive:true});
       document.body.appendChild(BV);
       BV.querySelector(".bvx").onclick=bvBack;
       BV.querySelector(".bvprev").onclick=function(){bvStep(-1)}; BV.querySelector(".bvnext").onclick=function(){bvStep(1)};
