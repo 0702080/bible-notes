@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261217m">
+<meta name="app-build" content="b20261217n">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6545,6 +6545,36 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .bvfoot[hidden]{display:none}
 .bvfoot .bvleft{font-weight:700;color:#8A6224;font-size:15px}
 .bvfoot .bvpos{font-variant-numeric:tabular-nums}
+/* 🎨 성경 보기를 🙏 기도 창처럼: 어두운 바탕 + 둥근 카드 + 입체 알약 단추 (2026-12-17 사용자 요청) */
+.bview{background:#0E1016;color:#E6E3EE}
+.bvbar{background:#0E1016;border-bottom:0;padding:12px 14px 8px;gap:8px}
+.bvbar button{height:36px;min-width:36px;border-radius:18px;padding:0 12px;color:#E6E3EE;background:linear-gradient(180deg,#3A3846,#25242D);border:1px solid #4A4858;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 0 #15141A,0 5px 10px rgba(0,0,0,.35);font-size:14px}
+.bvbar button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 1px 0 #15141A;background:linear-gradient(180deg,#3A3846,#25242D)}
+.bvbar .bvx{color:#FFB3C8;background:linear-gradient(180deg,#4A2E3A,#2E1F26);border-color:#6A4050;padding:0;width:36px}
+.bvbar .bvprev,.bvbar .bvnext{font-size:20px;padding:0;width:36px}
+.bvbar .bvttl{background:none!important;border:0!important;box-shadow:none!important;color:#C9B6F2;font-size:16px;padding:0 4px}
+.bvbar .bvttl:active{transform:none}
+.bvbar .bvfm,.bvbar .bvfp{color:#BFBACB;font-size:13px}
+.bvbar .bvmore{color:#F2D27A;background:linear-gradient(180deg,#5A4A28,#3A2F18);border-color:#7A6430;padding:0;width:36px;font-size:18px}
+.bvbody{padding:8px 14px 60px}
+.bvbody>*{position:relative}
+.bvbody::before{content:"";display:none}
+.bvcard{background:#24222E;border:1.5px solid #6E6390;border-radius:18px;padding:18px 16px 6px 10px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.bvh{color:#C9B6F2;letter-spacing:0;font-size:1.05em;text-align:left;margin:0 0 4px 6px;line-height:1.45}
+.bvsub{color:#8A8698;font-size:.66em;margin:0 0 12px 6px}
+.bvcard .bvhr{height:1px;background:rgba(255,255,255,.08);margin:0 0 14px 6px}
+.bvv{letter-spacing:0;line-height:1.75;color:#E6E3EE;margin:0 0 .85em;grid-template-columns:1.7em 1fr}
+.bview .bvnum{color:#8E86B0;font-size:.66em;padding-top:.5em;text-align:center}
+.bvlist button{background:#24222E;border:1.5px solid #4E4866;color:#E6E3EE}
+.bvlist .on{border-color:#C9B6F2;background:#2E2A40;color:#C9B6F2}
+.bvlist .bvladd{background:#3A2F18;border-color:#7A6430;color:#F2D27A}
+.bvempty{color:#8A8698}
+.bvphint{color:#A9A4B8}
+.bvta,.bvsel select,.bvsel input{background:#1A1922;border-color:#4E4866;color:#E6E3EE}
+.bvpb button{background:linear-gradient(180deg,#3A3846,#25242D);border-color:#4A4858;color:#E6E3EE}
+.bvpb .bvok{background:linear-gradient(180deg,#C9A35A,#9A7540);border-color:#B08A48;color:#1E1608}
+.bvfoot{background:#0E1016;border-top:1px solid rgba(255,255,255,.06);color:#8A8698}
+.bvfoot .bvleft{color:#F2D27A}
 </style>
 </head>
 <body><div id="appbg" aria-hidden="true"></div>
@@ -22617,8 +22647,11 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(!o||!o.v||!o.v.length){ttl.textContent="성경 보기"; bvPasteOpen(); return}
     BV.dataset.key=k; try{localStorage.setItem("bible-bv-last",k)}catch(e){}
     ttl.textContent=bvName(k);
-    var h=document.createElement("h2"); h.className="bvh"; h.textContent=bvName(k); box.appendChild(h);
-    o.v.forEach(function(x){var p=document.createElement("p"); p.className="bvv"; var n=document.createElement("span"); n.className="bvnum"; n.textContent=x.v; var t=document.createElement("span"); t.className="bvt"; t.textContent=String(x.t).replace(/^[^가-힣ㄱ-ㅎA-Za-z0-9"'“‘(\[「『〈《]+/,""); p.appendChild(n); p.appendChild(t); box.appendChild(p)});
+    var cd=document.createElement("div"); cd.className="bvcard"; box.appendChild(cd);   // 🙏 기도 카드 같은 둥근 카드 (2026-12-17)
+    var h=document.createElement("h2"); h.className="bvh"; h.textContent=bvName(k); cd.appendChild(h);
+    var sb=document.createElement("div"); sb.className="bvsub"; sb.textContent=o.v.length+"절 · 개역개정"; cd.appendChild(sb);
+    var hr=document.createElement("div"); hr.className="bvhr"; cd.appendChild(hr);
+    o.v.forEach(function(x){var p=document.createElement("p"); p.className="bvv"; var n=document.createElement("span"); n.className="bvnum"; n.textContent=x.v; var t=document.createElement("span"); t.className="bvt"; t.textContent=String(x.t).replace(/^[^가-힣ㄱ-ㅎA-Za-z0-9"'“‘(\[「『〈《]+/,""); p.appendChild(n); p.appendChild(t); cd.appendChild(p)});
     var ks=bvKeys(), i=ks.indexOf(k);
     BV.querySelector(".bvprev").disabled=i<=0; BV.querySelector(".bvnext").disabled=i<0||i>=ks.length-1;
     BV.querySelector(".bvscroll").scrollTop=0;
