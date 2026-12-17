@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261217p">
+<meta name="app-build" content="b20261217q">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6573,8 +6573,10 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .bvlbn b{color:#E6E3EE;font-size:16px}
 .bvlbook.on .bvlbn b{color:#C9B6F2}
 .bvlbn small{color:#8A8698;font-size:12px}
-.bvlchs{display:flex;flex-wrap:wrap;gap:8px}
-.bvlist .bvlch{width:44px;height:44px;padding:0;border-radius:50%;border:1px solid #4A4858;background:linear-gradient(180deg,#3A3846,#25242D);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 0 #15141A;color:#E6E3EE;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.bvlchs{display:flex;flex-wrap:wrap;gap:6px}
+.bvlbook{transition:box-shadow .15s,transform .15s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.bvlbook.bvldrag{position:relative;z-index:5;transform:scale(1.03);border-color:#C9B6F2;box-shadow:0 12px 26px rgba(0,0,0,.55);transition:none}
+.bvlist .bvlch{width:31px;height:31px;padding:0;border-radius:50%;border:1px solid #4A4858;background:linear-gradient(180deg,#3A3846,#25242D);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 0 #15141A;color:#E6E3EE;font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums}
 .bvlist .bvlch:active{transform:translateY(2px);box-shadow:0 1px 0 #15141A}
 .bvlist .bvlch.on{background:linear-gradient(180deg,#B8A2EE,#8C74D0);border-color:#C9B6F2;color:#1A1530}
 /* 🎨 성경 보기를 🙏 기도 창처럼: 어두운 바탕 + 둥근 카드 + 입체 알약 단추 (2026-12-17 사용자 요청) */
@@ -22735,13 +22737,16 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     l.appendChild(top); top.querySelector(".bvladd").onclick=function(){BV.dataset.key="";bvPasteOpen()};
     var groups={}, order=[];
     ks.forEach(function(k){var b=USFM.indexOf(k.split("-")[0]); if(!groups[b]){groups[b]=[];order.push(b)} groups[b].push(k)});
+    /* ↕ 책 카드 차례: 꾹 눌러 끌어 옮긴 차례를 이 기기에 기억 (2026-12-17 사용자 요청) */
+    var bord=[]; try{bord=JSON.parse(localStorage.getItem("bible-bv-bookord")||"[]")}catch(e){}
+    order.sort(function(a,b){var ia=bord.indexOf(a),ib=bord.indexOf(b); if(ia<0)ia=1000+a; if(ib<0)ib=1000+b; return ia-ib});
     var last=""; try{last=localStorage.getItem("bible-bv-last")||""}catch(e){}
     var wrap=document.createElement("div"); wrap.className="bvlgroups"; l.appendChild(wrap);
     var sec=-1;
     order.forEach(function(b){
       var t=b<39?0:1;
       if(t!==sec){sec=t;var h=document.createElement("div");h.className="bvlsec";h.dataset.sec=t;h.textContent=t?"신약":"구약";wrap.appendChild(h)}
-      var c=document.createElement("div"); c.className="bvlbook"+(groups[b].indexOf(last)>=0?" on":""); c.dataset.n=BOOKS[b]; c.dataset.c=cho(BOOKS[b]); c.dataset.sec=t;
+      var c=document.createElement("div"); c.className="bvlbook"+(groups[b].indexOf(last)>=0?" on":""); c.dataset.n=BOOKS[b]; c.dataset.c=cho(BOOKS[b]); c.dataset.sec=t; c.dataset.b=b;
       var nm=document.createElement("div"); nm.className="bvlbn"; nm.innerHTML='<b></b><small></small>'; nm.firstChild.textContent=BOOKS[b]; nm.lastChild.textContent=groups[b].length+(b===18?"편":"장"); c.appendChild(nm);
       var row=document.createElement("div"); row.className="bvlchs";
       groups[b].forEach(function(k){var x=document.createElement("button");x.type="button";x.className="bvlch"+(k===last?" on":"");x.textContent=k.split("-")[1];x.setAttribute("aria-label",bvName(k));x.onclick=function(){bvShow(k)};row.appendChild(x)});
@@ -22752,7 +22757,50 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       wrap.querySelectorAll(".bvlbook").forEach(function(c){var ok=!v||c.dataset.n.indexOf(v)>=0||c.dataset.c.indexOf(v)>=0;c.hidden=!ok;if(ok)vs[c.dataset.sec]=1});
       wrap.querySelectorAll(".bvlsec").forEach(function(h){h.hidden=!vs[h.dataset.sec]}); });
     if(!ks.length){var p=document.createElement("p");p.className="bvempty";p.textContent="아직 담은 장이 없어요.";wrap.appendChild(p)}
+    bvlDrag(wrap);
     var on=wrap.querySelector(".bvlbook.on"); if(on&&on.scrollIntoView)on.scrollIntoView({block:"center"});
+  }
+  /* ↕ 성경 목록 책 카드를 꾹(0.35초) 눌러 위아래로 끌어 옮김 — 구약·신약 안에서, 놓으면 저장 */
+  function bvlDrag(wrap){
+    var sc=BV.querySelector(".bvscroll"), D=null, T=0, sx=0, sy=0, eatT=0;
+    function y(e){return e.touches?e.touches[0].clientY:e.clientY}
+    function x(e){return e.touches?e.touches[0].clientX:e.clientX}
+    function down(e){
+      if(e.button>0)return; var c=e.target.closest&&e.target.closest(".bvlbook"); if(!c||D)return;
+      sx=x(e); sy=y(e); clearTimeout(T);
+      T=setTimeout(function(){D={c:c,y:sy,off:0}; c.classList.add("bvldrag"); try{buzz(30)}catch(_){} try{window.getSelection().removeAllRanges()}catch(_){}},350);
+    }
+    function move(e){
+      if(!D){ if(T&&(Math.abs(x(e)-sx)>10||Math.abs(y(e)-sy)>10)){clearTimeout(T);T=0} return }
+      if(e.cancelable)e.preventDefault();
+      var cy=y(e); D.last=cy; place(cy);
+    }
+    function place(cy){
+      var c=D.c; c.style.transform=""; var r=c.getBoundingClientRect(), mid=cy;
+      var sib=[].filter.call(wrap.querySelectorAll(".bvlbook"),function(o){return o!==c&&!o.hidden&&o.dataset.sec===c.dataset.sec});
+      var moved=0;
+      sib.forEach(function(o){var orr=o.getBoundingClientRect(), om=orr.top+orr.height/2;
+        if(orr.top<r.top&&mid<om&&!moved){wrap.insertBefore(c,o);moved=1}
+        else if(orr.top>r.top&&mid>om){wrap.insertBefore(c,o.nextSibling);moved=1}});
+      if(moved){try{buzz(12)}catch(_){} r=c.getBoundingClientRect()}
+      c.style.transform="translateY("+Math.max(-r.height,Math.min(r.height,cy-(r.top+r.height/2)))*.6+"px) scale(1.03)";
+      var sr=sc.getBoundingClientRect();
+      if(cy<sr.top+70)sc.scrollTop-=10; else if(cy>sr.bottom-70)sc.scrollTop+=10;
+    }
+    function up(){
+      clearTimeout(T); T=0; if(!D)return;
+      D.c.classList.remove("bvldrag"); D.c.style.transform=""; D=null; eatT=Date.now();
+      var ord=[].map.call(wrap.querySelectorAll(".bvlbook"),function(o){return +o.dataset.b});
+      try{localStorage.setItem("bible-bv-bookord",JSON.stringify(ord))}catch(_){}
+    }
+    wrap.addEventListener("touchstart",down,{passive:true});
+    wrap.addEventListener("touchmove",move,{passive:false});
+    wrap.addEventListener("touchend",up); wrap.addEventListener("touchcancel",up);
+    wrap.addEventListener("mousedown",down);
+    document.addEventListener("mousemove",function(e){if(wrap.isConnected)move(e)});
+    document.addEventListener("mouseup",function(){if(wrap.isConnected)up()});
+    wrap.addEventListener("click",function(e){if(Date.now()-eatT<500){e.stopPropagation();e.preventDefault()}},true);
+    wrap.addEventListener("contextmenu",function(e){if(e.target.closest(".bvlbook"))e.preventDefault()});
   }
   /* 장을 보다가 ✕·두 손가락 오므리기·Esc → 성경 목록으로, 목록에서 한 번 더 → 창 닫기 (2026-12-17 사용자 요청) */
   function bvBack(){if(!BV)return; if(!BV.querySelector(".bvlist").hidden)closeBibleView(); else bvList()}
