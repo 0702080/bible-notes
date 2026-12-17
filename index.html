@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261217ae">
+<meta name="app-build" content="b20261217af">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6579,6 +6579,11 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .bvpg{position:absolute;overflow:hidden;background:#0E1016;transform-origin:0 50%;backface-visibility:hidden;will-change:transform;box-shadow:6px 0 18px rgba(0,0,0,.45)}
 .bvpg .bvbody{margin-left:auto;margin-right:auto}
 .bvpgsh{position:absolute;inset:0;opacity:0;background:linear-gradient(90deg,rgba(0,0,0,.15),rgba(0,0,0,.7) 70%,rgba(255,255,255,.06));pointer-events:none}
+.bvfsz .bvdel{min-width:32px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:4px;color:#F2A7C3}
+.bvfsz .bvdel.arm{background:linear-gradient(180deg,#B8507A,#8A3358);border-color:#E58AB0;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 3px 0 #4A1A30,0 5px 9px rgba(0,0,0,.4)}
+.bvfsz .bvdel span{font-size:12px}
+.bvlist[hidden],.bvbody[hidden],.bvpaste[hidden]{display:none!important}
+.bvcard .bvh{padding-right:150px}
 /* 📚 성경 목록: 책마다 카드 + 장 번호 동그라미, 찾기 칸 (2026-12-17 사용자 요청) */
 .bview.bvlmode .bvprev,.bview.bvlmode .bvnext,.bview.bvlmode .bvfm,.bview.bvlmode .bvfp,.bview.bvlmode .bvmore{display:none}
 .bview.bvlmode .bvttl{font-size:17px}
@@ -22682,8 +22687,11 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 
   /* ---------- 내가 붙여 넣은 장 본문 (개역개정을 직접 복사해 이 기기에만 저장) ---------- */
   var MYCH="bible-my-chapters";
-  function myChapters(){try{var o=JSON.parse(localStorage.getItem(MYCH)||"{}");return o&&typeof o==="object"?o:{}}catch(e){return {}}}
-  function saveMyChapter(key,verses){var o=myChapters();o[key]={v:verses,at:Date.now()};try{localStorage.setItem(MYCH,JSON.stringify(o))}catch(e){toast("저장 공간이 부족해요")}}
+  function myChaptersAll(){try{var o=JSON.parse(localStorage.getItem(MYCH)||"{}");return o&&typeof o==="object"?o:{}}catch(e){return {}}}
+  /* 🗑 지운 장은 {del:1,v:[],at}로 남겨 다른 기기·클라우드와 합칠 때 되살아나지 않게, 보이는 목록에선 뺌 (2026-12-17) */
+  function myChapters(){var o=myChaptersAll(),r={};Object.keys(o).forEach(function(k){if(o[k]&&!o[k].del)r[k]=o[k]});return r}
+  function delMyChapter(k){var o=myChaptersAll();o[k]={del:1,v:[],at:Date.now()};try{localStorage.setItem(MYCH,JSON.stringify(o))}catch(e){} try{if(localStorage.getItem("bible-bv-last")===k)localStorage.removeItem("bible-bv-last")}catch(e){} if(typeof sbMark==="function")sbMark("__chapters")}
+  function saveMyChapter(key,verses){var o=myChaptersAll();o[key]={v:verses,at:Date.now()};try{localStorage.setItem(MYCH,JSON.stringify(o))}catch(e){toast("저장 공간이 부족해요")}}
   var _saveMyChapter=saveMyChapter; saveMyChapter=function(k,v){var kp=String(k).split("-");if(!chOk(USFM.indexOf(kp[0]),+kp[1])){toast("그 책에는 "+kp[1]+"장이 없어요");return}_saveMyChapter(k,v);if(typeof sbMark==="function")sbMark("__chapters")};
   /* ---------- 📖 성경 보기 (2026-12-16 사용자 요청: 장 하나를 붙여 넣으면 성경 앱처럼 — 필사할 때 보며 씀) ----------
      맨 위 동그라미(#bibleViewBtn). 본문은 성경 읽기 창과 같은 저장(bible-my-chapters, 키 usfm-장). 머리 줄 "(느헤미야 13장 / 개역개정)"이 있으면 책·장을 저절로 앎.
@@ -22691,8 +22699,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   var BV=null;
   /* 잘못 담긴 장(장 수보다 큰 번호, 예: "요한복음 6:29"를 629장으로)은 앞자리로 맞는 장을 찾아 옮기고(그 장이 비어 있을 때만), 못 고치면 목록에서 뺌 (2026-12-17 사용자 요청) */
   function bvFixKeys(){
-    var o=myChapters(), ch=0;
-    Object.keys(o).forEach(function(k){var p=k.split("-"), b=USFM.indexOf(p[0]), c=+p[1]; if(b<0||chOk(b,c))return;
+    var o=myChaptersAll(), ch=0;
+    Object.keys(o).forEach(function(k){var p=k.split("-"), b=USFM.indexOf(p[0]), c=+p[1]; if(b<0||chOk(b,c)||(o[k]&&o[k].del))return;
       var s=String(p[1]); for(var n=s.length-1;n>0;n--){var c2=+s.slice(0,n); if(chOk(b,c2)){var k2=p[0]+"-"+c2; if(!o[k2]){o[k2]=o[k];o[k2].at=Date.now()} delete o[k]; ch=1; return}}
       delete o[k]; ch=1});
     if(ch){try{localStorage.setItem(MYCH,JSON.stringify(o))}catch(e){} try{var l=localStorage.getItem("bible-bv-last")||"",lp=l.split("-");if(l&&!o[l])localStorage.removeItem("bible-bv-last")}catch(e){} if(typeof sbMark==="function")sbMark("__chapters")}
@@ -22717,8 +22725,12 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var cd=document.createElement("div"); cd.className="bvcard"; box.appendChild(cd);   // 🙏 기도 카드 같은 둥근 카드 (2026-12-17)
     var h=document.createElement("h2"); h.className="bvh"; h.textContent=bvName(k); cd.appendChild(h);
     /* 가-·가+는 윗줄에서 빼서 카드 제목 줄 오른쪽에 (2026-12-17 사용자 요청) */
-    var fz=document.createElement("div"); fz.className="bvfsz"; fz.innerHTML='<button type="button" aria-label="글자 작게">가−</button><button type="button" aria-label="글자 크게">가+</button>';
-    fz.children[0].onclick=function(e){e.stopPropagation();BV.querySelector(".bvbar .bvfm").click()}; fz.children[1].onclick=function(e){e.stopPropagation();BV.querySelector(".bvbar .bvfp").click()}; cd.appendChild(fz);
+    var fz=document.createElement("div"); fz.className="bvfsz"; fz.innerHTML='<button type="button" class="bvdel" aria-label="이 장 지우기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button><button type="button" aria-label="글자 작게">가−</button><button type="button" aria-label="글자 크게">가+</button>';
+    /* 🗑 이 장 지우기: 한 번 누르면 분홍 '지울까요?'(3초), 또 누르면 지우고 성경 목록으로 (2026-12-17 사용자 요청) */
+    (function(db){var tt=0;db.onclick=function(e){e.stopPropagation();
+      if(!db.classList.contains("arm")){db.classList.add("arm");db.insertAdjacentHTML("beforeend",'<span>지울까요?</span>');clearTimeout(tt);tt=setTimeout(function(){db.classList.remove("arm");var sp=db.querySelector("span");if(sp)sp.remove()},3000);return}
+      clearTimeout(tt);delMyChapter(k);toast(bvName(k)+"을 지웠어요");bvList()}})(fz.firstChild);
+    fz.children[1].onclick=function(e){e.stopPropagation();BV.querySelector(".bvbar .bvfm").click()}; fz.children[2].onclick=function(e){e.stopPropagation();BV.querySelector(".bvbar .bvfp").click()}; cd.appendChild(fz);
     var sb=document.createElement("div"); sb.className="bvsub"; sb.textContent=o.v.length+"절 · 개역개정"; cd.appendChild(sb);
     var hr=document.createElement("div"); hr.className="bvhr"; cd.appendChild(hr);
     o.v.forEach(function(x){var p=document.createElement("p"); p.className="bvv"; var n=document.createElement("span"); n.className="bvnum"; n.textContent=x.v; var t=document.createElement("span"); t.className="bvt"; t.textContent=String(x.t).replace(/^[^가-힣ㄱ-ㅎA-Za-z0-9"'“‘(\[「『〈《]+/,""); p.appendChild(n); p.appendChild(t); p.dataset.v=x.v; if(bvMk(k)[0]===String(x.v))p.classList.add("bvmint"); cd.appendChild(p)});
@@ -23755,7 +23767,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   /* ---------- 백업 저장 / 불러오기 (claude.ai ↔ 내 GitHub 노트 옮기기) ---------- */
   function backupData(){
     flushAll();
-    return JSON.stringify({app:"bible-meditation-notes",v:1,at:Date.now(),notes:Array.from(notes.values()),chapters:myChapters(),daily:dailyData(),prays1:p1Data(),icp:icData(),sermons:srmData(),ledger:ldData(),sowing:swData(),clones:clData(),sayings:sayData(),medq:medqData()});
+    return JSON.stringify({app:"bible-meditation-notes",v:1,at:Date.now(),notes:Array.from(notes.values()),chapters:myChaptersAll(),daily:dailyData(),prays1:p1Data(),icp:icData(),sermons:srmData(),ledger:ldData(),sowing:swData(),clones:clData(),sayings:sayData(),medq:medqData()});
   }
   $("backupSave").addEventListener("click",function(){
     var d=new Date(), name="말씀묵상노트_백업_"+d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2)+".json", data=backupData();
@@ -23843,7 +23855,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         if(obj&&obj.clones)clMerge(obj.clones);
         if(obj&&obj.sayings)sayMerge(obj.sayings);
         if(obj&&obj.medq)medqMerge(obj.medq);
-        if(obj&&obj.chapters&&typeof obj.chapters==="object"){var mc=myChapters();Object.keys(obj.chapters).forEach(function(k){var c=obj.chapters[k];if(c&&Array.isArray(c.v)&&(!mc[k]||(+c.at||0)>(+mc[k].at||0)))mc[k]=c});try{localStorage.setItem(MYCH,JSON.stringify(mc))}catch(e){}}
+        if(obj&&obj.chapters&&typeof obj.chapters==="object"){var mc=myChaptersAll();Object.keys(obj.chapters).forEach(function(k){var c=obj.chapters[k];if(c&&Array.isArray(c.v)&&(!mc[k]||(+c.at||0)>(+mc[k].at||0)))mc[k]=c});try{localStorage.setItem(MYCH,JSON.stringify(mc))}catch(e){}}
         var added=0, updated=0, repush=[];
         arr.forEach(function(x){
           if(!x||!x.id||!x.text)return;
@@ -23922,7 +23934,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   function syncBody(){
     flushAll();
     var arr=Array.from(notes.values()).map(cleanNote).sort(function(a,b){return a.id<b.id?-1:a.id>b.id?1:0});
-    return {app:"bible-meditation-notes",v:1,notes:arr,chapters:myChapters(),daily:dailyData(),deleted:tombs()};
+    return {app:"bible-meditation-notes",v:1,notes:arr,chapters:myChaptersAll(),daily:dailyData(),deleted:tombs()};
   }
   function canon(o){return JSON.stringify({n:o.notes||[],c:o.chapters||{},d:o.daily||{},x:o.deleted||{}})}
   var ghBusy=false, ghAgain=false, ghTimer=0, ghMerging=false, ghState={ok:null,msg:"",at:0};
@@ -24235,7 +24247,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
           if(sbLastJson[skey]!==sjs){rows.push({user_id:uid,id:skey,data:sd||{},updated_at:now,deleted:!sd,visibility:"friends"});sbLastJson[skey]=sjs}
         }
         if(id==="__daily"||id==="__chapters"||id==="__sayings"||id==="__medq"){
-          var d=id==="__daily"?dailyData():id==="__chapters"?myChapters():id==="__sayings"?sayData():medqData(), js=JSON.stringify(d);
+          var d=id==="__daily"?dailyData():id==="__chapters"?myChaptersAll():id==="__sayings"?sayData():medqData(), js=JSON.stringify(d);
           if(sbLastJson[id]!==js){rows.push({user_id:uid,id:id,data:d,updated_at:now,deleted:false});sbLastJson[id]=js}
           return;
         }
@@ -24288,7 +24300,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
           if(r.id==="__medq"){sbLastJson.__medq=JSON.stringify(r.data);medqMerge(r.data);return}
           if(r.id==="__sayings"){sbLastJson.__sayings=JSON.stringify(r.data);sayMerge(r.data);return}
           if(r.id==="__daily"){sbLastJson.__daily=JSON.stringify(r.data);mergeData({daily:r.data},true);return}
-          if(r.id==="__chapters"){var before=JSON.stringify(myChapters());mergeData({chapters:r.data},true);sbLastJson.__chapters=JSON.stringify(myChapters());return}
+          if(r.id==="__chapters"){var before=JSON.stringify(myChaptersAll());mergeData({chapters:r.data},true);sbLastJson.__chapters=JSON.stringify(myChaptersAll());return}
           if(r.deleted)del[r.id]=(r.data&&+r.data.at)||+r.updated_at; else if(r.data&&r.data.id)list.push(r.data);
         });
         res=mergeData({notes:list,deleted:del},true);
