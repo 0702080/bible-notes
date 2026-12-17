@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261217n">
+<meta name="app-build" content="b20261217o">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6545,6 +6545,25 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .bvfoot[hidden]{display:none}
 .bvfoot .bvleft{font-weight:700;color:#8A6224;font-size:15px}
 .bvfoot .bvpos{font-variant-numeric:tabular-nums}
+/* 📚 성경 목록: 책마다 카드 + 장 번호 동그라미, 찾기 칸 (2026-12-17 사용자 요청) */
+.bview.bvlmode .bvprev,.bview.bvlmode .bvnext,.bview.bvlmode .bvfm,.bview.bvlmode .bvfp,.bview.bvlmode .bvmore{display:none}
+.bview.bvlmode .bvttl{font-size:17px}
+.bvlist{display:block;padding:10px 14px 60px}
+.bvltop{display:flex;gap:8px;position:sticky;top:0;z-index:2;background:#0E1016;padding:2px 0 10px}
+.bvlq{flex:1;min-width:0;height:42px;border-radius:21px;border:1.5px solid #4E4866;background:#1A1922;color:#E6E3EE;font:inherit;font-size:15px;padding:0 16px;outline:none}
+.bvlq:focus{border-color:#C9B6F2}
+.bvlist .bvltop .bvladd{grid-column:auto;flex:none;height:42px;padding:0 14px;border-radius:21px;font-size:14px;white-space:nowrap}
+.bvlsec{color:#8E86B0;font-size:12.5px;font-weight:700;letter-spacing:.08em;margin:12px 4px 8px}
+.bvlbook{background:#24222E;border:1.5px solid #4E4866;border-radius:16px;padding:10px 12px 12px;margin:0 0 10px}
+.bvlbook.on{border-color:#C9B6F2;background:#2A2738}
+.bvlbn{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px}
+.bvlbn b{color:#E6E3EE;font-size:16px}
+.bvlbook.on .bvlbn b{color:#C9B6F2}
+.bvlbn small{color:#8A8698;font-size:12px}
+.bvlchs{display:flex;flex-wrap:wrap;gap:8px}
+.bvlist .bvlch{width:44px;height:44px;padding:0;border-radius:50%;border:1px solid #4A4858;background:linear-gradient(180deg,#3A3846,#25242D);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 0 #15141A;color:#E6E3EE;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.bvlist .bvlch:active{transform:translateY(2px);box-shadow:0 1px 0 #15141A}
+.bvlist .bvlch.on{background:linear-gradient(180deg,#B8A2EE,#8C74D0);border-color:#C9B6F2;color:#1A1530}
 /* 🎨 성경 보기를 🙏 기도 창처럼: 어두운 바탕 + 둥근 카드 + 입체 알약 단추 (2026-12-17 사용자 요청) */
 .bview{background:#0E1016;color:#E6E3EE}
 .bvbar{background:#0E1016;border-bottom:0;padding:12px 14px 8px;gap:8px}
@@ -22642,7 +22661,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   }
   function bvFs(d){var f=+localStorage.getItem("bible-bv-fs")||19; if(d){f=Math.max(14,Math.min(30,f+d));try{localStorage.setItem("bible-bv-fs",f)}catch(e){}} if(BV)BV.style.setProperty("--bvfs",f+"px"); return f}
   function bvShow(k){
-    var o=myChapters()[k], box=BV.querySelector(".bvbody"), ttl=BV.querySelector(".bvttl");
+    var o=myChapters()[k], box=BV.querySelector(".bvbody"), ttl=BV.querySelector(".bvttl"); BV.classList.remove("bvlmode");
     BV.querySelector(".bvpaste").hidden=true; box.hidden=false; box.textContent="";
     if(!o||!o.v||!o.v.length){ttl.textContent="성경 보기"; bvPasteOpen(); return}
     BV.dataset.key=k; try{localStorage.setItem("bible-bv-last",k)}catch(e){}
@@ -22671,7 +22690,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   }
   function bvPasteOpen(edit){
     var f=BV.querySelector(".bvpaste"), t=f.querySelector("textarea"), k=BV.dataset.key, o=k&&myChapters()[k];
-    BV.querySelector(".bvbody").hidden=true; BV.querySelector(".bvlist").hidden=true; f.hidden=false; BV.querySelector(".bvfoot").hidden=true;
+    BV.classList.remove("bvlmode"); BV.querySelector(".bvbody").hidden=true; BV.querySelector(".bvlist").hidden=true; f.hidden=false; BV.querySelector(".bvfoot").hidden=true;
     t.value=edit&&o?"("+bvName(k)+")\n"+o.v.map(function(x){return x.v+". "+x.t}).join("\n"):"";
     bvSelFill(edit&&k?k:null); f.querySelector(".bvmsg").textContent="";
     setTimeout(function(){t.focus()},60);
@@ -22692,12 +22711,35 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   }
   function bvList(){
     var l=BV.querySelector(".bvlist"), ks=bvKeys();
+    BV.classList.add("bvlmode");
     BV.querySelector(".bvbody").hidden=true; BV.querySelector(".bvpaste").hidden=true; l.hidden=false; BV.querySelector(".bvfoot").hidden=true; l.textContent="";
     BV.querySelector(".bvttl").textContent="성경 목록"; BV.querySelector(".bvprev").disabled=true; BV.querySelector(".bvnext").disabled=true; BV.querySelector(".bvscroll").scrollTop=0;
-    var add=document.createElement("button"); add.type="button"; add.className="bvladd"; add.textContent="＋ 새 장 붙여넣기"; add.onclick=function(){BV.dataset.key="";bvPasteOpen()}; l.appendChild(add);
-    ks.forEach(function(k){var b=document.createElement("button");b.type="button";b.className="bvli"+(k===BV.dataset.key?" on":"");b.textContent=bvName(k);b.onclick=function(){bvShow(k)};l.appendChild(b)});
-    if(!ks.length){var p=document.createElement("p");p.className="bvempty";p.textContent="아직 담은 장이 없어요.";l.appendChild(p)}
-    var on=l.querySelector(".on"); if(on&&on.scrollIntoView)on.scrollIntoView({block:"center"});
+    /* 📚 같은 책은 한 카드로 묶고 장 번호는 동그라미로, 위 찾기 칸(책 이름·초성)으로 바로 거름 (2026-12-17 사용자 요청) */
+    var CH="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+    function cho(s){return String(s).replace(/[가-힣]/g,function(c){return CH.charAt(Math.floor((c.charCodeAt(0)-0xAC00)/588))})}
+    var top=document.createElement("div"); top.className="bvltop";
+    top.innerHTML='<input class="bvlq" type="search" placeholder="책 이름 찾기 (예: 요한, ㅇㅎ)" autocomplete="off"><button type="button" class="bvladd">＋ 새 장</button>';
+    l.appendChild(top); top.querySelector(".bvladd").onclick=function(){BV.dataset.key="";bvPasteOpen()};
+    var groups={}, order=[];
+    ks.forEach(function(k){var b=USFM.indexOf(k.split("-")[0]); if(!groups[b]){groups[b]=[];order.push(b)} groups[b].push(k)});
+    var last=""; try{last=localStorage.getItem("bible-bv-last")||""}catch(e){}
+    var wrap=document.createElement("div"); wrap.className="bvlgroups"; l.appendChild(wrap);
+    var sec=-1;
+    order.forEach(function(b){
+      var t=b<39?0:1;
+      if(t!==sec){sec=t;var h=document.createElement("div");h.className="bvlsec";h.dataset.sec=t;h.textContent=t?"신약":"구약";wrap.appendChild(h)}
+      var c=document.createElement("div"); c.className="bvlbook"+(groups[b].indexOf(last)>=0?" on":""); c.dataset.n=BOOKS[b]; c.dataset.c=cho(BOOKS[b]); c.dataset.sec=t;
+      var nm=document.createElement("div"); nm.className="bvlbn"; nm.innerHTML='<b></b><small></small>'; nm.firstChild.textContent=BOOKS[b]; nm.lastChild.textContent=groups[b].length+(b===18?"편":"장"); c.appendChild(nm);
+      var row=document.createElement("div"); row.className="bvlchs";
+      groups[b].forEach(function(k){var x=document.createElement("button");x.type="button";x.className="bvlch"+(k===last?" on":"");x.textContent=k.split("-")[1];x.setAttribute("aria-label",bvName(k));x.onclick=function(){bvShow(k)};row.appendChild(x)});
+      c.appendChild(row); wrap.appendChild(c);
+    });
+    var q=top.querySelector(".bvlq");
+    q.addEventListener("input",function(){var v=q.value.replace(/\s+/g,""), vs={0:0,1:0};
+      wrap.querySelectorAll(".bvlbook").forEach(function(c){var ok=!v||c.dataset.n.indexOf(v)>=0||c.dataset.c.indexOf(v)>=0;c.hidden=!ok;if(ok)vs[c.dataset.sec]=1});
+      wrap.querySelectorAll(".bvlsec").forEach(function(h){h.hidden=!vs[h.dataset.sec]}); });
+    if(!ks.length){var p=document.createElement("p");p.className="bvempty";p.textContent="아직 담은 장이 없어요.";wrap.appendChild(p)}
+    var on=wrap.querySelector(".bvlbook.on"); if(on&&on.scrollIntoView)on.scrollIntoView({block:"center"});
   }
   /* 장을 보다가 ✕·두 손가락 오므리기·Esc → 성경 목록으로, 목록에서 한 번 더 → 창 닫기 (2026-12-17 사용자 요청) */
   function bvBack(){if(!BV)return; if(!BV.querySelector(".bvlist").hidden)closeBibleView(); else bvList()}
