@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261217z">
+<meta name="app-build" content="b20261217aa">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6563,6 +6563,10 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .bview .bvv.bvmint{background:rgba(94,234,196,.16);box-shadow:0 0 0 4px rgba(94,234,196,.16)}
 .bview .bvv.bvmint .bvt{color:#7FFFD8}
 .bview .bvv.bvmint .bvnum{color:#5EEAC4;font-weight:700}
+/* ✏️ 성경 보기 그 자리 고치기: 모양은 읽기와 같고 고치는 절만 옅은 점선 테두리 */
+.bview .bvv.bvediting{-webkit-user-select:text;user-select:text;background:rgba(185,168,255,.08);box-shadow:0 0 0 1.5px rgba(185,168,255,.45) inset}
+.bview .bvv.bvediting .bvt,.bview .bvv.bvediting .bvnum{outline:none;-webkit-user-select:text;user-select:text;caret-color:#C9B8FF}
+.bview .bvv.bvediting .bvnum{text-decoration:underline dotted rgba(185,168,255,.6)}
 /* 📚 성경 목록: 책마다 카드 + 장 번호 동그라미, 찾기 칸 (2026-12-17 사용자 요청) */
 .bview.bvlmode .bvprev,.bview.bvlmode .bvnext,.bview.bvlmode .bvfm,.bview.bvlmode .bvfp,.bview.bvlmode .bvmore{display:none}
 .bview.bvlmode .bvttl{font-size:17px}
@@ -22706,7 +22710,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     /* 👆 절을 누르면 밝은 민트색, 다시 누르면 풂 — 장마다 이 기기에 기억 (2026-12-17 사용자 요청) */
     /* ✏️ 절을 꾹(0.55초) 누르면 그 장 고치기(구절 위치·번호·글)로, 커서는 그 절 줄 (2026-12-17 사용자 요청) */
     var lpT=0,lpX=0,lpY=0,lpEat=0;
-    function lpDown(x,y,p){clearTimeout(lpT);lpX=x;lpY=y;if(!p)return;lpT=setTimeout(function(){lpEat=Date.now();try{buzz(30)}catch(er){} bvPasteOpen(true,p.dataset.v)},550)}
+    function lpDown(x,y,p){clearTimeout(lpT);lpX=x;lpY=y;if(!p)return;lpT=setTimeout(function(){lpEat=Date.now();try{buzz(30)}catch(er){} bvEdit(p)},550)}
     cd.ontouchstart=function(e){var t=e.touches[0];lpDown(t.clientX,t.clientY,e.target.closest(".bvv"))};
     cd.ontouchmove=function(e){var t=e.touches[0];if(Math.abs(t.clientX-lpX)>10||Math.abs(t.clientY-lpY)>10)clearTimeout(lpT)};
     cd.ontouchend=cd.ontouchcancel=function(e){clearTimeout(lpT); if(Date.now()-lpEat<1500&&e.cancelable)e.preventDefault()};
@@ -22714,10 +22718,37 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     cd.onmouseup=cd.onmouseleave=function(){clearTimeout(lpT)};
     cd.oncontextmenu=function(e){if(e.target.closest(".bvv"))e.preventDefault()};
     var dbT=0,dbV="",dbMk=null;
-    cd.onclick=function(e){if(Date.now()-lpEat<800)return; var p=e.target.closest(".bvv"); if(!p)return; var sel=window.getSelection&&String(window.getSelection()); if(sel&&sel.trim())return;
+    /* ✏️ 그 자리에서 절 고치기 (2026-12-17 사용자 요청: 고칠 때도 읽기 화면과 똑같이): 절 번호·글이 그대로 고치는 칸이 됨.
+       엔터=커서 뒤 글을 다음 절 맨 앞으로 넘김(절이 나뉜 자리 고치기), 맨 앞에서 지우기=이 절 글을 앞 절 끝에 붙임, 칸 밖·완료=저장, Esc=취소 */
+    function bvEdit(p){
+      if(cd.querySelector(".bvediting"))return;
+      var t=p.querySelector(".bvt"), nb=p.querySelector(".bvnum"), v0=String(p.dataset.v), done=0;
+      p.classList.add("bvediting");
+      [t,nb].forEach(function(el){try{el.contentEditable="plaintext-only"}catch(er){el.contentEditable="true"} if(el.contentEditable!=="plaintext-only")el.contentEditable="true"; el.spellcheck=false});
+      nb.inputMode="numeric";
+      t.focus(); var r=document.createRange(); r.selectNodeContents(t); r.collapse(false); var sl=getSelection(); sl.removeAllRanges(); sl.addRange(r);
+      function vs(){var o=myChapters()[k]; return o&&o.v?o.v.map(function(x){return {v:x.v,t:String(x.t)}}):[]}
+      function idx(a,v){for(var i=0;i<a.length;i++)if(String(a[i].v)===v)return i;return -1}
+      function caret(){var s=getSelection(); if(!s.rangeCount)return t.textContent.length; var r=s.getRangeAt(0).cloneRange(), pre=document.createRange(); pre.selectNodeContents(t); pre.setEnd(r.startContainer,r.startOffset); return pre.toString().length}
+      function finish(save,fn){
+        if(done)return; done=1; var a=vs(), i=idx(a,v0), txt=t.textContent.replace(/\s+/g," ").trim(), num=nb.textContent.replace(/[^0-9]/g,"");
+        if(save&&i>=0){ if(!txt)a.splice(i,1); else {a[i].t=txt; if(num&&num!==v0&&idx(a,num)<0)a[i].v=+num||a[i].v} if(fn)fn(a,i); a.sort(function(x,y){return (+x.v)-(+y.v)}); saveMyChapter(k,a) }
+        var sc=BV.querySelector(".bvscroll"); BV._keep=sc.scrollTop; bvShow(k);
+      }
+      t.onkeydown=nb.onkeydown=function(e){
+        if(e.key==="Escape"){e.preventDefault();finish(false);return}
+        if(e.key==="Enter"&&e.target===nb){e.preventDefault();finish(true);return}
+        if(e.key==="Enter"&&e.target===t){e.preventDefault(); var c=caret(), full=t.textContent, after=full.slice(c).trim(); t.textContent=full.slice(0,c);
+          finish(true,function(a,i){ if(!after)return; if(a[i+1])a[i+1].t=(after+" "+a[i+1].t).trim(); else a.push({v:(+a[i].v)+1,t:after}) }); return}
+        if(e.key==="Backspace"&&e.target===t&&caret()===0&&!String(getSelection())){e.preventDefault(); var all=t.textContent.trim(); t.textContent="";
+          finish(true,function(a,i){ if(i>0&&all){a[i-1].t=(a[i-1].t+" "+all).trim()} }); return}
+      };
+      t.onblur=nb.onblur=function(){setTimeout(function(){var ae=document.activeElement; if(ae!==t&&ae!==nb)finish(true)},120)};
+    }
+    cd.onclick=function(e){if(cd.querySelector(".bvediting"))return; if(Date.now()-lpEat<800)return; var p=e.target.closest(".bvv"); if(!p)return; var sel=window.getSelection&&String(window.getSelection()); if(sel&&sel.trim())return;
       /* ✏️ 같은 절을 빠르게 두 번 누르면(0.35초) 첫 누름의 민트 표시를 되돌리고 그 장 고치기로 (2026-12-17 사용자 요청) */
       var now=Date.now(), v0=String(p.dataset.v);
-      if(now-dbT<350&&dbV===v0&&dbMk){dbT=0; bvMk(k,dbMk); bvPasteOpen(true,v0); return}
+      if(now-dbT<350&&dbV===v0&&dbMk){dbT=0; bvMk(k,dbMk); p.classList.toggle("bvmint",dbMk.indexOf(v0)>=0); bvEdit(p); return}
       dbT=now; dbV=v0; dbMk=bvMk(k);
       try{buzz(15)}catch(er){}
       /* 한 절만: 다른 절을 누르면 표시가 그 절로 옮겨 감 = 지금 읽는(쓰는) 자리 (2026-12-17 사용자 요청) */
@@ -22727,7 +22758,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var bsc=BV.querySelector(".bvscroll"); bsc.scrollTop=0;
     BV.querySelector(".bvfoot").hidden=false; bvFoot();
     /* 표시해 둔 절이 있으면 열 때 그 절로 (2026-12-17) */
-    var mk=cd.querySelector(".bvv.bvmint"); if(mk)requestAnimationFrame(function(){bsc.scrollTop=Math.max(0,mk.getBoundingClientRect().top-bsc.getBoundingClientRect().top+bsc.scrollTop-bsc.clientHeight*0.25); bvFoot()});
+    if(BV._keep!=null){var kp=BV._keep;BV._keep=null;requestAnimationFrame(function(){bsc.scrollTop=kp;bvFoot()})} else
+    var mk=cd.querySelector(".bvv.bvmint"); if(BV._keep==null&&mk)requestAnimationFrame(function(){bsc.scrollTop=Math.max(0,mk.getBoundingClientRect().top-bsc.getBoundingClientRect().top+bsc.scrollTop-bsc.clientHeight*0.25); bvFoot()});
   }
   /* 아래 줄: 지금 읽는 절 / 모두 몇 절, 남은 절 수 — 화면이 올라갈수록 남은 절이 줄어듦 (2026-12-16 사용자 요청) */
   function bvFoot(){
