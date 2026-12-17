@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261217ad">
+<meta name="app-build" content="b20261217ae">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6574,6 +6574,11 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .bvfsz button{height:32px;min-width:42px;padding:0 9px;border-radius:16px;border:1px solid #5A5870;color:#ECE8F6;font:inherit;font-weight:700;font-size:13px;background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.18),rgba(255,255,255,0) 55%),linear-gradient(180deg,#3E3B4C,#25232E);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 #121118,0 5px 9px rgba(0,0,0,.4)}
 .bvfsz button:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 0 0 #121118}
 .bvcard .bvh{padding-right:104px}
+/* 📖 성경 보기 책장 넘김 (2026-12-17) */
+.bvturn{position:fixed;z-index:3;pointer-events:none;perspective:1400px;overflow:visible}
+.bvpg{position:absolute;overflow:hidden;background:#0E1016;transform-origin:0 50%;backface-visibility:hidden;will-change:transform;box-shadow:6px 0 18px rgba(0,0,0,.45)}
+.bvpg .bvbody{margin-left:auto;margin-right:auto}
+.bvpgsh{position:absolute;inset:0;opacity:0;background:linear-gradient(90deg,rgba(0,0,0,.15),rgba(0,0,0,.7) 70%,rgba(255,255,255,.06));pointer-events:none}
 /* 📚 성경 목록: 책마다 카드 + 장 번호 동그라미, 찾기 칸 (2026-12-17 사용자 요청) */
 .bview.bvlmode .bvprev,.bview.bvlmode .bvnext,.bview.bvlmode .bvfm,.bview.bvlmode .bvfp,.bview.bvlmode .bvmore{display:none}
 .bview.bvlmode .bvttl{font-size:17px}
@@ -22905,7 +22910,36 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   /* 장을 보다가 ✕·두 손가락 오므리기·Esc → 성경 목록으로, 목록에서 한 번 더 → 창 닫기 (2026-12-17 사용자 요청) */
   function bvBack(){if(!BV)return; if(!BV.querySelector(".bvlist").hidden)closeBibleView(); else bvList()}
   window.bvBack=bvBack;
-  function bvStep(d){var ks=bvKeys(),i=ks.indexOf(BV.dataset.key)+d; if(i>=0&&i<ks.length)bvShow(ks[i])}
+  function bvStep(d){var ks=bvKeys(),i=ks.indexOf(BV.dataset.key)+d; if(i>=0&&i<ks.length)bvTurn(d,function(){bvShow(ks[i])})}
+  /* 📖 장 넘길 때 책장이 넘어가는 장면 (2026-12-17 사용자 요청): 다음 장=지금 장이 왼쪽 끝을 축으로 넘어가며 새 장이 드러남, 앞 장=앞 장이 왼쪽에서 넘어와 덮음 */
+  function bvSnap(sc){
+    var r=sc.getBoundingClientRect(), w=document.createElement("div"); w.className="bvpg";
+    w.style.cssText="left:0;top:0;width:"+r.width+"px;height:"+r.height+"px";
+    var b=sc.querySelector(".bvbody").cloneNode(true); b.style.marginTop=(-sc.scrollTop)+"px"; w.appendChild(b);
+    var sh=document.createElement("i"); sh.className="bvpgsh"; w.appendChild(sh); return w;
+  }
+  function bvTurn(d,show){
+    var sc=BV.querySelector(".bvscroll"), body=BV.querySelector(".bvbody");
+    if(body.hidden||!sc||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)||!document.body.animate){show();return}
+    var old=BV.querySelector(".bvturn"); if(old)old.remove();
+    var r=sc.getBoundingClientRect(), ov=document.createElement("div"); ov.className="bvturn";
+    ov.style.cssText="left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px";
+    var pOld=bvSnap(sc); ov.appendChild(pOld); BV.appendChild(ov);
+    show();
+    var T=560, ease="cubic-bezier(.45,.05,.3,1)";
+    function done(){ov.remove()}
+    if(d>0){
+      pOld.animate([{transform:"rotateY(0deg)"},{transform:"rotateY(-100deg)"}],{duration:T,easing:ease,fill:"forwards"}).onfinish=done;
+      pOld.querySelector(".bvpgsh").animate([{opacity:0},{opacity:.75}],{duration:T,easing:ease,fill:"forwards"});
+      body.animate([{filter:"brightness(.55)"},{filter:"brightness(1)"}],{duration:T,easing:ease});
+    }else{
+      var pNew=bvSnap(sc); ov.appendChild(pNew);
+      pNew.animate([{transform:"rotateY(-100deg)"},{transform:"rotateY(0deg)"}],{duration:T,easing:ease,fill:"forwards"}).onfinish=done;
+      pNew.querySelector(".bvpgsh").animate([{opacity:.75},{opacity:0}],{duration:T,easing:ease,fill:"forwards"});
+      pOld.querySelector(".bvpgsh").animate([{opacity:0},{opacity:.6}],{duration:T,easing:ease,fill:"forwards"});
+    }
+    setTimeout(done,T+200);
+  }
   function openBibleView(){
     if(!BV){
       BV=document.createElement("div"); BV.className="bview"; BV.setAttribute("role","dialog"); BV.hidden=true;
