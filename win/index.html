@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="app-build" content="win-20261217d">
+<meta name="app-build" content="win-20261218a">
 <script>
 /* 새 버전 확인: 예전 파일을 쓰고 있으면 한 번 새로고침 */
 (function(){try{
@@ -353,6 +353,11 @@ html,body{overflow-x:hidden;max-width:100%}
 .allbig .k{font-size:17px;font-weight:700;color:#8A6A2A;letter-spacing:-.01em}
 .allbig b{font-size:46px;line-height:1;font-weight:800;color:#B8862B;letter-spacing:-.02em;white-space:nowrap}
 .allbig b small{font-size:17px;font-weight:700;color:#8A6A2A;margin-left:4px}
+/* 🙏 기도문 팝업·⚙️ 기도문 칸 (2026-12-18) */
+.praytx{max-height:56vh;overflow-y:auto;overscroll-behavior:contain;text-align:left;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;font-size:15.5px;line-height:1.8;color:var(--ink);background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px 12px;margin:12px 0 16px}
+#popc{max-height:88vh;overflow-y:auto}
+.set label.prl{display:block;text-align:left}
+.set .prl textarea{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:10px 12px;font:inherit;font-size:16px;line-height:1.6;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;resize:vertical;user-select:text;-webkit-user-select:text}
 </style>
 </head>
 <body>
@@ -404,8 +409,11 @@ html,body{overflow-x:hidden;max-width:100%}
 <script>
 (function(){
 var KEY="win-notes-v1";
-var S={wins:[],goal:{d:3,w:7,m:20},name:"혜진",badges:{}};
-try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o){S.wins=o.wins||[];S.goal=Object.assign(S.goal,o.goal||{});S.name=o.name||S.name;S.badges=o.badges||{}}}catch(e){}
+/* 남편이 쓴 기도문 (기본값). ⚙️에서 고치면 이 기기의 S.pray가 쓰임, null=기본값, 빈 글=안 나옴 */
+var PRAY="아내에게 성령님께서 그 입술과 말과 마음을 주장해 주시고 마음껏 능력을 펼쳐 주소서\n\n빛이신 예수여\n\n아내 이혜진 안에 있는 모든 어둠을 몰아내소서\n\n빛이 가득 발하게 하소서.\n\n성경 말씀이 온전히 믿어지도록\n아내에게 믿음의 은사를,\n믿음의 영을 부어 주소서.\n\n어제처럼 오늘도 주님이\n아내를 도우시는 손길을 기대하고\n미리 감사를 올려 드립니다.\n\n아내와 함께 하시는 성령님\n아내가 센터에 들어가는 그 순간부터\n그곳이 하나님 임재가 가득하게\n하소서.\n\n그곳에 있는 악하고 어두운 영들은 다 사라질지어다.\n\n아내가 전화할 때에\n쟁반 위에 구슬이 자유자재로\n굴러가듯 아내의 말이 고객에게\n그렇게 흘러가게 하소서.\n\n고객이 듣는데 불편함이 없도록\n성령님께서 아내 마음을 주장하소서.\n\n지극정성을 다해 전달하게 하사\n듣는 고객으로 하여금\n영혼에 감동 감화가 있게 하소서.\n\n보험을 파는 건 표면적인 것이나\n한 영혼의 어려움을 미리 대비하도록\n도움을 주는 일이므로 보람과 기쁨이\n있게 하소서.\n\n성령님\n듣는 분이 잘 흡수하며 듣는지\n딴청을 하며 듣는지\n무슨 돌발질문을 던지려고 하는지\n실시간 예측되게 하소서.\n\n가장 지혜로운 말로 물 흐르듯\n진행되게 인도하소서.\n\n아내도 은혜를 간절히 찾는 자가\n되게 하소서.\n\n팀장님이 전화하는 것을 들으며\n아주아주 섬세한 것까지 다\n간파하여 그것을 아내가 자유자재로\n활용하는 지혜를 주소서.\n\n팀장님을 예수 이름으로 축복합니다.\n그에게 더 지혜로운 방법이 생기게 하시고\n실적의 기쁨이 가득하게 하시고\n그의 영혼이 잘 되게 하옵소서.\n그의 가정이 대낮보다 밝은 가정\n되게 하소서.\n\n팀장 옆자리에 앉히고\n배우도록 역사하시는 주님의 은혜를\n간직하고 감사 고백 드립니다.\n\n아내가 번 돈으로 하나님 나라에\n또 귀하게 쓰면서 복되게 사는 영혼이\n되게 하소서.\n\n빛이요 길이요 진리요 생명이신\n나의 예수 그리스도의 이름으로 기도 했습니다.\n아멘";
+function prayText(){return(S.pray==null?PRAY:S.pray).trim()}
+var S={wins:[],goal:{d:3,w:7,m:20},name:"혜진",badges:{},pray:null};
+try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o){S.wins=o.wins||[];S.goal=Object.assign(S.goal,o.goal||{});S.name=o.name||S.name;S.badges=o.badges||{};S.pray=typeof o.pray==="string"?o.pray:null}}catch(e){}
 /* 목표 바꿈: 한 주 15→7건, 한 달 60→20건 (2026-12-10 사용자 요청) — 한 번만 */
 try{if(!localStorage.getItem("win-goal-mig1")){if(S.goal.w===15)S.goal.w=7;if(S.goal.m===60)S.goal.m=20;localStorage.setItem("win-goal-mig1","1");localStorage.setItem(KEY,JSON.stringify(S))}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -518,6 +526,12 @@ function verseFlash(){var v=document.querySelector(".topverse");if(!v)return;
   v.classList.remove("vflash");void v.offsetWidth;v.classList.add("vflash");
   setTimeout(function(){buzz([120,120,120,120,300])},350);
   setTimeout(function(){v.classList.remove("vflash")},2300)}
+/* 🙏 가입을 하나 더할 때마다 기도문 팝업 (2026-12-18 사용자 요청): 말씀이 깜빡이고 난 뒤(2.4초), 배지·목표 축하 창이나 적는 칸이 열려 있으면 닫힌 다음에. 기도문은 PRAY, ⚙️에서 고칠 수 있음(S.pray, 이 기기) */
+var pyT;
+function prayLater(){clearTimeout(pyT);if(prayText())pyT=setTimeout(prayTry,2400)}
+function prayTry(){clearTimeout(pyT);if(!prayText())return;var a=document.activeElement;if(!$("pop").hidden||(a&&/INPUT|TEXTAREA/.test(a.tagName))){pyT=setTimeout(prayTry,400);return}
+  $("popc").innerHTML='<div class="em">🙏</div><h3>함께 드리는 기도</h3><div class="praytx">'+esc(prayText())+'</div><button data-x="1">아멘</button>';
+  $("pop").dataset.k="pray";$("pop").hidden=false;$("popc").querySelector(".praytx").scrollTop=0}
 /* 더하기 */
 function addWin(t){
   var before=S.wins.length,m0=byDay();
@@ -530,7 +544,9 @@ function addWin(t){
   var el=$("ring");el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump");
   if(b)showPop(b[1],"배지를 받았어요!","지금까지 "+S.wins.length+"건 성공! '"+b[2]+"' 배지예요. 정말 자랑스러워요 💛");
   else if(wasGoal)showPop("🎯","오늘 목표 달성!","오늘 "+n+"건 성공! 목표를 이뤘어요. 오늘 하루 정말 수고했어요 👏");
-  else toast(n+"건째! "+CHEER[Math.floor(Math.random()*CHEER.length)]);
+  prayLater();
+  if(b||wasGoal)return;
+  toast(n+"건째! "+CHEER[Math.floor(Math.random()*CHEER.length)]);
 }
 $("addBtn").addEventListener("click",function(){addWin(Date.now())});
 $("undoBtn").addEventListener("click",function(){
@@ -559,7 +575,7 @@ $("view").addEventListener("input",function(e){var i=e.target;if(!i.dataset.id)r
 /* 알림 */
 var tT;function toast(s){var t=$("toast");t.textContent=s;t.classList.add("on");clearTimeout(tT);tT=setTimeout(function(){t.classList.remove("on")},2200)}
 function showPop(em,h,p){$("popc").innerHTML='<div class="em">'+em+'</div><h3>'+esc(h)+'</h3><p>'+esc(p)+'</p><button data-x="1">고마워요!</button>';$("pop").hidden=false}
-$("pop").addEventListener("click",function(e){if(e.target===$("pop")||e.target.dataset.x)$("pop").hidden=true});
+$("pop").addEventListener("click",function(e){if((e.target===$("pop")&&$("pop").dataset.k!=="pray")||e.target.dataset.x){$("pop").hidden=true;$("pop").dataset.k=""}});
 
 /* 설정 */
 $("setBtn").addEventListener("click",function(){
@@ -568,12 +584,13 @@ $("setBtn").addEventListener("click",function(){
    '<label>하루 목표<input id="gD" type="number" min="1" inputmode="numeric" value="'+S.goal.d+'"></label>'+
    '<label>한 주 목표<input id="gW" type="number" min="1" inputmode="numeric" value="'+S.goal.w+'"></label>'+
    '<label>한 달 목표<input id="gM" type="number" min="1" inputmode="numeric" value="'+S.goal.m+'"></label>'+
+   '<label class="prl">🙏 가입 성공 때마다 나올 기도문<textarea id="gP" rows="6" placeholder="기도문을 붙여 넣어 주세요"></textarea></label>'+
    '<div class="row2"><button id="bkOut">📤 백업 저장</button><button id="bkIn">📥 백업 불러오기</button></div>'+
    '<button class="close" id="gSave">저장</button></div>';
-  $("pop").hidden=false;
-  $("gSave").onclick=function(){S.name=$("gN").value.trim()||"나";["d","w","m"].forEach(function(k){var v=parseInt($("g"+k.toUpperCase()).value,10);if(v>0)S.goal[k]=v});save();$("pop").hidden=true;render();toast("저장했어요")};
+  $("gP").value=prayText();$("pop").hidden=false;
+  $("gSave").onclick=function(){S.name=$("gN").value.trim()||"나";var pv=$("gP").value.replace(/\r/g,"").trim();S.pray=pv===PRAY?null:pv;["d","w","m"].forEach(function(k){var v=parseInt($("g"+k.toUpperCase()).value,10);if(v>0)S.goal[k]=v});save();$("pop").hidden=true;render();toast("저장했어요")};
   $("bkOut").onclick=function(){var b=new Blob([JSON.stringify(S)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="성공노트-"+dk(new Date())+".json";a.click()};
-  $("bkIn").onclick=function(){var f=document.createElement("input");f.type="file";f.accept=".json,application/json";f.onchange=function(){var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!Array.isArray(o.wins))throw 0;var ids={};S.wins.forEach(function(w){ids[w.id]=1});o.wins.forEach(function(w){if(!ids[w.id])S.wins.push(w)});save();$("pop").hidden=true;render();toast("불러왔어요")}catch(e){toast("파일을 읽지 못했어요")}};r.readAsText(f.files[0])};f.click()};
+  $("bkIn").onclick=function(){var f=document.createElement("input");f.type="file";f.accept=".json,application/json";f.onchange=function(){var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!Array.isArray(o.wins))throw 0;var ids={};S.wins.forEach(function(w){ids[w.id]=1});o.wins.forEach(function(w){if(!ids[w.id])S.wins.push(w)});if(S.pray==null&&typeof o.pray==="string")S.pray=o.pray;save();$("pop").hidden=true;render();toast("불러왔어요")}catch(e){toast("파일을 읽지 못했어요")}};r.readAsText(f.files[0])};f.click()};
 });
 
 /* 꽃가루 */
