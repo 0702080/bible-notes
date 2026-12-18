@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261219f">
+<meta name="app-build" content="b20261219g">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6370,6 +6370,7 @@ body .prd .prdedb .prdedok{font-weight:700}
 /* 🔢 한 마디·짧은 말씀·은혜·장면 카드 절 번호 칸 (2026-12-03 사용자 요청: 말씀 카드처럼) */
 .saylines.lnvgut .saylt{position:relative}
 .saylines .lnvn{position:absolute;top:8px;text-align:left;color:rgba(235,228,214,.42);font-weight:400;white-space:nowrap;pointer-events:none;user-select:none}
+.saylines:not(.sayvplain)>.sayln.saypgend{border-bottom:1px dashed color-mix(in srgb,var(--sc) 18%,transparent)}   /* 쪽 마지막 줄 밑 점선 (2026-12-19) */
 .saylines.sayvplain{border:0!important;background:none!important;margin:2px 0 6px!important;padding:0!important}
 .saylines.sayvplain .sayln{background:none!important;border-top:0!important;box-shadow:none!important}
 .saylines.sayvplain .saylt{padding-left:6px}
@@ -20255,7 +20256,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   function sayPage(box){
     var c=box.closest(".saycard"); if(!c||!box.isConnected)return; var id=c.dataset.id;
     if(sayQ&&!box.querySelector("mark.srmhit"))srmMarkIn(box,sayQ.split(/\s+/));   // 🔍 찾은 낱말 노란 배경으로 부드럽게 깜빡 (2026-11-14 사용자 요청)
-    var rows=[].slice.call(box.children); rows.forEach(function(r){r.style.display=""; r.style.borderTop=""}); box.style.minHeight="";
+    var rows=[].slice.call(box.children); rows.forEach(function(r){r.style.display=""; r.style.borderTop=""; r.classList.remove("saypgend")}); box.style.minHeight="";
     // 쪽 높이 = 찾기 칸 아래부터 화면 아래까지에 카드 전체(머리·쪽 단추·아래 줄)가 다 들어가게 (2026-11-14 사용자 요청: 찾기 칸이 보이면 아래가 잘리고, 아래가 보이면 찾기 칸이 잘림)
     var vh=window.visualViewport?visualViewport.height:innerHeight, bar=say&&say.querySelector(".dlbar"), sr=say&&say.querySelector(".saysearch");
     var srw=sr&&(sr.closest(".saysrow")||sr), top=(bar?bar.getBoundingClientRect().bottom:60)+(srw&&srw.offsetHeight?srw.offsetHeight+12:0)+10;
@@ -20271,7 +20272,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(id===sayFocusId&&!sayQ&&!sayEdit&&!c.classList.contains("sayfolded")&&!c.classList.contains("sayfocused")){var fl=c.parentNode; fl.classList.add("sayfocus"); say.classList.add("sayfocusing"); c.classList.add("sayfocused"); var bx0=say.querySelector(".dlbody"); if(bx0)bx0.scrollTop=0; requestAnimationFrame(function(){if(box.isConnected)sayPage(box)})}
     var cur=Math.max(0,Math.min(sayPg[id]||0,tot-1)); sayPg[id]=cur;
     rows.forEach(function(r,i){var k=0; while(k+1<P.length&&P[k+1]<=i)k++; r.style.display=k===cur?"":"none"; r.style.borderTop=i===P[cur]&&i>0?"none":""});
-    box.style.minHeight=Math.max(H,Math.max.apply(null,PH)+8)+"px";   // 쪽마다 칸 높이를 같게, 화면 아래까지 꽉 채움 → 쪽 단추가 제자리 (2026-11-14)
+    box.style.minHeight=Math.max(H,Math.max.apply(null,PH)+8)+"px"; var le=rows[(cur+1<tot?P[cur+1]:rows.length)-1]; if(le&&box.getBoundingClientRect().bottom-le.getBoundingClientRect().bottom>12)le.classList.add("saypgend");   // 쪽 마지막 줄 밑에도 점선 (2026-12-19 사용자 요청)
+    // 쪽마다 칸 높이를 같게, 화면 아래까지 꽉 채움 → 쪽 단추가 제자리 (2026-11-14)
     if(!pg){pg=document.createElement("div"); pg.className="saypgno"; box.parentNode.insertBefore(pg,box.nextSibling)}
     giveBack();
     pg.innerHTML='<span class="saypgmid"><button type="button" class="srmpgb" data-d="-1" aria-label="앞 쪽"'+(cur<1?" disabled":"")+'>'+(cur>0?"◀ "+cur:"◀")+'</button><span class="srmpgt">'+(cur+1)+' / '+tot+'</span><button type="button" class="srmpgb" data-d="1" aria-label="다음 쪽"'+(cur>=tot-1?" disabled":"")+'>'+(cur<tot-1?(cur+2)+" ▶":"▶")+'</button></span>';
