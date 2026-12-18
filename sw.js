@@ -3,12 +3,12 @@
      새 버전이면 화면 안의 버전 확인이 받아 둔 것을 바꾼 뒤 한 번 새로고침함
    - 아이콘·글꼴 같은 파일은 받아 둔 것을 먼저 쓰고 뒤에서 새로 받아 둠
    - 로그인·동기화(Supabase)와 다른 사이트 요청은 건드리지 않음 */
-var CACHE = "bible-notes-v8";   // 이름을 바꾸면 받아 둔 것을 모두 새로 받음 — 데이터를 아끼려고 그대로 둠
+var CACHE = "bible-notes-v9";   // 이름을 바꾸면 받아 둔 것을 모두 새로 받음 — 데이터를 아끼려고 그대로 둠
 var CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./tongdok/", "./tongdok2/"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
-    return Promise.all(CORE.map(function (u) { return c.add(u).catch(function () {}); }));
+    return Promise.all(CORE.map(function (u) { return c.add(new Request(u, { cache: "no-cache" })).catch(function () {}); }));
   }).then(function () { return self.skipWaiting(); }));
 });
 
@@ -21,6 +21,9 @@ self.addEventListener("activate", function (e) {
 function isFont(u) { return /fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|noonnu|cafe24|quickslide/.test(u.host + u.pathname); }
 // 데이터 아끼기 (2026-12-16 사용자 요청): 휴대폰 데이터(셀룰러)거나 데이터 절약 모드면 받아 둔 것만 쓰고 새로 받지 않음 — 와이파이에서 새로 받음
 function cell() { var c = self.navigator && self.navigator.connection; return !!(c && (c.saveData || c.type === "cellular")); }
+
+// 화면은 주소 뒤 ?…(from=notes, v=, bible=…)를 뗀 이름 하나로만 받아 둠 — 예전엔 ?from=notes로 받은 예전 화면이 따로 남아 새 버전 대신 계속 나왔음 (2026-12-18)
+function pageKey(u) { return u.origin + u.pathname; }
 
 self.addEventListener("fetch", function (e) {
   var r = e.request; if (r.method !== "GET") return;
@@ -35,11 +38,11 @@ self.addEventListener("fetch", function (e) {
       return fresh.then(function (res) {
         if (!res || !res.ok) return res;
         var cp = res.clone();
-        return caches.open(CACHE).then(function (c) { return c.put(r.mode === "navigate" ? r.url : r, cp); }).then(function () { return res; }, function () { return res; });
+        return caches.open(CACHE).then(function (c) { return c.put(pageKey(u), cp); }).then(function () { return res; }, function () { return res; });
       });
     };
     if (r.mode === "navigate") {   // 화면 열기: 받아 둔 것 먼저, 없으면 인터넷
-      e.respondWith(caches.match(r.url, { ignoreSearch: true }).then(function (m) {
+      e.respondWith(caches.match(pageKey(u)).then(function (m) {
         if (m && cell() && !/[?&]v=/.test(u.search) && !/\/win\//.test(u.pathname)) return m;   // 휴대폰 데이터면 뒤에서 새로 받지도 않음 — 단 새 버전 주소(?v=)로 열면 새로 받음 (2026-12-17)
         if (m && (/[?&]v=/.test(u.search) || /\/win\//.test(u.pathname))) return fetchSave().catch(function () { return m; });
         var saved = fetchSave();
@@ -50,7 +53,7 @@ self.addEventListener("fetch", function (e) {
     }
     // 새 버전 확인 요청: 인터넷 먼저, 안 되면 받아 둔 것
     e.respondWith(fetchSave().catch(function () {
-      return caches.match(r, { ignoreSearch: true }).then(function (m) { return m || caches.match("./index.html"); });
+      return caches.match(pageKey(u)).then(function (m) { return m || caches.match("./index.html"); });
     }));
     return;
   }

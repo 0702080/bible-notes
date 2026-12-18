@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>성경 통독표</title>
-<meta name="app-build" content="td-20261218b">
+<meta name="app-build" content="td-20261218c">
 <script>
 /* 새 버전 확인: 브라우저가 예전 파일(최대 10분)을 쓰고 있으면 새 파일을 받아 한 번 새로고침 (2026-10-24, 고친 것이 바로 보이게) */
 (function(){try{
@@ -1284,7 +1284,7 @@ function cmOpen(idx){
     box.querySelector(".cmdel").hidden=!ta.value.trim(); var w=document.getElementById("cmWhen"); if(w&&ta.value.trim())w.textContent=bmDate(Date.now())+' 적음'});
   box.querySelector(".cmx").addEventListener("click",cmClose);
   /* 📖 말씀 보기: 노트의 성경 보기에서 이 장을 바로 펼침, ✕를 누르면 이 자리로 돌아옴 — 내 통독표에서만 (2026-12-18 사용자 요청) */
-  var go=box.querySelector(".cmgo"); if(go)go.addEventListener("click",function(){cmClose(); location.href="../?bible="+bi+"-"+c});
+  var go=box.querySelector(".cmgo"); if(go)go.addEventListener("click",function(){cmClose(); goBible(idx)});
   box.querySelector(".cmok").addEventListener("click",cmClose);
   var del=box.querySelector(".cmdel"), dT=0;
   del.addEventListener("click",function(){if(!del.classList.contains("arm")){del.classList.add("arm");del.textContent="한 번 더 누르면 지워요";clearTimeout(dT);dT=setTimeout(function(){del.classList.remove("arm");del.textContent="지우기"},3000);return}
@@ -1295,6 +1295,7 @@ function cmOpen(idx){
     this.textContent=me[idx]?'체크 풀기':(pMode?'✓ 썼어요':'✓ 읽었어요')});
   cmVV(); if(!(x&&x.t))setTimeout(function(){try{ta.focus()}catch(e){}},60);
 }
+function goBible(idx){var b=bookOf(idx); location.href="../?bible="+b+"-"+(idx-OFF[b]+1)}
 function cmClose(){var box=document.getElementById("cmSheet"); if(!box||box.hidden)return;
   var a=document.activeElement; if(a&&a.blur)a.blur();
   box.hidden=true; document.body.classList.remove("cmopen"); var idx=cmCur; cmCur=-1; if(idx>=0)repaintBook(bookOf(idx))}
@@ -2257,8 +2258,14 @@ document.addEventListener("click",function(ev){
     paint(c); buzzz(25);
   }
   var H=null;   /* ✍️ 꾹 누른 채 기다리는 중 — 다른 칸으로 끌면 칠하기, 그대로 떼면 그 장 메모 (2026-12-17) */
-  function arm(c,x,y){cancelArm(); P={c:c,x:x,y:y,t:setTimeout(function(){if(!P)return;var c0=P.c;P=null;H={c:c0};c0.classList.add("lphold");buzzz(20)},350)}}
-  function unhold(){if(H){H.c.classList.remove("lphold");H=null}}
+  function arm(c,x,y){cancelArm(); P={c:c,x:x,y:y,t:setTimeout(function(){if(!P)return;var c0=P.c;P=null;H={c:c0};c0.classList.add("lphold");buzzz(20);if(TD2)holdGo(H)},350)}}
+  /* 📖 계속 누르고 있으면(모두 1초쯤) 메모 창 없이 바로 성경 보기의 그 장으로 — 그 전에 떼면 메모 (2026-12-18 사용자 요청) */
+  function holdGo(h){
+    var r=h.c.getBoundingClientRect(), b=document.createElement("div"); b.className="lptip"; b.innerHTML="<i></i><span>떼면 ✍️ 메모 · 계속 누르면 📖 말씀</span>"; document.body.appendChild(b);
+    b.style.left=Math.max(8,Math.min(innerWidth-b.offsetWidth-8,r.left+r.width/2-b.offsetWidth/2))+"px"; b.style.top=(r.top>120?r.top-b.offsetHeight-14:r.bottom+14)+"px";
+    h.tip=b; h.t=setTimeout(function(){if(H!==h)return; var i=+h.c.dataset.i; unhold(); eat=true; setTimeout(function(){eat=false},900); buzzz([25,40,25]); goBible(i)},650);
+  }
+  function unhold(){if(H){clearTimeout(H.t);if(H.tip)H.tip.remove();H.c.classList.remove("lphold");H=null}}
   function cancelArm(){if(P){clearTimeout(P.t);P=null}}
   function move(x,y){
     if(P){var dx=Math.abs(x-P.x),dy=Math.abs(y-P.y);
@@ -2877,6 +2884,9 @@ body .bk-h button.bk-pin[aria-pressed]{width:21.6px!important;height:21.6px!impo
 
 /* ✍️ 장 메모 (2026-12-17) */
 .chip .cm{position:absolute;left:50%;bottom:9%;width:30%;height:3px;margin-left:-15%;border-radius:2px;background:#E0A93A;box-shadow:0 0 3px rgba(224,169,58,.7);z-index:2;pointer-events:none}
+.lptip{position:fixed;z-index:9000;pointer-events:none;overflow:hidden;white-space:nowrap;padding:9px 14px;border-radius:999px;font-size:13.5px;font-weight:700;color:#F4E8D0;background:#2E241A;border:1px solid #8A6A28;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.lptip span{position:relative}.lptip i{position:absolute;inset:0;background:rgba(224,176,74,.42);transform-origin:left;animation:lptipfill .65s linear both}
+@keyframes lptipfill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .chip.lphold::before{transform:translate(-50%,-50%) scale(1.18);box-shadow:0 0 0 3px #E0B04A,0 0 12px rgba(224,176,74,.7)!important;transition:transform .15s}
 .cmlist{margin:14px 12px 4px;padding:12px 12px 8px;border-radius:14px;background:rgba(40,30,20,.55);border:1px solid rgba(255,226,180,.16)}
 .cmlist-h{font-size:14.5px;font-weight:700;color:#F4E8D0;margin-bottom:6px}
