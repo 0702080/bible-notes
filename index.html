@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261219c">
+<meta name="app-build" content="b20261219d">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -22922,13 +22922,31 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       var c=bvFocus(vs); g._y=Math.max(c-56,Math.min(c+56,g._y));   // 빨리 굴려도 화면 가운데에서 멀어지지 않게
       if(Math.abs(g._to-g._y)<.3){g._y=g._to;g._r=0;put();return} put(); g._r=requestAnimationFrame(f)});
   }
+  /* 🔔 시선 줄이 다음 글줄로 넘어갈 때마다 아이폰 시간 다이얼처럼 맑은 '틱' (2026-12-19 사용자 요청) — 이 장에 손을 댄 뒤부터만, 열 때 저절로 굴러가는 것은 조용히. 소리는 미리 만들어 둔 0.06초짜리 하나 */
+  var tkC=null, tkB=null, tkT=0, tkI=0;
+  function bvTickOn(){   // 손을 댈 때: 소리 준비(한동안 안 쓰면 쉬게 해 배터리를 아낌)
+    if(!BV||BV.hidden||!BV.classList.contains("bvchap"))return; BV._tkV=bvSc();
+    try{
+      if(!tkC){var AC=window.AudioContext||window.webkitAudioContext; if(!AC)return; tkC=new AC({latencyHint:"interactive"});
+        var sr=tkC.sampleRate, n=Math.floor(sr*.06), b=tkC.createBuffer(1,n,sr), d=b.getChannelData(0);
+        for(var i=0;i<n;i++){var t=i/sr, a=Math.min(1,t/.0006)*Math.min(1,(n-i)/(sr*.004)); d[i]=a*.34*(Math.sin(6.28319*2350*t)*Math.exp(-t/.011)+.5*Math.sin(6.28319*4700*t)*Math.exp(-t/.006)+.22*Math.sin(6.28319*7900*t)*Math.exp(-t/.0025))}
+        tkB=b}
+      if(tkC.state!=="running")tkC.resume().catch(function(){}); bvTickRest();
+    }catch(e){}
+  }
+  function bvTickRest(){clearTimeout(tkI); tkI=setTimeout(function(){try{if(tkC&&tkC.state==="running")tkC.suspend()}catch(e){}},15000)}
+  function bvTick(vs,l){
+    var i=bvLines(vs).indexOf(l), p=vs._tk; vs._tk=i; if(p==null||p===i||BV._tkV!==vs||document.hidden||!tkC||!tkB||tkC.state!=="running")return;
+    var now=performance.now(); if(now-tkT<32)return; tkT=now;   // 휙 굴려도 뭉개지지 않게
+    try{var s=tkC.createBufferSource(); s.buffer=tkB; s.connect(tkC.destination); s.start()}catch(e){} bvTickRest();
+  }
   function bvGuide(){
     var cd=BV&&BV.querySelector(".bvbody:not([hidden]) .bvcard"); if(!cd)return; var g=cd.querySelector(".bvguide");
     var vs=cd.querySelector(".bvvs"); if(!vs)return;
     if(!g){g=document.createElement("div");g.className="bvguide";vs.appendChild(g)}
     var on=BV.classList.contains("bvchap")&&vs&&!!cd.querySelector(".bvv.bvmint")&&!cd.querySelector(".bvediting");
     if(vs){var ll=bvLines(vs), ly=ll.length?ll[ll.length-1].y:0, pb=Math.ceil(ly?bvFocSt(vs,ly)+vs.clientHeight-ly:vs.clientHeight*0.5);if(vs._pb!==pb){vs._pb=pb;vs.style.paddingBottom=pb+"px"}} g.hidden=!on; if(on){var bt=vs.querySelector(".bvmint .bvt"); if(bt)g.style.left=Math.max(4,Math.round(bt.getBoundingClientRect().left-vs.getBoundingClientRect().left))+"px";   /* 절 번호 칸에는 줄을 긋지 않음 (2026-12-19) */
-      var nl=bvNear(vs);bvGuideTo(g,vs,nl?nl.y:vs.scrollTop+vs.clientHeight*0.5)} else g._y=null;
+      var nl=bvNear(vs); if(nl)bvTick(vs,nl);bvGuideTo(g,vs,nl?nl.y:vs.scrollTop+vs.clientHeight*0.5)} else g._y=null;
   }
   /* ✍️ 장을 끝 절까지 다 쓰면 내 통독표(tongdok2)의 필사에 그 장을 체크 (2026-12-18 사용자 요청)
      필사 진도(pilsa)는 직접 고치지 않고 "bible-tongdok2-bvq" [[장 번호(0~1188), 시각]]에 적어 두면 통독표가 열릴 때 받아 넣음(bvqApply) — 새해 전환·다른 기기 맞춤과 안 부딪치게.
@@ -23269,6 +23287,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       var ft=document.createElement("div"); ft.className="bvfoot"; ft.hidden=true; ft.innerHTML='<span class="bvleft"></span><span class="bvpos"></span><button type="button" class="bvpil" hidden></button>'; ft.querySelector(".bvpil").onclick=function(e){e.stopPropagation();bvPilTap()}; BV.appendChild(ft);
       BV.addEventListener("scroll",function(e){if(!e.target.classList||!(e.target.classList.contains("bvvs")||e.target.classList.contains("bvscroll")))return; if(!BV._fq){BV._fq=1;requestAnimationFrame(function(){BV._fq=0;bvAuto();bvFoot()})} bvSettle()},{passive:true,capture:true});
       BV.addEventListener("wheel",function(){cancelAnimationFrame(BV._glR)},{passive:true,capture:true});
+      ["touchstart","touchend","wheel","mousedown","keydown"].forEach(function(t){BV.addEventListener(t,bvTickOn,{passive:true,capture:true})});
       BV.addEventListener("touchstart",function(){BV._tch=1;clearTimeout(BV._tapT);cancelAnimationFrame(BV._glR)},{passive:true,capture:true});
       ["touchend","touchcancel"].forEach(function(t){BV.addEventListener(t,function(e){BV._tch=e.touches.length;if(!BV._tch)bvSettle()},{passive:true,capture:true})});
       bvPinch();
