@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261219h">
+<meta name="app-build" content="b20261219i">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -16852,7 +16852,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
             var ng=icv.querySelector('.icp[data-id="'+d.id+'"] .icckg'); if(ng&&ng.animate)ng.animate([{transform:"translateX("+(dir>0?60:-60)+"%)",opacity:0},{transform:"none",opacity:1}],{duration:240,easing:"cubic-bezier(.2,.8,.3,1)"})},150)}
         icv.addEventListener("touchend",end,{passive:true}); icv.addEventListener("touchcancel",end,{passive:true});
       })();
-      function icFoldList(id){icOpen={}; buzz(10); icDraw();
+      function icFoldList(id){icOpen={}; buzz(10); slideSound(false,1); icDraw();
         var nc=icv.querySelector('.icp[data-id="'+id+'"]'), bd=icv.querySelector(".icbody"); if(nc&&bd){var r=nc.getBoundingClientRect(), br=bd.getBoundingClientRect(); if(r.top<br.top+8||r.bottom>br.bottom-8)bd.scrollTop+=r.top-br.top-Math.max(40,(br.height-r.height)/2)}}
       icv.addEventListener("click",function(e){
         if(e.target.closest(".ictrashh")){e.stopPropagation(); icTrashOpen=!icTrashOpen; icDraw(); return}
@@ -16879,7 +16879,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
           if(window.getSelection&&String(window.getSelection()).length)return;   // 글을 고르는 중이면 그대로
           var was=!!icOpen[id], y0=c.getBoundingClientRect().top;
           if(was&&!chev)return;   // 펼친 카드는 한 번 눌러도 안 접힘 — 두 손가락 오므리기나 ⌃ 단추로 접음 (2026-12-03 사용자 요청)
-          var prev=Object.keys(icOpen);
+          var prev=Object.keys(icOpen); slideSound(!was,1);   // 🔉 쉭 (2026-12-19 사용자 요청)
           icOpen={}; if(!was)icOpen[id]=1;   // 한 번에 하나만 펼침 — 다른 기도를 열면 앞의 것은 접힘 (2026-11-20 사용자 요청)
           if(!icSwapCards(prev.concat([id])))icDraw();   // 바뀐 카드만 다시 그림 — 130개 전체를 다시 그려 느리던 것 (2026-12-12)
           var nc=icv.querySelector('.icp[data-id="'+id+'"]'), bd=icv.querySelector(".icbody"); if(nc&&bd){var dy=nc.getBoundingClientRect().top-y0; if(Math.abs(dy)>0.5)bd.scrollTop+=dy}   // 누른 카드는 화면 같은 자리에
@@ -19992,10 +19992,20 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     for(i=0;i<n;i++)d[i]*=.42/(pk||1);
     return b;
   }
-  function slideSound(open){
+  function whipBuf(ac,open){   // '쉭' — 🙏 기도 카드용: 짧고 빠르게 바람 가르는 소리(펼침 0.24초 올라감·접음 0.2초 내려감, 떨림 없음)
+    var sr=ac.sampleRate, D=open?.24:.2, n=Math.floor(sr*D), b=ac.createBuffer(1,n,sr), d=b.getChannelData(0), l=0, bp=0, l2=0, b2=0, pk=0, i;
+    for(i=0;i<n;i++){
+      var x=i/n, f=open?1700*Math.pow(2.9,x):4700*Math.pow(.36,x), k=2*Math.sin(Math.PI*Math.min(f,sr/6.5)/sr), w=Math.random()*2-1;
+      l+=k*bp; bp+=k*(w-l-.8*bp); l2+=k*b2; b2+=k*(bp-l2-1.1*b2);
+      d[i]=b2*Math.pow(Math.sin(Math.PI*Math.pow(x,.6)),1.6); pk=Math.max(pk,Math.abs(d[i]));
+    }
+    for(i=0;i<n;i++)d[i]*=.42/(pk||1);
+    return b;
+  }
+  function slideSound(open,whip){
     try{
       if(document.hidden)return; var AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
-      if(!slC)slC=new AC(); var key=open?"o":"c"; if(!slB[key])slB[key]=slideBuf(slC,open);
+      if(!slC)slC=new AC(); var key=(whip?"w":"")+(open?"o":"c"); if(!slB[key])slB[key]=(whip?whipBuf:slideBuf)(slC,open);
       var t0=performance.now(), go=function(){if(performance.now()-t0>400)return; var s=slC.createBufferSource(); s.buffer=slB[key]; s.connect(slC.destination); s.start()};
       if(slC.state==="running")go(); else slC.resume().then(go).catch(function(){});
       clearTimeout(slI); slI=setTimeout(function(){try{if(slC.state==="running")slC.suspend()}catch(e){}},15000);
