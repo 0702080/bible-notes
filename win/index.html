@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="app-build" content="win-20261218a">
+<meta name="app-build" content="win-20261218b">
 <script>
 /* 새 버전 확인: 예전 파일을 쓰고 있으면 한 번 새로고침 */
 (function(){try{
@@ -354,7 +354,14 @@ html,body{overflow-x:hidden;max-width:100%}
 .allbig b{font-size:46px;line-height:1;font-weight:800;color:#B8862B;letter-spacing:-.02em;white-space:nowrap}
 .allbig b small{font-size:17px;font-weight:700;color:#8A6A2A;margin-left:4px}
 /* 🙏 기도문 팝업·⚙️ 기도문 칸 (2026-12-18) */
-.praytx{max-height:56vh;overflow-y:auto;overscroll-behavior:contain;text-align:left;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;font-size:15.5px;line-height:1.8;color:var(--ink);background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:14px 12px;margin:12px 0 16px}
+#pop[data-k="pray"]{background:rgba(8,10,14,.86);padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+#pop[data-k="pray"] .popc{position:relative;display:flex;flex-direction:column;width:100%;max-width:460px;height:100%;max-height:100%;margin:0;padding:0;box-sizing:border-box;overflow:hidden;text-align:left;background:#35242F;border:1.5px solid #EFA18F;border-radius:20px;box-shadow:0 12px 34px rgba(0,0,0,.5)}
+.praybg{position:absolute;inset:0;background:url(pray-bg.jpg) 42% 0/cover no-repeat;opacity:.42;-webkit-mask-image:linear-gradient(#000 60%,rgba(0,0,0,.25));mask-image:linear-gradient(#000 60%,rgba(0,0,0,.25))}
+.praytx{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;font-size:17px;line-height:1.75;color:#FBF3EC;text-shadow:0 1px 3px rgba(20,10,16,.85),0 0 10px rgba(20,10,16,.55);padding:20px 18px 26px;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+.praytx::-webkit-scrollbar{display:none}
+#pop .praytx h3{margin:0 0 18px;font-size:18px;line-height:1.5;font-weight:800;color:#FFC2DA;text-align:left;white-space:pre-wrap}
+#pop[data-k="pray"] .popc>button{position:relative;flex:none;width:auto;margin:6px 18px 18px;height:50px;border-radius:25px;border:1px solid #8A6A28;color:#2A1F08;font-size:17px;font-weight:800;background:linear-gradient(180deg,#FFE7A8,#E0B04A);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 0 #6E521C,0 8px 14px rgba(0,0,0,.35)}
+#pop[data-k="pray"] .popc>button:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 1px 0 #6E521C}
 #popc{max-height:88vh;overflow-y:auto}
 .set label.prl{display:block;text-align:left}
 .set .prl textarea{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:10px 12px;font:inherit;font-size:16px;line-height:1.6;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;resize:vertical;user-select:text;-webkit-user-select:text}
@@ -528,9 +535,12 @@ function verseFlash(){var v=document.querySelector(".topverse");if(!v)return;
   setTimeout(function(){v.classList.remove("vflash")},2300)}
 /* 🙏 가입을 하나 더할 때마다 기도문 팝업 (2026-12-18 사용자 요청): 말씀이 깜빡이고 난 뒤(2.4초), 배지·목표 축하 창이나 적는 칸이 열려 있으면 닫힌 다음에. 기도문은 PRAY, ⚙️에서 고칠 수 있음(S.pray, 이 기기) */
 var pyT;
+window.addEventListener("load",function(){setTimeout(function(){if(prayText())new Image().src="pray-bg.jpg"},1500)});   // 사진을 미리 받아 두어 바로 보이게
 function prayLater(){clearTimeout(pyT);if(prayText())pyT=setTimeout(prayTry,2400)}
 function prayTry(){clearTimeout(pyT);if(!prayText())return;var a=document.activeElement;if(!$("pop").hidden||(a&&/INPUT|TEXTAREA/.test(a.tagName))){pyT=setTimeout(prayTry,400);return}
-  $("popc").innerHTML='<div class="em">🙏</div><h3>함께 드리는 기도</h3><div class="praytx">'+esc(prayText())+'</div><button data-x="1">아멘</button>';
+  /* 아내 사진을 배경으로, 남편 앱의 🙏 기도 카드처럼 (2026-12-18 사용자 요청): 첫 문단=분홍 제목, 사진은 제자리에 있고 글만 굴러감 */
+  var t=prayText(),m=t.match(/^([^\n]{1,90}(?:\n[^\n]{1,60})?)\n\s*\n([\s\S]+)$/);
+  $("popc").innerHTML='<div class="praybg" aria-hidden="true"></div><div class="praytx">'+(m?'<h3>🙏 '+esc(m[1])+'</h3>'+esc(m[2]):esc(t))+'</div><button data-x="1">아멘</button>';
   $("pop").dataset.k="pray";$("pop").hidden=false;$("popc").querySelector(".praytx").scrollTop=0}
 /* 더하기 */
 function addWin(t){
