@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261218e">
+<meta name="app-build" content="b20261218f">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6564,7 +6564,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .bview .bvv.bvmint{background:rgba(94,234,196,.16);box-shadow:0 0 0 4px rgba(94,234,196,.16)}
 .bview .bvv.bvmint .bvt{color:#7FFFD8}
 .bview .bvv.bvmint .bvnum{color:#5EEAC4;font-weight:700}
-.bview .bvguide{position:absolute;left:10px;right:10px;height:0;border-top:2px solid rgba(110,190,255,.5);box-shadow:0 0 6px rgba(110,190,255,.25);pointer-events:none;z-index:3}
+.bview .bvguide{position:absolute;left:10px;right:10px;height:0;border-top:2px solid rgba(110,190,255,.5);box-shadow:0 0 6px rgba(110,190,255,.25);pointer-events:none;z-index:3;top:0;will-change:transform;transition:opacity .28s ease,box-shadow .45s ease}
+.bview .bvguide.bvgmv{opacity:.5;box-shadow:0 0 14px 2px rgba(110,190,255,.4)}
 .bview .bvguide[hidden]{display:none}
 /* ✏️ 성경 보기 그 자리 고치기: 모양은 읽기와 같고 고치는 절만 옅은 점선 테두리 */
 .bview .bvv.bvediting{-webkit-user-select:text;user-select:text;background:rgba(185,168,255,.08);box-shadow:0 0 0 1.5px rgba(185,168,255,.45) inset}
@@ -22858,14 +22859,33 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   function bvSettle(){
     clearTimeout(BV._stT); BV._stT=setTimeout(function(){
       if(!BV||BV._tch||!BV.classList.contains("bvchap"))return; var vs=bvSc(); if(!vs.classList.contains("bvvs")||vs.scrollTop<4||vs.querySelector(".bvediting")||!vs.querySelector(".bvmint"))return;
-      var l=bvNear(vs); if(!l)return; var d=l.y-vs.clientHeight*0.5-vs.scrollTop; if(Math.abs(d)<1.5)return; vs.scrollTo({top:vs.scrollTop+d,behavior:"smooth"});
+      var l=bvNear(vs); if(!l)return; var d=l.y-vs.clientHeight*0.5-vs.scrollTop; if(Math.abs(d)<1.5)return; bvGlide(vs,d);
     },160);
+  }
+  /* 🌊 부드럽게 (2026-12-18 사용자 요청: 탁탁 놓이지 않게) — 글은 0.42초 동안 천천히 시작해 천천히 멈추며 밀리고, 시선 줄은 다음 글줄 밑으로 미끄러짐 */
+  function bvCalm(){try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}}
+  function bvGlide(vs,d){
+    cancelAnimationFrame(BV._glR); var a=vs.scrollTop, t0=0; if(bvCalm()){vs.scrollTop=a+d;return}
+    BV._glR=requestAnimationFrame(function f(t){if(!BV||BV._tch||!vs.isConnected)return; if(!t0)t0=t; var k=Math.min(1,(t-t0)/420), e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2; vs.scrollTop=a+d*e; if(k<1)BV._glR=requestAnimationFrame(f)});
+  }
+  /* 줄 자리는 글 안의 높이(_y)로 기억 → 굴리는 동안 글줄에 붙어 있고, 글줄이 바뀔 때만 미끄러짐 */
+  function bvGuideTo(g,vs,y){
+    function put(){g.style.transform="translate3d(0,"+(vs.offsetTop+g._y-vs.scrollTop-1).toFixed(2)+"px,0)"}
+    g._to=y; if(g._y==null||bvCalm()){g._y=y;put();return}
+    if(g._r){put();return} if(Math.abs(y-g._y)<.4){g._y=y;put();return}
+    var last=0; g.classList.add("bvgmv"); put();
+    g._r=requestAnimationFrame(function f(t){
+      if(!g.isConnected||g.hidden){g._r=0;g._y=null;g.classList.remove("bvgmv");return}
+      var dt=last?Math.min(50,t-last):16; last=t; g._y+=(g._to-g._y)*(1-Math.exp(-dt/85));
+      var c=vs.scrollTop+vs.clientHeight*.5; g._y=Math.max(c-56,Math.min(c+56,g._y));   // 빨리 굴려도 화면 가운데에서 멀어지지 않게
+      if(Math.abs(g._to-g._y)<3)g.classList.remove("bvgmv"); else g.classList.add("bvgmv");
+      if(Math.abs(g._to-g._y)<.3){g._y=g._to;g._r=0;put();return} put(); g._r=requestAnimationFrame(f)});
   }
   function bvGuide(){
     var cd=BV&&BV.querySelector(".bvbody:not([hidden]) .bvcard"); if(!cd)return; var g=cd.querySelector(".bvguide");
     if(!g){g=document.createElement("div");g.className="bvguide";cd.appendChild(g)}
     var vs=cd.querySelector(".bvvs"), on=BV.classList.contains("bvchap")&&vs&&!!cd.querySelector(".bvv.bvmint")&&!cd.querySelector(".bvediting");
-    if(vs){var pb=Math.round(vs.clientHeight*0.5);if(vs._pb!==pb){vs._pb=pb;vs.style.paddingBottom=pb+"px"}} g.hidden=!on; if(on){var nl=bvNear(vs);g.style.top=(vs.offsetTop+(nl?nl.y-vs.scrollTop:vs.clientHeight*0.5)-1)+"px"}
+    if(vs){var pb=Math.round(vs.clientHeight*0.5);if(vs._pb!==pb){vs._pb=pb;vs.style.paddingBottom=pb+"px"}} g.hidden=!on; if(on){var nl=bvNear(vs);bvGuideTo(g,vs,nl?nl.y:vs.scrollTop+vs.clientHeight*0.5)} else g._y=null;
   }
   function bvFoot(){
     var f=BV&&BV.querySelector(".bvfoot"); bvGuide(); if(!f||f.hidden)return;
@@ -23029,7 +23049,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         '<div class="bvpaste" hidden><p class="bvphint">성경 앱에서 한 장을 복사해 붙여 넣으세요. "(느헤미야 13장 / 개역개정)" 줄이 있으면 책과 장을 저절로 알아요.</p><textarea class="bvta" placeholder="(느헤미야 13장 / 개역개정)&#10;1. 그 날 모세의 책을 낭독하여…&#10;2. …"></textarea><div class="bvsel"><select class="bvbk" aria-label="책"></select><input class="bvch" type="number" inputmode="numeric" min="1" max="150" placeholder="장" aria-label="장"></div><p class="bvmsg"></p><div class="bvpb"><button type="button" class="bvcan">취소</button><button type="button" class="bvok">저장하고 보기</button></div></div></div>';
       var ft=document.createElement("div"); ft.className="bvfoot"; ft.hidden=true; ft.innerHTML='<span class="bvleft"></span><span class="bvpos"></span>'; BV.appendChild(ft);
       BV.addEventListener("scroll",function(e){if(!e.target.classList||!(e.target.classList.contains("bvvs")||e.target.classList.contains("bvscroll")))return; if(!BV._fq){BV._fq=1;requestAnimationFrame(function(){BV._fq=0;bvAuto();bvFoot()})} bvSettle()},{passive:true,capture:true});
-      BV.addEventListener("touchstart",function(){BV._tch=1},{passive:true,capture:true});
+      BV.addEventListener("wheel",function(){cancelAnimationFrame(BV._glR)},{passive:true,capture:true});
+      BV.addEventListener("touchstart",function(){BV._tch=1;cancelAnimationFrame(BV._glR)},{passive:true,capture:true});
       ["touchend","touchcancel"].forEach(function(t){BV.addEventListener(t,function(e){BV._tch=e.touches.length;if(!BV._tch)bvSettle()},{passive:true,capture:true})});
       document.body.appendChild(BV);
       BV.querySelector(".bvx").onclick=bvBack;
