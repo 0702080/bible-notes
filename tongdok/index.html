@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>성경 통독표</title>
-<meta name="app-build" content="td-20261218d">
+<meta name="app-build" content="td-20261219a">
 <script>
 /* 새 버전 확인: 브라우저가 예전 파일(최대 10분)을 쓰고 있으면 새 파일을 받아 한 번 새로고침 (2026-10-24, 고친 것이 바로 보이게) */
 (function(){try{
@@ -1334,6 +1334,28 @@ function renderBooks(){
 var FOLD_KEY=KP+"fold", folded={};
 try{(JSON.parse(localStorage.getItem(FOLD_KEY)||"[]")||[]).forEach(function(b){folded[b]=1})}catch(e){}
 function saveFold(){try{localStorage.setItem(FOLD_KEY,JSON.stringify(Object.keys(folded).map(Number)))}catch(e){}}
+/* 🔉 책·전체 진행표·걸어온 길이 펼쳐지고 접힐 때 '스르륵' (2026-12-19 사용자 요청) — 묵상 노트 한 마디 카드와 같은 소리, 내 통독표(TD2)만. 15초 안 쓰면 소리 장치를 쉬게 함 */
+var slC=null, slB={}, slI=0;
+function slideBuf(ac,open){
+  var sr=ac.sampleRate, D=open?.42:.38, n=Math.floor(sr*D), b=ac.createBuffer(1,n,sr), d=b.getChannelData(0), l=0, bp=0, l2=0, b2=0, pk=0, i;
+  for(i=0;i<n;i++){
+    var x=i/n, e=x*(2-x), f=open?900*Math.pow(2.8,e):2500*Math.pow(.36,e), k=2*Math.sin(Math.PI*f/sr), w=Math.random()*2-1;   // 빠르게 시작해 천천히 멈추는 움직임과 같게
+    l+=k*bp; bp+=k*(w-l-.95*bp); l2+=k*b2; b2+=k*(bp-l2-.95*b2);
+    d[i]=b2*Math.pow(Math.sin(Math.PI*Math.pow(x,.7)),1.3)*(.62+.38*Math.sin(6.28319*(30*x*D+9*e*D))); pk=Math.max(pk,Math.abs(d[i]));
+  }
+  for(i=0;i<n;i++)d[i]*=.42/(pk||1);
+  return b;
+}
+function slideSound(open){
+  if(!TD2||document.hidden)return;
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
+    if(!slC)slC=new AC(); var key=open?"o":"c"; if(!slB[key])slB[key]=slideBuf(slC,open);
+    var t0=performance.now(), go=function(){if(performance.now()-t0>400)return; var s=slC.createBufferSource(); s.buffer=slB[key]; s.connect(slC.destination); s.start()};
+    if(slC.state==="running")go(); else slC.resume().then(go).catch(function(){});
+    clearTimeout(slI); slI=setTimeout(function(){try{if(slC.state==="running")slC.suspend()}catch(e){}},15000);
+  }catch(e){}
+}
 function setFold(bi,shut){
   if(shut)folded[bi]=1;else delete folded[bi];
   var sec=document.querySelector('.bk[data-b="'+bi+'"]'); if(!sec)return;
@@ -1354,6 +1376,7 @@ function setFold(bi,shut){
 }
 /* ↕ 구약·신약 '모두 접기' 단추 하나로 두 가지 (2026-12-03 사용자 요청: 66권 단추와 합침) — 한 번 누르기=그 판만, 꾹 누르기(0.5초)=66권 전부 */
 function foldRange(t,shutAll){
+  slideSound(!shutAll);
   var a=t==="nt"?OT_N:0, z=t==="ot"?OT_N:BOOKS.length;
   for(var fb2=a;fb2<z;fb2++){var se2=document.querySelector('.bk[data-b="'+fb2+'"]'), rr=se2&&se2.getBoundingClientRect(); setFold(fb2,shutAll,rr&&rr.bottom>0&&rr.top<innerHeight)} saveFold(); syncFoldAll();
 }
@@ -1534,6 +1557,7 @@ setTimeout(daySweep,300); setInterval(daySweep,60000); document.addEventListener
 var ovwOpen=false;
 /* ↕ 전체 진행표·걸어온 길 카드도 위아래로 미끄러지며 페이드 인·아웃 (2026-11-27 사용자 요청) */
 function cardSlide(card,body,open,render){
+  slideSound(open);
   var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(card._fa){clearTimeout(card._fa); card._fa=0; card.style.transition=card.style.height=card.style.overflow=""; body.style.opacity=body.style.transition=""; if(card._fin){var f0=card._fin; card._fin=null; f0()}}
   if(rm){render();return}
@@ -2166,7 +2190,7 @@ document.addEventListener("click",function(ev){
     if(!emp){emp={id:"m"+Date.now().toString(36),t:"",at:Date.now(),n:bmTimes(mb)};L0.unshift(emp)} else emp.at=Date.now();
     bmNew[emp.id]=1; repaintBook(mb); var ta=document.querySelector('.bmemo-ta[data-k="'+emp.id+'"]'); if(ta){bmFit(ta);ta.focus()} return}
   if(act==="cmopen"){cmOpen(+el.dataset.i);return}
-  if(act==="fold"){var fb=+el.dataset.b;setFold(fb,!folded[fb],1);saveFold();syncFoldAll();return}
+  if(act==="fold"){var fb=+el.dataset.b;slideSound(!!folded[fb]);setFold(fb,!folded[fb],1);saveFold();syncFoldAll();return}
   if(act==="foldall"){
     foldRange(el.dataset.t,/접기$/.test(el.textContent)); return;
   }
