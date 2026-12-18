@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>성경 통독표</title>
-<meta name="app-build" content="td-20261218c">
+<meta name="app-build" content="td-20261218d">
 <script>
 /* 새 버전 확인: 브라우저가 예전 파일(최대 10분)을 쓰고 있으면 새 파일을 받아 한 번 새로고침 (2026-10-24, 고친 것이 바로 보이게) */
 (function(){try{
@@ -2748,6 +2748,44 @@ drawCloud(); if(sbSession())cloudSync(false);
     var m=document.querySelector("main"); if(m){m.classList.remove("mswl","mswr");void m.offsetWidth;m.classList.add(dx<0?"mswl":"mswr")}
   },{passive:true});
   document.addEventListener("touchcancel",function(){S=null},{passive:true});
+})();
+/* 🤏 두 손가락으로 오므리면(62% 아래) 화면이 작아지고 흐려지며 따라오다 노트 메인 화면으로 (2026-12-18 사용자 요청), 덜 오므리면 제자리.
+   '← 노트' 단추가 보일 때만(노트에서 들어온 사람). 장 메모 창이 열려 있으면 메모 창만 닫음, 다른 창(.sheet)이 열려 있으면 안 함 */
+(function(){
+  var Q=null, M=document.querySelector("main"), B=document.querySelector("header.bar");
+  function dist(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)}
+  function put(q,k,an){
+    q.el.style.transition=an?"transform .22s ease,opacity .22s ease":"none"; if(q.bar)B.style.transition=an?"opacity .22s ease":"none";
+    q.el.style.transform=k===1?"":"scale("+k+")"; var o=k===1?"":String(Math.max(0,.3+.7*(k-.6)/.4)); q.el.style.opacity=o; if(q.bar)B.style.opacity=o;
+  }
+  function clear(q){q.el.style.transition=q.el.style.transform=q.el.style.opacity=q.el.style.transformOrigin=""; if(q.bar)B.style.transition=B.style.opacity=""}
+  document.addEventListener("touchstart",function(e){
+    if(e.touches.length!==2){if(Q){var o=Q;Q=null;clear(o)}return}
+    if(Q||document.body.classList.contains("painting"))return;
+    var cm=document.getElementById("cmSheet"), memo=cm&&!cm.hidden;
+    if(memo)Q={el:cm,fn:cmClose};
+    else{
+      if($("barBack").hidden||[].some.call(document.querySelectorAll(".sheet"),function(x){return !x.hidden}))return;
+      Q={el:M,bar:1,go:1,fn:function(){location.href="../"}};
+      M.style.transformOrigin="50% "+(innerHeight*.45-M.getBoundingClientRect().top)+"px";   // 긴 목록이라 지금 보이는 화면 가운데로 모이게
+    }
+    Q.d0=Math.max(1,dist(e.touches)); Q.r=1;
+  },{capture:true,passive:true});
+  document.addEventListener("touchmove",function(e){
+    if(!Q||e.touches.length!==2)return; if(e.cancelable)e.preventDefault();
+    Q.r=dist(e.touches)/Q.d0; put(Q,Math.max(.6,Math.min(1,Q.r)),0);
+  },{capture:true,passive:false});
+  function fin(e){
+    if(!Q||e.touches.length>=2)return; var q=Q; Q=null;
+    if(e.type==="touchend"&&q.r<.62){
+      var a=document.activeElement; if(a&&a!==document.body&&a.blur)a.blur();
+      try{navigator.vibrate&&navigator.vibrate(15)}catch(err){}
+      put(q,.6,1); setTimeout(function(){q.fn(); if(!q.go)clear(q)},200);
+    }else{put(q,1,1); setTimeout(function(){if(!Q)clear(q)},240)}
+  }
+  document.addEventListener("touchend",fin,{capture:true,passive:true});
+  document.addEventListener("touchcancel",fin,{capture:true,passive:true});
+  window.addEventListener("pageshow",function(e){if(e.persisted)clear({el:M,bar:1})});   // 뒤로 가기로 돌아왔을 때 흐린 채 남지 않게
 })();
 })();
 
