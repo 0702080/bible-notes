@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261219a">
+<meta name="app-build" content="b20261219b">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6035,7 +6035,7 @@ body .icform .tagripbar i{background:rgba(201,168,255,.75)!important}   /* 왼�
 .calgrip{flex:none;height:26px;display:flex;align-items:center;justify-content:center;border-top:1px solid #2E2C38;touch-action:none;cursor:ns-resize}
 .calgrip i{display:block;width:52px;height:5px;border-radius:3px;background:#57536A}
 .calgrip.on i{background:#A45EE5}
-.calday{flex:1;min-height:0;display:flex;flex-direction:column}
+.calday{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y}
 .calv.calcol .calwk,.calv.calcol .calgrid{display:none}   /* 달력을 접으면 요일·칸은 숨기고 손잡이 아래 날짜 목록만 가득 (2026-11-19) */
 .caldh{display:flex;align-items:baseline;gap:8px;padding:4px 18px 8px}
 .caldh b{font-size:20px}.caldh span{font-size:13px;color:#A9A3BC}
@@ -26674,21 +26674,21 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       gr.addEventListener("touchmove",function(e){e.preventDefault(); gm(e.touches[0].clientY)},{passive:false});
       gr.addEventListener("touchend",function(e){if(e.cancelable)e.preventDefault(); ge()});
       gr.addEventListener("mousedown",function(e){e.preventDefault(); gs(e.clientY); function mm(ev){gm(ev.clientY)} function mu(){document.removeEventListener("mousemove",mm); document.removeEventListener("mouseup",mu); ge()} document.addEventListener("mousemove",mm); document.addEventListener("mouseup",mu)});
-      /* ↔ 크게 본 날: 목록을 왼쪽→오른쪽으로 밀면 전날, 오른쪽→왼쪽으로 밀면 다음날 — 틀은 그대로, 날짜 줄·목록이 손가락을 따라가다 넘어감 (2026-12-19 사용자 요청) */
+      /* ↔ 그날 목록(크게 본 날·달력을 접은 화면·달력 아래 목록 모두): 목록을 왼쪽→오른쪽으로 밀면 전날, 오른쪽→왼쪽으로 밀면 다음날 — 틀은 그대로, 날짜 줄·목록이 손가락을 따라가다 넘어감 (2026-12-19 사용자 요청) */
       (function(){var cd=cal.querySelector(".calday"), parts=[cal.querySelector(".caldh"),cal.querySelector(".calls")], st=null, busy=false;
         function put(x,o,tr){parts.forEach(function(el){el.style.transition=tr||"none"; el.style.transform=x?"translateX("+x+"px)":""; el.style.opacity=o===1?"":String(o)})}
         function back(){put(0,1,"transform .2s ease,opacity .2s ease"); setTimeout(function(){if(!st&&!busy)put(0,1)},220)}
-        cd.addEventListener("touchstart",function(e){if(st&&st.on)back(); st=null; if(!cal._zoom||busy||e.touches.length!==1||e.target.closest("input"))return; var t=e.touches[0]; st={x:t.clientX,y:t.clientY,on:false}},{passive:true});
+        cd.addEventListener("touchstart",function(e){if(st&&st.on)back(); st=null; if(busy||e.touches.length!==1||e.target.closest("input"))return; var t=e.touches[0]; st={x:t.clientX,y:t.clientY,on:false}},{passive:true});
         cd.addEventListener("touchmove",function(e){if(!st)return; if(e.touches.length!==1){if(st.on)back(); st=null; return}
           var t=e.touches[0], dx=t.clientX-st.x, dy=t.clientY-st.y;
           if(!st.on){if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){st=null; return} if(Math.abs(dx)<=10||Math.abs(dx)<=Math.abs(dy))return; st.on=true}
           if(e.cancelable)e.preventDefault(); put(dx,Math.max(.35,1-Math.abs(dx)/cd.offsetWidth*.9))},{passive:false});
         cd.addEventListener("touchend",function(e){var s=st; st=null; if(!s||!s.on)return; cd._sw=Date.now(); var dx=e.changedTouches[0].clientX-s.x; if(Math.abs(dx)<=50){back(); return}
           var W=cd.offsetWidth||360, n=dx<0?1:-1, calm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
-          function go(){var p=calSel.split("-"); calZoom(dkey(new Date(+p[0],+p[1]-1,+p[2]+n).getTime()),1)}
+          function go(){var p=calSel.split("-"), nd=new Date(+p[0],+p[1]-1,+p[2]+n), d=dkey(nd.getTime()); if(cal._zoom){calZoom(d,1); return} calSel=d; calY=nd.getFullYear(); calM=nd.getMonth(); buzz(10); calDraw(); var ls=cal.querySelector(".calls"); if(ls)ls.scrollTop=0}
           if(calm){put(0,1); go(); return}
           busy=true; put(-n*W,0,"transform .16s ease-in,opacity .16s ease-in");
-          setTimeout(function(){if(cal._zoom&&!cal.hidden)go(); put(n*W*.6,0); void cd.offsetWidth; put(0,1,"transform .24s cubic-bezier(.2,.8,.2,1),opacity .24s ease-out"); setTimeout(function(){busy=false; if(!st||!st.on)put(0,1)},260)},160)});
+          setTimeout(function(){if(!cal.hidden)go(); put(n*W*.6,0); void cd.offsetWidth; put(0,1,"transform .24s cubic-bezier(.2,.8,.2,1),opacity .24s ease-out"); setTimeout(function(){busy=false; if(!st||!st.on)put(0,1)},260)},160)});
         cd.addEventListener("touchcancel",function(){if(st&&st.on)back(); st=null});
         cd.addEventListener("click",function(e){if(Date.now()-(cd._sw||0)<350){e.stopPropagation(); e.preventDefault()}},true);   // 민 손길은 누르기로 안 셈
       })();
