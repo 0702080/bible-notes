@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261218d">
+<meta name="app-build" content="b20261218e">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -22836,18 +22836,36 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(!BV||BV._noAuto>Date.now())return; var sc=bvSc(), cd=BV.querySelector(".bvbody .bvcard"); if(!cd||cd.querySelector(".bvediting"))return;
     var vs=cd.querySelectorAll(".bvv"), n=vs.length; if(!n)return;
     var H=sc.clientHeight; if(sc.classList.contains("bvvs")&&sc.scrollTop<4)return; var y=H*0.5;
-    var line=sc.getBoundingClientRect().top+y, pick=vs[n-1];
-    for(var i=0;i<n;i++){if(vs[i].getBoundingClientRect().bottom>=line){pick=vs[i];break}}
+    var line=sc.getBoundingClientRect().top+y, pick=vs[n-1], nl=sc.classList.contains("bvvs")&&bvNear(sc);
+    if(nl)pick=nl.p; else for(var i=0;i<n;i++){if(vs[i].getBoundingClientRect().bottom>=line){pick=vs[i];break}}
     if(pick.classList.contains("bvmint"))return;
     cd.querySelectorAll(".bvv.bvmint").forEach(function(q){q.classList.remove("bvmint")}); pick.classList.add("bvmint");
     var k=BV.dataset.key; if(k)bvMk(k,[String(pick.dataset.v)]);
   }
   /* ➖ 시선 고정 줄 (2026-12-18 사용자 요청: 필사할 때 시선을 고정) — 절이 골라져 있으면 말씀 칸 가운데(50%)에 가는 가로줄이 늘 같은 자리, 읽는 줄도 같은 높이 */
+  /* 글줄마다 바로 밑 자리(줄과 줄 사이 한가운데)를 재 둠 → 시선 줄은 늘 화면 가운데에서 가장 가까운 글줄 밑에 (2026-12-18 사용자 요청: 글자와 안 겹치게) */
+  function bvLines(vs){
+    var key=vs.clientWidth+"/"+vs.scrollHeight+"/"+vs.childElementCount; if(vs._lk===key)return vs._ln;
+    var a=[], base=vs.offsetParent===cdOf(vs)?vs.offsetTop:0;
+    vs.querySelectorAll(".bvv").forEach(function(p){var t=p.querySelector(".bvt"); if(!t)return; var lh=parseFloat(getComputedStyle(t).lineHeight)||30, n=Math.max(1,Math.round(t.offsetHeight/lh)), y=t.offsetTop, o=t.offsetParent;
+      while(o&&o!==vs&&vs.contains(o)){y+=o.offsetTop;o=o.offsetParent} if(o!==vs)y-=base;
+      for(var i=1;i<=n;i++)a.push({y:y+i*lh,p:p})});
+    vs._lk=key; vs._ln=a; return a;
+  }
+  function cdOf(vs){return vs.closest(".bvcard")}
+  function bvNear(vs){var c=vs.scrollTop+vs.clientHeight*0.5, b=null; bvLines(vs).forEach(function(l){if(!b||Math.abs(l.y-c)<Math.abs(b.y-c))b=l}); return b}
+  /* 굴림이 멈추면 글을 살짝 밀어 그 글줄 밑이 화면 가운데에 오게 → 시선 줄은 늘 같은 높이 */
+  function bvSettle(){
+    clearTimeout(BV._stT); BV._stT=setTimeout(function(){
+      if(!BV||BV._tch||!BV.classList.contains("bvchap"))return; var vs=bvSc(); if(!vs.classList.contains("bvvs")||vs.scrollTop<4||vs.querySelector(".bvediting")||!vs.querySelector(".bvmint"))return;
+      var l=bvNear(vs); if(!l)return; var d=l.y-vs.clientHeight*0.5-vs.scrollTop; if(Math.abs(d)<1.5)return; vs.scrollTo({top:vs.scrollTop+d,behavior:"smooth"});
+    },160);
+  }
   function bvGuide(){
     var cd=BV&&BV.querySelector(".bvbody:not([hidden]) .bvcard"); if(!cd)return; var g=cd.querySelector(".bvguide");
     if(!g){g=document.createElement("div");g.className="bvguide";cd.appendChild(g)}
     var vs=cd.querySelector(".bvvs"), on=BV.classList.contains("bvchap")&&vs&&!!cd.querySelector(".bvv.bvmint")&&!cd.querySelector(".bvediting");
-    if(vs){var pb=Math.round(vs.clientHeight*0.5);if(vs._pb!==pb){vs._pb=pb;vs.style.paddingBottom=pb+"px"}} g.hidden=!on; if(on)g.style.top=(vs.offsetTop+vs.clientHeight*0.5)+"px";
+    if(vs){var pb=Math.round(vs.clientHeight*0.5);if(vs._pb!==pb){vs._pb=pb;vs.style.paddingBottom=pb+"px"}} g.hidden=!on; if(on){var nl=bvNear(vs);g.style.top=(vs.offsetTop+(nl?nl.y-vs.scrollTop:vs.clientHeight*0.5)-1)+"px"}
   }
   function bvFoot(){
     var f=BV&&BV.querySelector(".bvfoot"); bvGuide(); if(!f||f.hidden)return;
@@ -23010,7 +23028,9 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         '<div class="bvscroll"><div class="bvbody"></div><div class="bvlist" hidden></div>'+
         '<div class="bvpaste" hidden><p class="bvphint">성경 앱에서 한 장을 복사해 붙여 넣으세요. "(느헤미야 13장 / 개역개정)" 줄이 있으면 책과 장을 저절로 알아요.</p><textarea class="bvta" placeholder="(느헤미야 13장 / 개역개정)&#10;1. 그 날 모세의 책을 낭독하여…&#10;2. …"></textarea><div class="bvsel"><select class="bvbk" aria-label="책"></select><input class="bvch" type="number" inputmode="numeric" min="1" max="150" placeholder="장" aria-label="장"></div><p class="bvmsg"></p><div class="bvpb"><button type="button" class="bvcan">취소</button><button type="button" class="bvok">저장하고 보기</button></div></div></div>';
       var ft=document.createElement("div"); ft.className="bvfoot"; ft.hidden=true; ft.innerHTML='<span class="bvleft"></span><span class="bvpos"></span>'; BV.appendChild(ft);
-      BV.addEventListener("scroll",function(e){if(!e.target.classList||!(e.target.classList.contains("bvvs")||e.target.classList.contains("bvscroll")))return; if(!BV._fq){BV._fq=1;requestAnimationFrame(function(){BV._fq=0;bvAuto();bvFoot()})}},{passive:true,capture:true});
+      BV.addEventListener("scroll",function(e){if(!e.target.classList||!(e.target.classList.contains("bvvs")||e.target.classList.contains("bvscroll")))return; if(!BV._fq){BV._fq=1;requestAnimationFrame(function(){BV._fq=0;bvAuto();bvFoot()})} bvSettle()},{passive:true,capture:true});
+      BV.addEventListener("touchstart",function(){BV._tch=1},{passive:true,capture:true});
+      ["touchend","touchcancel"].forEach(function(t){BV.addEventListener(t,function(e){BV._tch=e.touches.length;if(!BV._tch)bvSettle()},{passive:true,capture:true})});
       document.body.appendChild(BV);
       BV.querySelector(".bvx").onclick=bvBack;
       BV.querySelector(".bvprev").onclick=function(){bvStep(-1)}; BV.querySelector(".bvnext").onclick=function(){bvStep(1)};
