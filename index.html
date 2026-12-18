@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261218f">
+<meta name="app-build" content="b20261218g">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -22819,14 +22819,16 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       dbT=now; dbV=v0; dbMk=bvMk(k);
       try{buzz(15)}catch(er){}
       /* 한 절만: 다른 절을 누르면 표시가 그 절로 옮겨 감 = 지금 읽는(쓰는) 자리 (2026-12-17 사용자 요청) */
-      var on=!p.classList.contains("bvmint"); cd.querySelectorAll(".bvv.bvmint").forEach(function(q){q.classList.remove("bvmint")}); if(on)p.classList.add("bvmint"); bvMk(k,on?[String(p.dataset.v)]:[]); bvFoot()};
+      var on=!p.classList.contains("bvmint"); cd.querySelectorAll(".bvv.bvmint").forEach(function(q){q.classList.remove("bvmint")}); if(on)p.classList.add("bvmint"); bvMk(k,on?[String(p.dataset.v)]:[]);
+      /* 누른 절 첫 줄로 시선 줄이 가게 글을 밀어 줌 — 두 번 누르기(고치기)를 기다렸다가 (2026-12-18) */
+      clearTimeout(BV._tapT); if(on){BV._noAuto=Date.now()+900; BV._tapT=setTimeout(function(){if(!BV||BV._tch||!p.isConnected||!p.classList.contains("bvmint")||cd.querySelector(".bvediting"))return; var to=bvTop(p); if(to==null)return; bvGlide(vsb,Math.min(to,vsb.scrollHeight-vsb.clientHeight)-vsb.scrollTop)},380)} bvFoot()};
     var ks=bvKeys(), i=ks.indexOf(k);
     BV.querySelector(".bvprev").disabled=i<=0; BV.querySelector(".bvnext").disabled=i<0||i>=ks.length-1;
     BV.classList.add("bvchap"); BV.querySelector(".bvscroll").scrollTop=0; var bsc=vsb; bsc.scrollTop=0;
     BV.querySelector(".bvfoot").hidden=false; bvFoot();
     /* 표시해 둔 절이 있으면 열 때 그 절로 (2026-12-17) */
     if(BV._keep!=null){var kp=BV._keep;BV._keep=null;BV._noAuto=Date.now()+400;requestAnimationFrame(function(){bsc.scrollTop=kp;bvFoot()})} else
-    var mk=cd.querySelector(".bvv.bvmint"); if(BV._keep==null&&mk)requestAnimationFrame(function(){BV._noAuto=Date.now()+400; var r=mk.getBoundingClientRect(); bsc.scrollTop=Math.max(0,r.top+r.height/2-bsc.getBoundingClientRect().top+bsc.scrollTop-bsc.clientHeight*0.5); bvFoot()});
+    var mk=cd.querySelector(".bvv.bvmint"); if(BV._keep==null&&mk)requestAnimationFrame(function(){BV._noAuto=Date.now()+400; bsc.scrollTop=bvTop(mk)||0; bvFoot()});
     if(!(BV._noAuto>Date.now())&&!cd.querySelector(".bvv.bvmint"))requestAnimationFrame(function(){bvAuto();bvFoot()});
   }
   /* 아래 줄: 지금 읽는 절 / 모두 몇 절, 남은 절 수 — 화면이 올라갈수록 남은 절이 줄어듦 (2026-12-16 사용자 요청) */
@@ -22836,7 +22838,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   function bvAuto(){
     if(!BV||BV._noAuto>Date.now())return; var sc=bvSc(), cd=BV.querySelector(".bvbody .bvcard"); if(!cd||cd.querySelector(".bvediting"))return;
     var vs=cd.querySelectorAll(".bvv"), n=vs.length; if(!n)return;
-    var H=sc.clientHeight; if(sc.classList.contains("bvvs")&&sc.scrollTop<4)return; var y=H*0.5;
+    var H=sc.clientHeight; var y=H*0.5;
     var line=sc.getBoundingClientRect().top+y, pick=vs[n-1], nl=sc.classList.contains("bvvs")&&bvNear(sc);
     if(nl)pick=nl.p; else for(var i=0;i<n;i++){if(vs[i].getBoundingClientRect().bottom>=line){pick=vs[i];break}}
     if(pick.classList.contains("bvmint"))return;
@@ -22854,12 +22856,16 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     vs._lk=key; vs._ln=a; return a;
   }
   function cdOf(vs){return vs.closest(".bvcard")}
-  function bvNear(vs){var c=vs.scrollTop+vs.clientHeight*0.5, b=null; bvLines(vs).forEach(function(l){if(!b||Math.abs(l.y-c)<Math.abs(b.y-c))b=l}); return b}
+  /* ⬆ 시선 자리: 맨 위에선 1절 첫 줄 밑, 굴릴수록 내려와 반 화면을 굴리면 가운데에 고정 (2026-12-18 사용자 요청: 첫 화면일 때는 줄이 위에). bvFocus=지금 시선의 글 안 높이, bvFocSt=그 글줄이 시선에 오는 굴림 자리 */
+  function bvFocus(vs){var H=vs.clientHeight*.5,l=bvLines(vs),y0=l.length?Math.min(l[0].y,H):H,st=Math.max(0,vs.scrollTop);return st+y0+(H-y0)*Math.min(1,st/H)}
+  function bvFocSt(vs,y){var H=vs.clientHeight*.5,l=bvLines(vs),y0=l.length?Math.min(l[0].y,H):H;return Math.max(0,y>=2*H?y-H:(y-y0)/(1+(H-y0)/H))}
+  function bvTop(p){var vs=p.closest(".bvvs"),l=vs&&bvLines(vs).find(function(x){return x.p===p});return l?bvFocSt(vs,l.y):null}
+  function bvNear(vs){var c=bvFocus(vs), b=null; bvLines(vs).forEach(function(l){if(!b||Math.abs(l.y-c)<Math.abs(b.y-c))b=l}); return b}
   /* 굴림이 멈추면 글을 살짝 밀어 그 글줄 밑이 화면 가운데에 오게 → 시선 줄은 늘 같은 높이 */
   function bvSettle(){
     clearTimeout(BV._stT); BV._stT=setTimeout(function(){
-      if(!BV||BV._tch||!BV.classList.contains("bvchap"))return; var vs=bvSc(); if(!vs.classList.contains("bvvs")||vs.scrollTop<4||vs.querySelector(".bvediting")||!vs.querySelector(".bvmint"))return;
-      var l=bvNear(vs); if(!l)return; var d=l.y-vs.clientHeight*0.5-vs.scrollTop; if(Math.abs(d)<1.5)return; bvGlide(vs,d);
+      if(!BV||BV._tch||!BV.classList.contains("bvchap"))return; var vs=bvSc(); if(!vs.classList.contains("bvvs")||vs.querySelector(".bvediting")||!vs.querySelector(".bvmint"))return;
+      var l=bvNear(vs); if(!l)return; var d=Math.min(bvFocSt(vs,l.y),vs.scrollHeight-vs.clientHeight)-vs.scrollTop; if(Math.abs(d)<1.5)return; bvGlide(vs,d);
     },160);
   }
   /* 🌊 부드럽게 (2026-12-18 사용자 요청: 탁탁 놓이지 않게) — 글은 0.42초 동안 천천히 시작해 천천히 멈추며 밀리고, 시선 줄은 다음 글줄 밑으로 미끄러짐 */
@@ -22877,7 +22883,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     g._r=requestAnimationFrame(function f(t){
       if(!g.isConnected||g.hidden){g._r=0;g._y=null;g.classList.remove("bvgmv");return}
       var dt=last?Math.min(50,t-last):16; last=t; g._y+=(g._to-g._y)*(1-Math.exp(-dt/85));
-      var c=vs.scrollTop+vs.clientHeight*.5; g._y=Math.max(c-56,Math.min(c+56,g._y));   // 빨리 굴려도 화면 가운데에서 멀어지지 않게
+      var c=bvFocus(vs); g._y=Math.max(c-56,Math.min(c+56,g._y));   // 빨리 굴려도 화면 가운데에서 멀어지지 않게
       if(Math.abs(g._to-g._y)<3)g.classList.remove("bvgmv"); else g.classList.add("bvgmv");
       if(Math.abs(g._to-g._y)<.3){g._y=g._to;g._r=0;put();return} put(); g._r=requestAnimationFrame(f)});
   }
@@ -22885,7 +22891,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var cd=BV&&BV.querySelector(".bvbody:not([hidden]) .bvcard"); if(!cd)return; var g=cd.querySelector(".bvguide");
     if(!g){g=document.createElement("div");g.className="bvguide";cd.appendChild(g)}
     var vs=cd.querySelector(".bvvs"), on=BV.classList.contains("bvchap")&&vs&&!!cd.querySelector(".bvv.bvmint")&&!cd.querySelector(".bvediting");
-    if(vs){var pb=Math.round(vs.clientHeight*0.5);if(vs._pb!==pb){vs._pb=pb;vs.style.paddingBottom=pb+"px"}} g.hidden=!on; if(on){var nl=bvNear(vs);bvGuideTo(g,vs,nl?nl.y:vs.scrollTop+vs.clientHeight*0.5)} else g._y=null;
+    if(vs){var ll=bvLines(vs), ly=ll.length?ll[ll.length-1].y:0, pb=Math.ceil(ly?bvFocSt(vs,ly)+vs.clientHeight-ly:vs.clientHeight*0.5);if(vs._pb!==pb){vs._pb=pb;vs.style.paddingBottom=pb+"px"}} g.hidden=!on; if(on){var nl=bvNear(vs);bvGuideTo(g,vs,nl?nl.y:vs.scrollTop+vs.clientHeight*0.5)} else g._y=null;
   }
   function bvFoot(){
     var f=BV&&BV.querySelector(".bvfoot"); bvGuide(); if(!f||f.hidden)return;
@@ -23050,7 +23056,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       var ft=document.createElement("div"); ft.className="bvfoot"; ft.hidden=true; ft.innerHTML='<span class="bvleft"></span><span class="bvpos"></span>'; BV.appendChild(ft);
       BV.addEventListener("scroll",function(e){if(!e.target.classList||!(e.target.classList.contains("bvvs")||e.target.classList.contains("bvscroll")))return; if(!BV._fq){BV._fq=1;requestAnimationFrame(function(){BV._fq=0;bvAuto();bvFoot()})} bvSettle()},{passive:true,capture:true});
       BV.addEventListener("wheel",function(){cancelAnimationFrame(BV._glR)},{passive:true,capture:true});
-      BV.addEventListener("touchstart",function(){BV._tch=1;cancelAnimationFrame(BV._glR)},{passive:true,capture:true});
+      BV.addEventListener("touchstart",function(){BV._tch=1;clearTimeout(BV._tapT);cancelAnimationFrame(BV._glR)},{passive:true,capture:true});
       ["touchend","touchcancel"].forEach(function(t){BV.addEventListener(t,function(e){BV._tch=e.touches.length;if(!BV._tch)bvSettle()},{passive:true,capture:true})});
       document.body.appendChild(BV);
       BV.querySelector(".bvx").onclick=bvBack;
