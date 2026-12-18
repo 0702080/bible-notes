@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>성경 통독표</title>
-<meta name="app-build" content="td-20261218a">
+<meta name="app-build" content="td-20261218b">
 <script>
 /* 새 버전 확인: 브라우저가 예전 파일(최대 10분)을 쓰고 있으면 새 파일을 받아 한 번 새로고침 (2026-10-24, 고친 것이 바로 보이게) */
 (function(){try{
@@ -1270,10 +1270,11 @@ var cmCur=-1;
 function cmOpen(idx){
   var bi=bookOf(idx), c=idx-OFF[bi]+1, box=document.getElementById("cmSheet");
   if(!box){box=document.createElement("div");box.id="cmSheet";box.className="cmsheet";document.body.appendChild(box);
+    box.addEventListener("click",function(e){if(Date.now()-box._at<450){e.stopPropagation();e.preventDefault()}},true);   // 꾹 눌렀다 떼는 손길이 방금 열린 창을 누르지 않게 (2026-12-18)
     box.addEventListener("click",function(e){if(e.target===box)cmClose()})}
-  cmCur=idx; var x=cmObj()[idx];
+  box._at=Date.now(); cmCur=idx; var x=cmObj()[idx];
   box.innerHTML='<div class="cmcard" role="dialog" aria-modal="true"><div class="cmhead"><b>'+esc(BOOKS[bi][0])+' '+c+'장</b><small id="cmWhen">'+(x&&x.t?bmDate(x.at)+' 적음':(pMode?'쓰고':'읽고')+' 느낀 점')+'</small>'
-    +'<button type="button" class="cmx" aria-label="닫기">✕</button></div>'
+    +(TD2?'<button type="button" class="cmgo" aria-label="성경 보기에서 이 장 펼치기">📖 말씀 보기</button>':'')+'<button type="button" class="cmx" aria-label="닫기">✕</button></div>'
     +'<textarea class="cmta" placeholder="'+c+'장을 '+(pMode?'쓰고':'읽고')+' 느낀 점, 깨달은 점, 마음에 남은 말씀을 적어 보세요">'+esc(x?x.t:"")+'</textarea>'
     +'<div class="cmfoot"><button type="button" class="cmchk">'+(me[idx]?'체크 풀기':(pMode?'✓ 썼어요':'✓ 읽었어요'))+'</button><button type="button" class="cmdel"'+(x&&x.t?'':' hidden')+'>지우기</button><button type="button" class="cmok">저장</button></div></div>';
   box.hidden=false; document.body.classList.add("cmopen");
@@ -1282,6 +1283,8 @@ function cmOpen(idx){
   ta.addEventListener("input",function(){var o=cmObj(); if(ta.value.trim())o[idx]={t:ta.value.slice(0,4000),at:Date.now()}; else delete o[idx]; cmSave();
     box.querySelector(".cmdel").hidden=!ta.value.trim(); var w=document.getElementById("cmWhen"); if(w&&ta.value.trim())w.textContent=bmDate(Date.now())+' 적음'});
   box.querySelector(".cmx").addEventListener("click",cmClose);
+  /* 📖 말씀 보기: 노트의 성경 보기에서 이 장을 바로 펼침, ✕를 누르면 이 자리로 돌아옴 — 내 통독표에서만 (2026-12-18 사용자 요청) */
+  var go=box.querySelector(".cmgo"); if(go)go.addEventListener("click",function(){cmClose(); location.href="../?bible="+bi+"-"+c});
   box.querySelector(".cmok").addEventListener("click",cmClose);
   var del=box.querySelector(".cmdel"), dT=0;
   del.addEventListener("click",function(){if(!del.classList.contains("arm")){del.classList.add("arm");del.textContent="한 번 더 누르면 지워요";clearTimeout(dT);dT=setTimeout(function(){del.classList.remove("arm");del.textContent="지우기"},3000);return}
@@ -2889,6 +2892,9 @@ body .bk-h button.bk-pin[aria-pressed]{width:21.6px!important;height:21.6px!impo
 .cmhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .cmhead b{font-size:18px;color:#F2C35E}
 .cmhead small{flex:1;font-size:12.5px;color:rgba(244,232,208,.6)}
+.cmhead b{white-space:nowrap}.cmhead small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmgo{flex:none;height:34px;padding:0 13px;border-radius:17px;font:inherit;font-size:13.5px;font-weight:700;white-space:nowrap;cursor:pointer;color:#2A1F08;border:1px solid #8A6A28;background:linear-gradient(180deg,#FFE7A8,#E0B04A);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 0 #6E521C}
+.cmgo:active{transform:translateY(3px);box-shadow:none}
 .cmx{width:34px;height:34px;border-radius:50%;border:1px solid #8A4A5A;background:linear-gradient(180deg,#F5B6C6,#D98098);color:#3A1420;font-size:15px;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 3px 0 #7A3A4A;cursor:pointer;flex:none}
 .cmx:active{transform:translateY(3px);box-shadow:none}
 .cmta{display:block;width:100%;box-sizing:border-box;min-height:150px;height:34vh;max-height:60vh;flex:1 1 auto;resize:none;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,226,180,.3);background:rgba(20,14,9,.55);color:#F4E8D0;font-family:"Binggrae","Noto Sans KR",system-ui,sans-serif;font-size:15.5px;line-height:1.65;outline:none}
