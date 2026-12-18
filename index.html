@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261218k">
+<meta name="app-build" content="b20261218l">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6571,6 +6571,11 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .bview .bvv.bvhasm::after{content:"";position:absolute;left:.73em;top:1.3em;width:5px;height:5px;border-radius:50%;background:#FFD54A}
 .bvmed{position:fixed;inset:0;z-index:82;display:flex;flex-direction:column;background:#0E1016;color:#E6E3EE;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);font-family:"Binggrae","Noto Sans KR",sans-serif}
 .bvmed[hidden],.bvmed [hidden]{display:none!important}
+.bvdoor{position:fixed;left:0;right:0;top:0;z-index:83;overflow:hidden;pointer-events:none}
+.bvleaf{position:absolute;left:0;right:0;overflow:hidden;background:#0E1016;will-change:transform}
+.bvleaf::after{content:"";position:absolute;left:0;right:0;height:1px;background:rgba(255,213,74,.6)}
+.bvleaf.up::after{bottom:0}
+.bvleaf.dn::after{top:0}
 .bvmed .bvbar button{width:36px;padding:0;flex:none}
 .bvmed .bvbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
 .bvmed .bvmt{flex:1;min-width:0;color:#C9B6F2;font-size:18px;font-weight:700;padding-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -23159,6 +23164,32 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       bt.addEventListener("click",function(e){e.stopPropagation();if(Date.now()-at>700)act(bt)})});
   }
   function bvMedEdit(li){bvMedDraw(true); var a=BVM.querySelectorAll(".sayle"), t=a[li==null?a.length-1:Math.min(li,a.length-1)]; if(t)try{t.focus({preventScroll:li==null}); t.setSelectionRange(t.value.length,t.value.length)}catch(e){}}
+  /* 🚪 묵상 화면이 열릴 때 (2026-12-18 사용자 요청): 읽던 장을 그대로 본뜬 두 문짝이 노란 시선 줄(없으면 그 절 가운데)에서 갈라져 위아래로 스르르 열림 */
+  function bvDoorEnd(){document.querySelectorAll(".bvdoor").forEach(function(x){x.remove()})}
+  function bvDoor(from){
+    if(!BV||BV.hidden||!BV.animate)return null; bvDoorEnd();
+    var W=BV.clientWidth, H=BV.clientHeight, sc=BV.querySelector(".bvbody .bvvs"), st=sc?sc.scrollTop:0;
+    var gd=BV.querySelector(".bvguide"), gr=gd&&gd.getBoundingClientRect(), y=(from.top+from.bottom)/2;
+    if(gr&&gr.width&&gr.top>=from.top-4&&gr.top<=from.bottom+4)y=gr.top+gr.height/2;
+    y=Math.round(Math.max(80,Math.min(H-80,y)));
+    var w=document.createElement("div"); w.className="bvdoor"; w.setAttribute("aria-hidden","true"); w.style.height=H+"px";
+    [[0,y],[y,H-y]].forEach(function(a,k){
+      var d=document.createElement("div"), c=BV.cloneNode(true); d.className="bvleaf "+(k?"dn":"up"); d.style.top=a[0]+"px"; d.style.height=a[1]+"px";
+      c.style.cssText+=";position:absolute;inset:auto;left:0;top:"+(-a[0])+"px;width:"+W+"px;height:"+H+"px;margin:0;z-index:0";
+      c.querySelectorAll(".bvguide,.bvturn").forEach(function(g){g.remove()});
+      var m=c.querySelector(".bvmint"); if(m)m.removeAttribute("style");
+      d.appendChild(c); w.appendChild(d)});
+    document.body.appendChild(w);
+    w.querySelectorAll(".bvbody .bvvs").forEach(function(v){v.scrollTop=st});
+    return w;
+  }
+  function bvDoorGo(w){
+    var T=950, o={duration:T,easing:"cubic-bezier(.6,.02,.2,1)",fill:"forwards"};
+    w.children[0].animate([{transform:"translateY(0)"},{transform:"translateY(-103%)"}],o);
+    w.children[1].animate([{transform:"translateY(0)"},{transform:"translateY(103%)"}],o).onfinish=function(){w.remove()};
+    BVM.querySelectorAll(".bvbar,.bvms").forEach(function(x){x.animate([{opacity:.15,transform:"scale(.95)"},{opacity:1,transform:"none"}],{duration:T,easing:"cubic-bezier(.3,.1,.2,1)"})});
+    setTimeout(function(){w.remove()},T+300);
+  }
   function bvMedOpen(k,v,txt,from){
     if(!BVM){
       BVM=document.createElement("div"); BVM.className="bvmed"; BVM.hidden=true; BVM.setAttribute("role","dialog"); BVM.setAttribute("aria-label","말씀 묵상");
@@ -23176,16 +23207,17 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         if(n-dt.t<450&&Math.abs(q.clientX-dt.x)<40&&Math.abs(q.clientY-dt.y)<40){e.preventDefault();dt.t=0;ta0=n;bvMedEdit(li(e.target));return} dt={t:n,x:q.clientX,y:q.clientY}});
       b.addEventListener("dblclick",function(e){if(Date.now()-ta0>900&&e.target.closest(".bvmr"))bvMedEdit(li(e.target))});
     }
+    var door=from&&BVM.hidden&&!bvCalm()?bvDoor(from):null;
     if(BVM.hidden)bvmMode0=sayMode; sayMode="d";   // 줄 칸 편집기가 한 마디 전용 동작(붙여넣은 글에서 말한 분 가르기)을 안 하게
     bvmK=k; bvmV=String(v); BVM.hidden=false; document.body.style.overflow="hidden";
     BVM.querySelector(".bvmt").textContent=bvName(k).replace(/\s*(장|편)$/,"")+":"+v;
     var q=BVM.querySelector(".bvmq"); q.textContent=txt||""; q.dataset.t=txt||""; q.hidden=!txt; BVM.querySelector(".bvms").scrollTop=0;
     var has=!!bvMedGet(); if(has)bvMedDraw(false); else bvMedEdit();
-    if(from&&BVM.animate&&!bvCalm()){var H=innerHeight; BVM.animate([{clipPath:"inset("+Math.max(0,from.top)+"px 12px "+Math.max(0,H-from.bottom)+"px 12px round 18px)",opacity:.35},{clipPath:"inset(0px 0px 0px 0px round 0px)",opacity:1}],{duration:340,easing:"cubic-bezier(.2,.8,.25,1)"})}
+    if(door)bvDoorGo(door);
   }
   function closeBvMed(){
     if(!BVM||BVM.hidden)return; bvMedFlush(); var a=document.activeElement; if(a&&BVM.contains(a))a.blur();
-    BVM.hidden=true; BVM.querySelector(".bvmb").textContent=""; sayMode=bvmMode0;
+    bvDoorEnd(); BVM.hidden=true; BVM.querySelector(".bvmb").textContent=""; sayMode=bvmMode0;
     if(BV&&!BV.hidden){document.body.style.overflow="hidden"; if(BV.dataset.key===bvmK){var p=BV.querySelector('.bvbody .bvv[data-v="'+bvmV+'"]'); if(p)p.classList.toggle("bvhasm",!!bvMedGet())}} else document.body.style.overflow="";
   }
   /* 달력·찾기에서 열기: 그 장을 펴고 그 절의 묵상 화면으로 */
