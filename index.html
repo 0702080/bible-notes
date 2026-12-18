@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261219e">
+<meta name="app-build" content="b20261219f">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -19976,10 +19976,34 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     return w;
   }
   /* ↕ 한 마디·은혜·장면·짧은 말씀 카드 접기·펼치기: 카드 높이와 글이 같은 시간·같은 곡선으로 함께 — 예전 모습은 겹쳐서 페이드 아웃, 새 모습은 페이드 인 (2026-11-27 사용자 요청) */
+  /* 🔉 카드가 펼쳐지고 접힐 때 '스르륵' (2026-12-19 사용자 요청): 종이가 미끄러지는 듯한 잔결 있는 소리, 길이는 애니메이션과 같음(펼침 0.52·접음 0.44초), 펼칠 땐 올라가고 접을 땐 내려감. 휴대폰·PC 모두, 15초 안 쓰면 소리 장치를 쉬게 함 */
+  var slC=null, slB={}, slI=0;
+  function slideBuf(ac,open){
+    var sr=ac.sampleRate, D=open?.52:.44, n=Math.floor(sr*D), b=ac.createBuffer(1,n,sr), d=b.getChannelData(0), l=0, bp=0, l2=0, b2=0, pk=0, i;
+    for(i=0;i<n;i++){
+      var x=i/n, e=x*x*(3-2*x), f=open?900*Math.pow(2.8,e):2500*Math.pow(.36,e);                  // 움직임과 같이 천천히 시작해 천천히 멈춤
+      var k=2*Math.sin(Math.PI*Math.min(f,sr/6.5)/sr), w=Math.random()*2-1; l+=k*bp; bp+=k*(w-l-.95*bp); l2+=k*b2; b2+=k*(bp-l2-.95*b2);   // 결 있는 잡음 — 두 번 걸러 날카로운 쉿 소리를 뺌
+      var fl=.62+.38*Math.sin(6.28319*(30*x*D+9*e*D));                                               // '스르르' 떨림
+      d[i]=b2*Math.pow(Math.sin(Math.PI*Math.pow(x,.8)),1.3)*fl; pk=Math.max(pk,Math.abs(d[i]));
+    }
+    for(i=0;i<n;i++)d[i]*=.42/(pk||1);
+    return b;
+  }
+  function slideSound(open){
+    try{
+      if(document.hidden)return; var AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
+      if(!slC)slC=new AC(); var key=open?"o":"c"; if(!slB[key])slB[key]=slideBuf(slC,open);
+      var t0=performance.now(), go=function(){if(performance.now()-t0>400)return; var s=slC.createBufferSource(); s.buffer=slB[key]; s.connect(slC.destination); s.start()};
+      if(slC.state==="running")go(); else slC.resume().then(go).catch(function(){});
+      clearTimeout(slI); slI=setTimeout(function(){try{if(slC.state==="running")slC.suspend()}catch(e){}},15000);
+    }catch(e){}
+  }
+  function sayFoldMap(){var m={}; if(say)[].forEach.call(say.querySelectorAll(".saycard[data-id]:not(.sayback)"),function(c){m[c.dataset.id]=c.classList.contains("sayfolded")}); return m}
   function drawSay(){
-    var pre=null;
+    var pre=null, fm=sayFoldMap(), q0=drawSay._q; drawSay._q=sayQ;
     try{if(say&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){pre={}; [].forEach.call(say.querySelectorAll(".saycard[data-id]"),function(c){pre[c.dataset.id]={f:c.classList.contains("sayfolded"),h:c.getBoundingClientRect().height,el:c}})}}catch(e){pre=null}
     var r=drawSayRaw.apply(this,arguments);
+    if(say&&!sayQ&&!q0){var fm2=sayFoldMap(), ch=Object.keys(fm2).filter(function(k){return k in fm&&fm[k]!==fm2[k]}); if(ch.length)slideSound(!fm2[ch[0]])}   // 찾기로 펼쳐지는 것은 조용히, 모두 접기·펼치기는 한 번만
     if(say)[].forEach.call(say.querySelectorAll(".saylines"),function(b){if(b._pend&&b.isConnected)lineRows(b)});   // 줄 칸은 그린 그 자리에서 바로 나눔 (깜빡임 없앰, 2026-12-03)
     if(pre&&say)try{
       [].forEach.call(say.querySelectorAll(".saycard[data-id]"),function(c){
