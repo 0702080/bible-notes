@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261218l">
+<meta name="app-build" content="b20261218m">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -17159,6 +17159,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(x.memo.trim()){var rdB=BI("icread","","읽기 모드로 크게 보기"); rdB.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5c3-1.2 6-1 9 1 3-2 6-2.2 9-1v13c-3-1.2-6-1-9 1-3-2-6-2.2-9-1z"/><path d="M12 6.5v13"/></svg>'; bt.insertBefore(rdB,shB.nextSibling)}
     if(x.memo.trim()||x.name){var cpB=BI("iccopy","","기도문 복사"); cpB.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></svg>'; var _rd=bt.querySelector(".icread"); bt.insertBefore(cpB,_rd?_rd.nextSibling:shB.nextSibling)}   // 📋 기도문 복사 (2026-12-17 사용자 요청)
     var rdB0; var phB=BI("icphoto"+(icPh[x.id]?" on":""),"","기도할 사람 사진 — 카드 뒤에 은은하게"); phB.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.2a2.2 2.2 0 0 1 2.2-2.2h2.1l1.5-2.3h4.4l1.5 2.3h.6"/><path d="M17.2 12v6.3a2.2 2.2 0 0 1-2.2 2.2H4.7a2.2 2.2 0 0 1-2.2-2.2V9.2"/><circle cx="9.9" cy="13.6" r="3.3"/><circle class="phplus" cx="18.6" cy="6.4" r="4.6"/><path class="phpl" d="M18.6 4.1v4.6M16.3 6.4h4.6"/></svg>'; if(!icPh[x.id])phB.title=phB.ariaLabel="📷 사진 넣기 — 기도할 사람 사진을 카드 뒤에 은은하게"; bt.insertBefore(phB,(rdB0=bt.querySelector(".icread"))?rdB0.nextSibling:shB.nextSibling);
+    // 🕊 '응답 안 됨'은 글자까지 보이는 알약으로 줄 맨 앞에 (2026-12-18 사용자 요청: 줄 끝에 숨어 안 보임)
+    if(!x.ans&&noB){var noT=document.createElement("span"); noT.className="icnot"; noT.textContent="응답 안 됨"+(x.no?" ✓":""); noB.appendChild(noT); noB.classList.add("icnopill"); bt.insertBefore(noB,bt.querySelector("button"))}
     if(icPh[x.id])icPhotoOn(d,x.id);;
     // 뒷면: 응답 감사 기도 — 적은 게 있으면 읽는 글, 없으면 바로 적는 칸 (2026-11-06 사용자 요청)
     var bk=document.createElement("div"); bk.className="icthx";
@@ -27635,6 +27637,10 @@ body .icv .icform.icfbelow>.icfbtn>span:last-child{display:flex;gap:6px}
 .icv .icp .icbtns.ictopbtns>.icico svg *{stroke:currentColor!important}
 
 /* ↔ 아이콘 단추 끌기 모양 */
+.icv .icp .icbtns.ictopbtns>.icico.icnopill{width:auto!important;min-width:0!important;padding:0 11px 0 8px!important;border-radius:14px!important;gap:5px;filter:none!important}
+.icv .icp .icbtns.ictopbtns>.icico.icnopill svg{margin:0!important;flex:none}
+.icnot{font-size:12.5px;font-weight:700;white-space:nowrap;line-height:1}
+.icv .icp .icbtns.ictopbtns>.icico.icnopill.on{color:#fff!important}
 .icv .icp .icbtns.ictopbtns>.icico{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .icv .icp .icbtns.ictopbtns>.icico.icbdrag{transform:scale(1.25);box-shadow:0 0 0 2px #8FD0F5,0 6px 14px rgba(0,0,0,.5)!important;z-index:3;transition:transform .12s}
 
@@ -27963,7 +27969,8 @@ var p=0; new MutationObserver(function(){if(p)return; p=1; requestAnimationFrame
 </script>
 <script>
 /* ↔ 기도 카드 아이콘 줄: 단추를 꾹(0.4초) 눌러 좌우로 끌면 자리 옮김, 차례는 이 기기에 기억 (2026-12-11 사용자 요청) */
-(function(){var KEY="bible-ic-btnord",KS=["icshot","icread","iccopy","icphoto","icpray","icfix","icmv","ictense","icsrm","ichold","icno","icans"];
+(function(){var KEY="bible-ic-btnord",KS=["icno","icshot","icread","iccopy","icphoto","icpray","icfix","icmv","ictense","icsrm","ichold","icans"];
+  try{if(!localStorage.getItem("bible-ic-nofirst")){var o0=JSON.parse(localStorage.getItem(KEY)||"[]"); if(Array.isArray(o0)&&o0.length)localStorage.setItem(KEY,JSON.stringify(["icno"].concat(o0.filter(function(k){return k!=="icno"})))); localStorage.setItem("bible-ic-nofirst","1")}}catch(e){}   // 예전에 정한 차례에서도 '응답 안 됨'을 한 번 맨 앞으로 (2026-12-18)
   function kOf(b){for(var i=0;i<KS.length;i++)if(b.classList&&b.classList.contains(KS[i]))return KS[i]; return ""}
   function ord(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}}
   function apply(row){var o=ord(); if(!o.length)return; var bs=[].slice.call(row.children).filter(function(b){return kOf(b)}); if(bs.length<2)return;
