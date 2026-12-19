@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261219n">
+<meta name="app-build" content="b20261219-bmdbl">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -8728,6 +8728,10 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
           prdEdOpen(nn.id,np.id); var nc2=prd.querySelector('.prdcard[data-pid="'+np.id+'"]'); if(nc2)setTimeout(function(){nc2.scrollIntoView({block:"start",behavior:"smooth"})},40); return}
         if(e.target.closest(".prdedok")){prdEdSave();return}
         if(e.target.closest(".prdedno")){prdNewDrop(); prdEd={nid:"",pid:""};drawPrayRead();return}
+        var bmc=e.target.closest(".prdbm");
+        if(bmc&&bmc.dataset.bid&&!e.target.closest("button,textarea,input,.icchk")){var bk="bm/"+bmc.dataset.bid, bnow=Date.now();
+          if(prdTap.k===bk&&bnow-prdTap.t<450){prdTap={k:"",t:0}; if(prdEd.pid)prdEdSave(); prdEdOpen("bm",bmc.dataset.bid); return}
+          prdTap={k:bk,t:bnow}; return}
         var a=e.target.closest(".prdcard"); if(!a||a.classList.contains("prdthx")||e.target.closest("button,textarea"))return;
         var k=a.dataset.nid+"/"+a.dataset.pid, now=Date.now();
         if(prdTap.k===k&&now-prdTap.t<450){prdTap={k:"",t:0}; if(prdEd.pid)prdEdSave(); prdEdOpen(a.dataset.nid,a.dataset.pid); return}
@@ -8810,6 +8814,10 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     root.querySelectorAll(".prdmode button").forEach(function(b){b.classList.toggle("on",b.dataset.m===m)})}   // ✏️ 고치기=꾹 누르면 글 고르기, ✋ 줄 옮기기=문장을 잡자마자 끌기·키보드 안 뜸 (2026-11-25 사용자 요청)
   function prdNewDrop(){var id=prd&&prd._newPid; if(!id)return; prd._newPid=""; notes.forEach(function(n){if(n.prays&&n.prays.some(function(y){return y.id===id}))n.prays=n.prays.filter(function(y){return y.id!==id})})}   // 새로 쓰다 그만둔 기도는 지움
   function prdEdSave(){
+    if(prdEd.nid==="bm"){var bt=prd&&prd.querySelector(".prded"), bid=prdEd.pid; prdEd={nid:"",pid:""};   /* 성경 보기에서 쓴 기도 고치기 저장 (2026-12-19) */
+      if(bt){var bo=sayData(), bx=bo.items.filter(function(y){return y.id===bid})[0], bv=bt.value.replace(/\r/g,"").replace(/\s+$/,"").slice(0,20000);
+        if(bx&&bv.trim()&&bv!==bx.t){bx.t=bv; bx.at=Math.max(Date.now(),(+bx.at||0)+1); saveSay(bo); toast("기도를 고쳤어요")}}
+      drawPrayRead(); return}
     var t=prd&&prd.querySelector(".prded"), n=notes.get(prdEd.nid), x=n&&(n.prays||[]).find(function(y){return y.id===prdEd.pid});
     if(x&&prd._newPid===x.id){var tv=t?t.value:x.t; if(!tv.trim()||tv.replace(/\s+/g,"")===PRAY_TPL.replace(/\s+/g,"")||tv.replace(/\s+/g,"")===PRAY_HEAD.replace(/\s+/g,"")){prdNewDrop(); prdEd={nid:"",pid:""}; drawPrayRead(); return}
       prd._newPid=""; if(t)t.value=prayEnd(t.value,0); x.t=(t?t.value:x.t).slice(0,2000); x.tk=0; x.at=Date.now(); scheduleSave(n.id); render(); toast("기도를 올려드렸어요 🙏"); prdEd={nid:"",pid:""}; drawPrayRead(); return}
@@ -8869,7 +8877,9 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         bs.innerHTML='<div class="prdword"><div class="prdhd"><b class="prdref"></b><button type="button" class="prdgo">열기·고치기</button></div><p class="prdverse"></p></div><article class="prdit prdbm"><div class="prdmeta"><span></span></div><p class="prdtext"></p></article>';
         bs.querySelector(".prdref").textContent=g.bm.who; var bv=bs.querySelector(".prdverse"); if(g.w)vGutFill(bv,g.w,""); else bv.remove();
         var bg=bs.querySelector(".prdgo"); bg.dataset.bm=g.bm.id; bg.parentNode.insertBefore(prdFoldBtn(bs,g.bm.id,1),bg);
-        bs.querySelector(".prdmeta span").textContent=dateLabel(g.t)+"  ·  성경 보기에서 씀"; bs.querySelector(".prdtext").textContent=g.tx; bs.querySelector(".prdbm").appendChild(prdCkHost(g.bm.id,ckAll));
+        bs.querySelector(".prdmeta span").textContent=dateLabel(g.t)+"  ·  성경 보기에서 씀"; bs.querySelector(".prdtext").textContent=g.tx; bs.querySelector(".prdbm").dataset.bid=g.bm.id;
+        if(prdEd.nid==="bm"&&prdEd.pid===g.bm.id){var bpt=bs.querySelector(".prdtext"), bta=document.createElement("textarea"); bta.className="prded"; bta.setAttribute("aria-label","기도 고치기"); bta.value=String(g.bm.t||""); bpt.replaceWith(bta);
+          var bdb=document.createElement("div"); bdb.className="prdedb"; bdb.innerHTML='<button type="button" class="prdedno">취소</button><button type="button" class="prdedok">저장</button>'; bta.after(bdb)}   /* 👆👆 성경 보기에서 쓴 기도도 두 번 누르면 그 자리에서 고치기 (2026-12-19 사용자 요청) */ bs.querySelector(".prdbm").appendChild(prdCkHost(g.bm.id,ckAll));
         list.appendChild(bs); return}
       var n=g.n, ps=g.ps;
       var sec=document.createElement("section"); sec.className="prdsec";
