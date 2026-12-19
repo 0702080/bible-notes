@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261219-prdved2">
+<meta name="app-build" content="b20261220-bvmargin">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6683,7 +6683,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .bvbody{padding:8px 14px 60px}
 .bvbody>*{position:relative}
 .bvbody::before{content:"";display:none}
-.bvcard{background:#24222E;border:1.5px solid #6E6390;border-radius:18px;padding:18px 16px 6px 10px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.bvcard{background:#24222E;border:1.5px solid #6E6390;border-radius:18px;padding:18px 10px 6px 10px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .bvh{color:#C9B6F2;letter-spacing:0;font-size:1.05em;text-align:left;margin:0 0 4px 6px;line-height:1.45}
 .bvsub{color:#8A8698;font-size:.66em;margin:0 0 12px 6px}
 .bvcard .bvhr{height:1px;background:rgba(255,255,255,.08);margin:0 0 14px 6px}
@@ -23116,7 +23116,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var vs=cd.querySelector(".bvvs"); if(!vs)return;
     if(!g){g=document.createElement("div");g.className="bvguide";vs.appendChild(g)}
     var on=BV.classList.contains("bvchap")&&vs&&!!cd.querySelector(".bvv.bvmint")&&!cd.querySelector(".bvediting");
-    if(vs){var ll=bvLines(vs), ly=ll.length?ll[ll.length-1].y:0, pb=Math.ceil(ly?bvFocSt(vs,ly)+vs.clientHeight-ly:vs.clientHeight*0.5);if(vs._pb!==pb){vs._pb=pb;vs.style.paddingBottom=pb+"px"}} g.hidden=!on; if(on){var bt=vs.querySelector(".bvmint .bvt"); if(bt)g.style.left=Math.max(4,Math.round(bt.getBoundingClientRect().left-vs.getBoundingClientRect().left))+"px";   /* 절 번호 칸에는 줄을 긋지 않음 (2026-12-19) */
+    if(vs){var ll=bvLines(vs), ly=ll.length?ll[ll.length-1].y:0, pb=Math.ceil(ly?bvFocSt(vs,ly)+vs.clientHeight-ly:vs.clientHeight*0.5);if(vs._pb!==pb){vs._pb=pb;vs.style.paddingBottom=pb+"px"}} g.hidden=!on; if(on){var bt=vs.querySelector(".bvmint .bvt"); if(bt)g.style.left=Math.max(4,Math.round(bt.getBoundingClientRect().left-vs.getBoundingClientRect().left))+"px"; var mb=vs.querySelector(".bvv.bvmint"); if(mb)g.style.right=Math.max(4,Math.round(vs.getBoundingClientRect().right-mb.getBoundingClientRect().right+10))+"px";   /* 줄 오른쪽 끝은 초록 칸 둥근 모서리 안에서 끝남 — 마지막 줄에서 모서리 밖으로 삐져나가던 것 (2026-12-20 사용자 요청) */   /* 절 번호 칸에는 줄을 긋지 않음 (2026-12-19) */
       var nl=bvNear(vs); if(nl)bvTick(vs,nl);bvGuideTo(g,vs,nl?nl.y:vs.scrollTop+vs.clientHeight*0.5)} else g._y=null;
   }
   /* ✍️ 장을 끝 절까지 다 쓰면 내 통독표(tongdok2)의 필사에 그 장을 체크 (2026-12-18 사용자 요청)
