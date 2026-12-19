@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261219-bvref">
+<meta name="app-build" content="b20261219-prdverse">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6510,6 +6510,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .prd .prdmeta .prdnew{flex:0 0 auto;margin-left:auto;margin-right:10px;width:32px;height:32px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:19px;font-weight:700;line-height:1;color:#2A1F08;background:radial-gradient(circle at 35% 30%,#FFE7A6,#E3B65A 60%,#B88A2E)!important;border:1px solid #8A6A28!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #6E521C,0 4px 8px rgba(0,0,0,.4)!important;}
 .prd .prdmeta .prdnew:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 1px 0 #6E521C!important}
 .prd .prdmeta .prdnew+.prdtf{margin-left:0!important}
+.prd .prdmeta .prdbmnew{margin-left:auto}
+.prd .prded.prdved{min-height:120px}
 .prd .prdmeta .prdnew{width:28px!important;height:28px!important;margin-right:8px!important;margin-bottom:4px!important;font-size:16px!important;font-weight:600!important;border:1px solid rgba(255,255,255,.14)!important;background:linear-gradient(180deg,#4A4858 0%,#34323F 55%,#2A2834 100%)!important;color:color-mix(in srgb,var(--ic,#C9A8FF) 55%,#fff)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 0 #16151B,0 6px 10px rgba(0,0,0,.45)!important;transition:transform .08s,box-shadow .08s}
 .prd .prdmeta .prdnew:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 0 #16151B,0 2px 4px rgba(0,0,0,.4)!important}
 </style>
@@ -8734,6 +8736,11 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         var tg=e.target.closest(".prdthgo,.prdthback");   // 앞면 ↔ 뒷면(응답 감사 기도)
         if(tg){var tc=tg.closest(".prdcard"); prdThx=tg.classList.contains("prdthgo")?{nid:tc.dataset.nid,pid:tc.dataset.pid}:{nid:"",pid:""}; var ae0=document.activeElement; if(ae0&&ae0.blur)ae0.blur(); drawPrayRead(); var nc=prd.querySelector('.prdcard[data-pid="'+tc.dataset.pid+'"]'); if(nc)nc.classList.add("prdflipin"); return}
         var pmb=e.target.closest(".prdmode button"); if(pmb){prd._lm=pmb.dataset.m; prdModeSet(pmb.closest(".prdcard")||prd,prd._lm); if(prd._lm==="move")toast("✋ 문장을 잡고 위아래로 끌어 옮겨요"); return}
+        var pbn=e.target.closest(".prdbmnew");   // ＋ 성경 보기 말씀에 기도 더 쓰기 (2026-12-19 사용자 요청)
+        if(pbn){if(prdEd.pid)prdEdSave(); delete prdFold["bm-"+pbn.dataset.gk.replace("|","-")]; prdEdOpen("bmnew",pbn.dataset.gk); return}
+        var pvv=e.target.closest(".prdverse");
+        if(pvv&&!e.target.closest("button,textarea,input")){var vsec=pvv.closest(".prdsec"), vk=vsec&&vsec.dataset.vk;
+          if(vk){var vkk="v/"+vk, vnow=Date.now(); if(prdTap.k===vkk&&vnow-prdTap.t<450){prdTap={k:"",t:0}; if(prdEd.pid)prdEdSave(); var ci=vk.indexOf(":"); prdEdOpen(vk.slice(0,ci),vk.slice(ci+1)); return} prdTap={k:vkk,t:vnow}; return}}
         var pnw=e.target.closest(".prdnew");   // ＋ 이 말씀으로 새 기도문 (2026-12-12 사용자 요청)
         if(pnw){var nn=notes.get(pnw.dataset.id); if(!nn)return; if(prdEd.pid)prdEdSave();
           if(!nn.prays)nn.prays=[]; var np={id:qid(),t:PRAY_TPL,at:Date.now(),ans:0,an:""}; nn.prays.push(np); prd._newPid=np.id;
@@ -8810,7 +8817,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     return f;
   }
   function prdBmOpen(id){   // 성경 보기에서 적은 기도를 말씀기도 창 위에 열기 — 닫으면 보던 자리로 (2026-12-19)
-    var m=/^bm-([0-9a-z]+-\d+)-(\d+)$/i.exec(id); if(!m)return; var c=myChapters()[m[1]], v=c&&c.v.filter(function(y){return String(y.v)===m[2]})[0];
+    var m=/^bm-([0-9a-z]+-\d+)-(\d+)(?:-x[0-9a-z]+)?$/i.exec(id); if(!m)return; var c=myChapters()[m[1]], v=c&&c.v.filter(function(y){return String(y.v)===m[2]})[0];
     bvMedOpen(m[1],m[2],v?v.t:"");
   }
   function closePrayRead(){if(!prd)return; if(prd._newPid){if(prdEd.pid===prd._newPid)prdEdSave(); else prdNewDrop()} prdTlHide(); prdFilter="all"; prd.hidden=true; document.body.style.overflow=""; $("fab").hidden=reorderMode}
@@ -8827,6 +8834,16 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     root.querySelectorAll(".prdmode button").forEach(function(b){b.classList.toggle("on",b.dataset.m===m)})}   // ✏️ 고치기=꾹 누르면 글 고르기, ✋ 줄 옮기기=문장을 잡자마자 끌기·키보드 안 뜸 (2026-11-25 사용자 요청)
   function prdNewDrop(){var id=prd&&prd._newPid; if(!id)return; prd._newPid=""; notes.forEach(function(n){if(n.prays&&n.prays.some(function(y){return y.id===id}))n.prays=n.prays.filter(function(y){return y.id!==id})})}   // 새로 쓰다 그만둔 기도는 지움
   function prdEdSave(){
+    if(prdEd.nid==="nv"||prdEd.nid==="bmv"||prdEd.nid==="bmnew"){var kd=prdEd.nid, kp=prdEd.pid, et=prd&&prd.querySelector(".prded"), ev=et?et.value.replace(/\r/g,"").replace(/\s+$/,""):null; prdEd={nid:"",pid:""};
+      if(ev!=null){
+        if(kd==="nv"){var nn=notes.get(kp); if(nn&&ev.trim()&&ev!==nn.text){nn.text=ev; if(typeof focusMode!=="undefined")focusMode.delete(nn.id); scheduleSave(nn.id); render(); toast("말씀을 고쳤어요")}}
+        else{var kk=kp.split("|")[0], kv=kp.split("|")[1];
+          if(kd==="bmv"){var ca=myChaptersAll()[kk], cv=ca&&ca.v&&ca.v.filter(function(y){return String(y.v)===kv})[0]; if(cv&&ev.trim()&&ev!==cv.t){cv.t=ev; saveMyChapter(kk,ca.v); toast("말씀을 고쳤어요")}}
+          else if(ev.trim()){var so=sayData(), sid="bm-"+kk+"-"+kv, nw=Date.now(), old=so.items.filter(function(y){return y.id.indexOf(sid)===0})[0], ex=so.items.some(function(y){return y.id===sid});
+            if(ex)sid+="-x"+nw.toString(36);
+            so.items.unshift({id:sid,t:ev.slice(0,20000),who:old?old.who:(bvName(kk).replace(/\s*(장|편)$/,"")+":"+kv),topic:"",note:"",bm:1,gr:1,dd:nw,at:Math.max(nw,((so.del&&+so.del[sid])||0)+1)}); if(so.del)delete so.del[sid];
+            saveSay(so); toast("기도를 올려드렸어요 🙏")}}}
+      drawPrayRead(); return}
     if(prdEd.nid==="bm"){var bt=prd&&prd.querySelector(".prded"), bid=prdEd.pid; prdEd={nid:"",pid:""};   /* 성경 보기에서 쓴 기도 고치기 저장 (2026-12-19) */
       if(bt){var bo=sayData(), bx=bo.items.filter(function(y){return y.id===bid})[0], bv=bt.value.replace(/\r/g,"").replace(/\s+$/,"").slice(0,20000);
         if(bx&&bv.trim()&&bv!==bx.t){bx.t=bv; bx.at=Math.max(Date.now(),(+bx.at||0)+1); saveSay(bo); toast("기도를 고쳤어요")}}
@@ -8879,25 +8896,41 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       if(ps.length)groups.push({n:n,ps:ps,t:+ps[0].at||0});
     });
     // ✍️ 성경 보기에서 절을 벌려 적은 기도·묵상(bm)도 그 말씀과 함께 (2026-12-19 사용자 요청)
-    if(!prdNote&&prdFilter!=="ans"){var mch=myChapters(), qm3=prdQm(); sayData().items.forEach(function(x){
-      var m=x&&x.bm&&String(x.t||"").trim()&&/^bm-([0-9a-z]+-\d+)-(\d+)$/i.exec(x.id); if(!m)return; total++;
-      var c=mch[m[1]], vv=c&&c.v.filter(function(y){return String(y.v)===m[2]})[0], w=vv?String(vv.t).replace(/^[\s.)]+/,""):"", t=hlStrip(x.t);
-      if(prdQ&&!qm3(x.who,w,t))return; groups.push({bm:x,w:w,tx:t,t:+x.dd||+x.at||0})})}
+    if(!prdNote&&prdFilter!=="ans"){var mch=myChapters(), qm3=prdQm(), BG={}; sayData().items.forEach(function(x){
+      var m=x&&x.bm&&String(x.t||"").trim()&&/^bm-([0-9a-z]+-\d+)-(\d+)(?:-x[0-9a-z]+)?$/i.exec(x.id); if(!m)return; total++;
+      var gk=m[1]+"|"+m[2], g=BG[gk]; if(!g){var c=mch[m[1]], vv=c&&c.v.filter(function(y){return String(y.v)===m[2]})[0]; g=BG[gk]={bm:x,gk:gk,k:m[1],v:m[2],who:x.who,w:vv?String(vv.t).replace(/^[\s.)]+/,""):"",items:[],t:0}}
+      if(x.id==="bm-"+m[1]+"-"+m[2])g.bm=x; g.items.push(x); g.t=Math.max(g.t,+x.dd||+x.at||0)});
+      Object.keys(BG).forEach(function(gk){var g=BG[gk]; if(prdQ&&!qm3(g.who,g.w)){g.items=g.items.filter(function(x){return qm3(x.who,hlStrip(x.t))}); if(!g.items.length)return}
+        g.items.sort(function(a,b){return (+b.dd||+b.at||0)-(+a.dd||+a.at||0)}); groups.push(g)})}   /* 한 절에 기도 여러 개 — 맨 처음 것 bm-장-절, 더 쓴 것 bm-장-절-x… (2026-12-19 사용자 요청) */
     groups.sort(function(a,b){return b.t-a.t});
     groups.forEach(function(g){
       if(g.bm){
-        var bs=document.createElement("section"); bs.className="prdsec";
-        bs.innerHTML='<div class="prdword"><div class="prdhd"><b class="prdref"></b><button type="button" class="prdgo">열기·고치기</button></div><p class="prdverse"></p></div><article class="prdit prdbm"><div class="prdmeta"><span></span></div><p class="prdtext"></p></article>';
-        bs.querySelector(".prdref").textContent=g.bm.who; var bv=bs.querySelector(".prdverse"); if(g.w)vGutFill(bv,g.w,""); else bv.remove();
-        var bg=bs.querySelector(".prdgo"); bg.dataset.bm=g.bm.id; bg.parentNode.insertBefore(prdFoldBtn(bs,g.bm.id,1),bg);
-        bs.querySelector(".prdmeta span").textContent=dateLabel(g.t)+"  ·  성경 보기에서 씀"; bs.querySelector(".prdtext").textContent=g.tx; bs.querySelector(".prdbm").dataset.bid=g.bm.id;
-        if(prdEd.nid==="bm"&&prdEd.pid===g.bm.id){var bpt=bs.querySelector(".prdtext"), bta=document.createElement("textarea"); bta.className="prded"; bta.setAttribute("aria-label","기도 고치기"); bta.value=String(g.bm.t||""); bpt.replaceWith(bta);
-          var bdb=document.createElement("div"); bdb.className="prdedb"; bdb.innerHTML='<button type="button" class="prdedno">취소</button><button type="button" class="prdedok">저장</button>'; bta.after(bdb)}   /* 👆👆 성경 보기에서 쓴 기도도 두 번 누르면 그 자리에서 고치기 (2026-12-19 사용자 요청) */ bs.querySelector(".prdbm").appendChild(prdCkHost(g.bm.id,ckAll));
+        var bs=document.createElement("section"); bs.className="prdsec"; bs.dataset.vk="bmv:"+g.gk;
+        bs.innerHTML='<div class="prdword"><div class="prdhd"><b class="prdref"></b><button type="button" class="prdgo">열기·고치기</button></div><p class="prdverse"></p></div>';
+        bs.querySelector(".prdref").textContent=g.who; var bv=bs.querySelector(".prdverse");
+        if(prdEd.nid==="bmv"&&prdEd.pid===g.gk){var vta=document.createElement("textarea"); vta.className="prded prdved"; vta.setAttribute("aria-label","말씀 고치기"); var vc0=mch[g.k], vv0=vc0&&vc0.v.filter(function(y){return String(y.v)===g.v})[0]; vta.value=vv0?String(vv0.t):g.w; bv.replaceWith(vta);
+          var vdb=document.createElement("div"); vdb.className="prdedb"; vdb.innerHTML='<button type="button" class="prdedno">취소</button><button type="button" class="prdedok">저장</button>'; vta.after(vdb)}
+        else if(g.w)vGutFill(bv,g.w,""); else bv.remove();
+        var bg=bs.querySelector(".prdgo"); bg.dataset.bm=g.bm.id; bg.parentNode.insertBefore(prdFoldBtn(bs,"bm-"+g.k+"-"+g.v,g.items.length),bg);
+        function bmArt(x,isNew){var ar=document.createElement("article"); ar.className="prdit prdbm"; ar.innerHTML='<div class="prdmeta"><span></span></div><p class="prdtext"></p>';
+          if(!isNew){ar.dataset.bid=x.id; ar.querySelector(".prdmeta span").textContent=dateLabel(+x.dd||+x.at||Date.now())+"  ·  성경 보기에서 씀"; ar.querySelector(".prdtext").textContent=hlStrip(x.t)}
+          else ar.querySelector(".prdmeta span").textContent=dateLabel(Date.now())+"  ·  새 기도";
+          if(isNew||(prdEd.nid==="bm"&&prdEd.pid===x.id)){var bpt=ar.querySelector(".prdtext"), bta=document.createElement("textarea"); bta.className="prded"; bta.setAttribute("aria-label",isNew?"새 기도":"기도 고치기"); bta.value=isNew?"":String(x.t||""); if(isNew)bta.placeholder="이 말씀으로 드리는 기도를 적어 보세요"; bpt.replaceWith(bta);
+            var bdb=document.createElement("div"); bdb.className="prdedb"; bdb.innerHTML='<button type="button" class="prdedno">취소</button><button type="button" class="prdedok">저장</button>'; bta.after(bdb)}   /* 👆👆 두 번 누르면 그 자리에서 고치기 (2026-12-19) */
+          if(!isNew&&x===g.items[0]){var nb=document.createElement("button"); nb.type="button"; nb.className="prdnew prdbmnew"; nb.dataset.gk=g.gk; nb.setAttribute("aria-label","이 말씀으로 기도 더 쓰기"); nb.title="기도 더 쓰기"; nb.textContent="＋"; ar.querySelector(".prdmeta").appendChild(nb)}
+          if(!isNew&&x===g.bm)ar.appendChild(prdCkHost(x.id,ckAll));
+          bs.appendChild(ar)}
+        if(prdEd.nid==="bmnew"&&prdEd.pid===g.gk)bmArt(null,1);
+        g.items.forEach(function(x){bmArt(x,0)});
         list.appendChild(bs); return}
       var n=g.n, ps=g.ps;
       var sec=document.createElement("section"); sec.className="prdsec";
       sec.innerHTML='<div class="prdword"><div class="prdhd"><b class="prdref"></b><button type="button" class="prdgo">카드로 가기</button></div><p class="prdverse"></p></div>';
-      sec.querySelector(".prdref").textContent=n.ref; vGutFill(sec.querySelector(".prdverse"),n.text,n.id); sec.querySelector(".prdgo").dataset.id=n.id;
+      sec.querySelector(".prdref").textContent=n.ref; sec.dataset.vk="nv:"+n.id;
+      if(prdEd.nid==="nv"&&prdEd.pid===n.id){var nvt=document.createElement("textarea"); nvt.className="prded prdved"; nvt.setAttribute("aria-label","말씀 고치기"); nvt.value=String(n.text||""); sec.querySelector(".prdverse").replaceWith(nvt);
+        var nvb=document.createElement("div"); nvb.className="prdedb"; nvb.innerHTML='<button type="button" class="prdedno">취소</button><button type="button" class="prdedok">저장</button>'; nvt.after(nvb)}   /* 👆👆 위 말씀도 두 번 누르면 고치기 ↔ 읽기 (2026-12-19 사용자 요청) */
+      else vGutFill(sec.querySelector(".prdverse"),n.text,n.id);
+      sec.querySelector(".prdgo").dataset.id=n.id;
       if(prdNote)sec.querySelector(".prdgo").remove();
       var hd0=sec.querySelector(".prdhd"); hd0.insertBefore(prdFoldBtn(sec,n.id,ps.length),hd0.querySelector(".prdgo"));
 
@@ -23426,7 +23459,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   }
   /* 달력·찾기에서 열기: 그 장을 펴고 그 절의 묵상 화면으로 */
   function openBvMed(id){
-    var m=/^bm-([0-9a-z]+-\d+)-(\d+)$/i.exec(id); if(!m)return; var c=myChapters()[m[1]], x=c&&c.v.filter(function(y){return String(y.v)===m[2]})[0];
+    var m=/^bm-([0-9a-z]+-\d+)-(\d+)(?:-x[0-9a-z]+)?$/i.exec(id); if(!m)return; var c=myChapters()[m[1]], x=c&&c.v.filter(function(y){return String(y.v)===m[2]})[0];
     if(c){try{localStorage.setItem("bible-bv-last",m[1])}catch(e){} bvMk(m[1],[m[2]]); openBibleView()}
     bvMedOpen(m[1],m[2],x?x.t:"");
   }
