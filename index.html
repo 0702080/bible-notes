@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261219-prdverse">
+<meta name="app-build" content="b20261219-prdved2">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -8908,14 +8908,14 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         var bs=document.createElement("section"); bs.className="prdsec"; bs.dataset.vk="bmv:"+g.gk;
         bs.innerHTML='<div class="prdword"><div class="prdhd"><b class="prdref"></b><button type="button" class="prdgo">열기·고치기</button></div><p class="prdverse"></p></div>';
         bs.querySelector(".prdref").textContent=g.who; var bv=bs.querySelector(".prdverse");
-        if(prdEd.nid==="bmv"&&prdEd.pid===g.gk){var vta=document.createElement("textarea"); vta.className="prded prdved"; vta.setAttribute("aria-label","말씀 고치기"); var vc0=mch[g.k], vv0=vc0&&vc0.v.filter(function(y){return String(y.v)===g.v})[0]; vta.value=vv0?String(vv0.t):g.w; bv.replaceWith(vta);
+        if(prdEd.nid==="bmv"&&prdEd.pid===g.gk){var vta=document.createElement("textarea"); vta.className="prdved prded"; vta.setAttribute("aria-label","말씀 고치기"); var vc0=mch[g.k], vv0=vc0&&vc0.v.filter(function(y){return String(y.v)===g.v})[0]; vta.value=vv0?String(vv0.t):g.w; bv.replaceWith(vta);
           var vdb=document.createElement("div"); vdb.className="prdedb"; vdb.innerHTML='<button type="button" class="prdedno">취소</button><button type="button" class="prdedok">저장</button>'; vta.after(vdb)}
         else if(g.w)vGutFill(bv,g.w,""); else bv.remove();
         var bg=bs.querySelector(".prdgo"); bg.dataset.bm=g.bm.id; bg.parentNode.insertBefore(prdFoldBtn(bs,"bm-"+g.k+"-"+g.v,g.items.length),bg);
         function bmArt(x,isNew){var ar=document.createElement("article"); ar.className="prdit prdbm"; ar.innerHTML='<div class="prdmeta"><span></span></div><p class="prdtext"></p>';
           if(!isNew){ar.dataset.bid=x.id; ar.querySelector(".prdmeta span").textContent=dateLabel(+x.dd||+x.at||Date.now())+"  ·  성경 보기에서 씀"; ar.querySelector(".prdtext").textContent=hlStrip(x.t)}
           else ar.querySelector(".prdmeta span").textContent=dateLabel(Date.now())+"  ·  새 기도";
-          if(isNew||(prdEd.nid==="bm"&&prdEd.pid===x.id)){var bpt=ar.querySelector(".prdtext"), bta=document.createElement("textarea"); bta.className="prded"; bta.setAttribute("aria-label",isNew?"새 기도":"기도 고치기"); bta.value=isNew?"":String(x.t||""); if(isNew)bta.placeholder="이 말씀으로 드리는 기도를 적어 보세요"; bpt.replaceWith(bta);
+          if(isNew||(prdEd.nid==="bm"&&prdEd.pid===x.id)){var bpt=ar.querySelector(".prdtext"), bta=document.createElement("textarea"); bta.className=isNew?"prdnewta prded":"prdbmta prded"; bta.setAttribute("aria-label",isNew?"새 기도":"기도 고치기");   /* 첫 클래스가 칸 높이 기억 열쇠 — 기도 고치기 칸(prded)의 큰 높이가 옮겨 붙지 않게 (2026-12-19) */ bta.value=isNew?"":String(x.t||""); if(isNew)bta.placeholder="이 말씀으로 드리는 기도를 적어 보세요"; bpt.replaceWith(bta);
             var bdb=document.createElement("div"); bdb.className="prdedb"; bdb.innerHTML='<button type="button" class="prdedno">취소</button><button type="button" class="prdedok">저장</button>'; bta.after(bdb)}   /* 👆👆 두 번 누르면 그 자리에서 고치기 (2026-12-19) */
           if(!isNew&&x===g.items[0]){var nb=document.createElement("button"); nb.type="button"; nb.className="prdnew prdbmnew"; nb.dataset.gk=g.gk; nb.setAttribute("aria-label","이 말씀으로 기도 더 쓰기"); nb.title="기도 더 쓰기"; nb.textContent="＋"; ar.querySelector(".prdmeta").appendChild(nb)}
           if(!isNew&&x===g.bm)ar.appendChild(prdCkHost(x.id,ckAll));
@@ -8927,7 +8927,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       var sec=document.createElement("section"); sec.className="prdsec";
       sec.innerHTML='<div class="prdword"><div class="prdhd"><b class="prdref"></b><button type="button" class="prdgo">카드로 가기</button></div><p class="prdverse"></p></div>';
       sec.querySelector(".prdref").textContent=n.ref; sec.dataset.vk="nv:"+n.id;
-      if(prdEd.nid==="nv"&&prdEd.pid===n.id){var nvt=document.createElement("textarea"); nvt.className="prded prdved"; nvt.setAttribute("aria-label","말씀 고치기"); nvt.value=String(n.text||""); sec.querySelector(".prdverse").replaceWith(nvt);
+      if(prdEd.nid==="nv"&&prdEd.pid===n.id){var nvt=document.createElement("textarea"); nvt.className="prdved prded"; nvt.setAttribute("aria-label","말씀 고치기"); nvt.value=String(n.text||""); sec.querySelector(".prdverse").replaceWith(nvt);
         var nvb=document.createElement("div"); nvb.className="prdedb"; nvb.innerHTML='<button type="button" class="prdedno">취소</button><button type="button" class="prdedok">저장</button>'; nvt.after(nvb)}   /* 👆👆 위 말씀도 두 번 누르면 고치기 ↔ 읽기 (2026-12-19 사용자 요청) */
       else vGutFill(sec.querySelector(".prdverse"),n.text,n.id);
       sec.querySelector(".prdgo").dataset.id=n.id;
