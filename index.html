@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261219-bmdbl">
+<meta name="app-build" content="b20261219-ps121">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6328,6 +6328,7 @@ body .prd .prdedb .prdedok{font-weight:700}
 /* 🔤 말씀 카드 영어 줄 보이기·숨기기 (2026-12-03 사용자 요청) */
 .note:not(.hasen) .chead .env{display:none!important}
 .note:not(.hasname) .chead .namev{display:none!important}
+.verse .pnhym{display:block;margin-top:18px;padding-top:12px;border-top:1px dashed color-mix(in srgb,var(--gold) 40%,transparent);font-size:14px;line-height:1.5;color:color-mix(in srgb,var(--gold) 85%,#fff);text-indent:0;white-space:normal}
 .chead .namev svg{width:15px;height:15px;fill:none;stroke:#F2C46B;stroke-width:2.2;stroke-linecap:round}
 .note:not(.open) .chead .namev svg{width:12px;height:12px}
 .pndlg .pnform{display:flex;gap:8px;margin:2px 0 6px}
@@ -6835,7 +6836,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   /* 👤 ○○ 자리에 이름 넣기 — 시편 91·23처럼 ○○아·○○이는… 이 있는 말씀을 그 이름으로 보여 줌. 저장된 말씀은 그대로 (2026-12-10 사용자 요청) */
   var PN_TX=/[○◯〇]{2,}/, PN_RF=/[○◯〇OＯ]{2,}/;
   function pnHasTx(n){return PN_TX.test(String(n.text||""))}
-  function pnFirst(n){return !pnHasTx(n)&&/시편\s*23(?!\d)/.test(String(n.ref||""))}   // 시편 23편: 나·내 자리에 이름 (2026-12-10 사용자 요청)
+  function pnYouRef(n){return !pnHasTx(n)&&/시편\s*121(?!\d)/.test(String(n.ref||""))}   /* 시편 121편: 너·네 자리에 이름 (2026-12-19 사용자 요청) */
+  function pnFirst(n){return !pnHasTx(n)&&(/시편\s*23(?!\d)/.test(String(n.ref||""))||pnYouRef(n))}   // 시편 23편: 나·내 자리에 이름 (2026-12-10 사용자 요청)
   function pnHasOwn(n){return pnHasTx(n)||PN_RF.test(String(n.ref||""))||pnFirst(n)}
   function pnThey(n){return /(^|[^가-힣])그들/.test(String(n.text||""))}   // 그들이 있는 카드도 👤 — 누르면 위로 카드로 복사 (2026-12-10)
   function pnHas(n){return pnHasOwn(n)||pnThey(n)}
@@ -6857,21 +6859,28 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var base=pnBt(nm)?nm+"이":nm, M={"내가":"가","내게":"에게","나는":"는","나의":"의","나를":"를","나와":"와","나도":"도","내":"의"};
     return String(s).replace(/(^|[^가-힣])(내가|내게|나는|나의|나를|나와|나도|내)(?![가-힣])/g,function(m,pre,w){return pre+base+M[w]});
   }
+  function pnYou(s,nm){   // 2인칭(너·네)을 이름으로: 너를→혜진이를, 네 오른쪽→혜진이의 오른쪽, 너의 출입→혜진이의 출입
+    var base=pnBt(nm)?nm+"이":nm, M={"너를":"를","너의":"의","너는":"는","네가":"가","너에게":"에게","네게":"에게","너와":"와","너도":"도","네":"의"};
+    return String(s).replace(/(^|[^가-힣])(너에게|너를|너의|너는|네가|네게|너와|너도|네)(?![가-힣])/g,function(m,pre,w){return pre+base+M[w]});
+  }
   /* 구절 이름은 '종희의 시편 23:1-6'처럼 이름을 앞에 — '(OOO편)'·'(종희편)' 꼴은 지움 (2026-12-10 사용자 요청) */
   var PN_PAREN=/\s*[\(（]\s*[○◯〇OＯ]{2,}\s*편?\s*[\)）]/g;
   function pnRefOf(n){var r=String(n.ref||""), nm=String(n.pname||"").trim(); if(!nm||!pnHas(n))return r; r=r.replace(PN_PAREN,"").trim(); if(PN_RF.test(r))r=pnSub(r,nm,1); return nm+"의 "+r}
   function pnApply(el,n){
     var note=el.closest?(el.classList.contains("note")?el:el.closest(".note")):null; if(note)note.classList.toggle("hasname",pnHas(n));
     var rfe=el.querySelector(".chead .ref"); if(rfe){var oldp=rfe.querySelector(".pnref"); if(oldp)oldp.remove()}
+    (function(){var v0=el.querySelector(".verse"); if(!v0)return; var oh=v0.querySelector(".pnhym"); if(oh)oh.remove();   /* 🎵 시편 121편 카드 맨 아래 함께 부를 찬양 — 그림 저장에도 나옴 (2026-12-19 사용자 요청) */
+      if(!/시편\s*121(?!\d)/.test(String(n.ref||""))||v0.classList.contains("focus")||v0.classList.contains("picking"))return;
+      var hd=document.createElement("div"); hd.className="pnhym"; hd.textContent="🎵 함께 부를 찬양 · 새찬송가 383장 《눈을 들어 산을 보니》"; v0.appendChild(hd)})();
     var nm=String(n.pname||"").trim(); if(!nm||!pnHas(n))return;
     var v=el.querySelector(".verse"); if(v&&(v.classList.contains("focus")||v.classList.contains("picking")))v=null;
-    var first=pnFirst(n);
+    var first=pnFirst(n), you=pnYouRef(n);
     function walk(box,isRef){if(!box)return;
       var tw=document.createTreeWalker(box,NodeFilter.SHOW_TEXT,null), t, list=[];
       while((t=tw.nextNode()))if(!(t.parentNode&&t.parentNode.closest&&t.parentNode.closest("button")))list.push(t);
       list.forEach(function(t){
         var src=t.data, out;
-        if(first&&!isRef)out=pnMe(src,nm);
+        if(first&&!isRef)out=you?pnYou(src,nm):pnMe(src,nm);
         else{if(!(isRef?PN_RF:PN_TX).test(src))return;
           // '○○' 바로 뒤 글자가 다음 조각(줄·강조)으로 넘어가도 조사를 맞게 고르도록 뒤 글자를 붙여서 봄
           var nx=""; var w2=document.createTreeWalker(box,NodeFilter.SHOW_TEXT,null); w2.currentNode=t; var u=w2.nextNode(); if(u)nx=u.data.slice(0,4);
@@ -6896,7 +6905,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var d=document.createElement("div"); d.className="colpick pndlg";
     d.innerHTML='<div class="cpkbox" role="dialog" aria-modal="true"><div class="cpkhd"><b>👤 이름 넣기</b><span>'+esc(n.ref||"")+'</span></div>'+
       '<form class="pnform"><input class="pnin" maxlength="20" autocomplete="off" placeholder="이름 (예: 혜진, 영준)" value="'+esc(cur)+'"><button type="submit" class="pnok">넣기</button></form>'+
-      '<p class="pntip">'+(pnFirst(n)?'나·내 자리에 이 이름이 들어가요 · 나의 → 혜진이의 / 내게 → 혜진이에게':'○○ 자리에 이 이름이 들어가요 · ○○아 → 혜진아 / 철수야')+'</p>'+
+      '<p class="pntip">'+(pnYouRef(n)?'너·네 자리에 이 이름이 들어가요 · 너를 → 혜진이를 / 네 오른쪽 → 혜진이의 오른쪽':pnFirst(n)?'나·내 자리에 이 이름이 들어가요 · 나의 → 혜진이의 / 내게 → 혜진이에게':'○○ 자리에 이 이름이 들어가요 · ○○아 → 혜진아 / 철수야')+'</p>'+
       (rec.length?'<div class="cpkchips">'+rec.map(function(x){return '<button type="button" class="cpkchip pnchip" data-n="'+esc(x)+'">'+esc(x)+'</button>'}).join("")+'</div>':'')+
       '<div class="cpkfoot">'+(cur?'<button type="button" class="cpkout pnoff">원래대로</button>':'')+'<button type="button" class="cpkx">닫기</button></div></div>';
     document.body.appendChild(d);
