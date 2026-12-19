@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261219k">
+<meta name="app-build" content="b20261219l">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6692,12 +6692,15 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .bvpb .bvok{background:linear-gradient(180deg,#C9A35A,#9A7540);border-color:#B08A48;color:#1E1608}
 .bvfoot{background:#0E1016;border-top:1px solid rgba(255,255,255,.06);color:#8A8698}
 .bvfoot .bvleft{color:#F2D27A}
-.bvfoot :is(.bvpil,.bvsay){flex:none;height:30px;padding:0 13px;border-radius:15px;border:1px solid #45434F;background:linear-gradient(180deg,#3A3846,#2A2933);color:#CFCBDD;font:inherit;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 2px 0 #15141B}
-.bvfoot :is(.bvpil,.bvsay)[hidden]{display:none}
-.bvfoot :is(.bvpil,.bvsay).on{color:#7FFFD8;border-color:#3F8F7A}
-.bvfoot :is(.bvpil,.bvsay):active{transform:translateY(2px);box-shadow:none}
+.bvfoot :is(.bvpil,.bvnote,.bvsay){flex:none;height:30px;padding:0 13px;border-radius:15px;border:1px solid #45434F;background:linear-gradient(180deg,#3A3846,#2A2933);color:#CFCBDD;font:inherit;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 2px 0 #15141B}
+.bvfoot :is(.bvpil,.bvnote,.bvsay)[hidden]{display:none}
+.bvfoot :is(.bvpil,.bvnote,.bvsay).on{color:#7FFFD8;border-color:#3F8F7A}
+.bvfoot :is(.bvpil,.bvnote,.bvsay):active{transform:translateY(2px);box-shadow:none}
 .bvfoot .bvleft{margin-right:auto;white-space:nowrap}
-.bvfoot{gap:8px}
+.bvfoot{gap:7px;padding-left:16px;padding-right:16px}
+.bvfoot .bvleft[hidden]{display:none}
+.bvfoot :is(.bvpil,.bvnote,.bvsay){padding:0 10px}
+.bvfoot .bvpil{margin-right:auto}
 </style>
 </head>
 <body><div id="appbg" aria-hidden="true"></div>
@@ -23033,14 +23036,22 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   }
   /* 📖 표시된 절을 짧은 말씀 한 구절에 담기 — 아래 줄 단추 (2026-12-19 사용자 요청) */
   function bvRef(k,v){var a=k.split("-");return BOOKS[USFM.indexOf(a[0])]+" "+a[1]+":"+v}
+  function bvNoteAt(k,v){var a=k.split("-"),b=USFM.indexOf(a[0]); var h=null; if(b>=0)notes.forEach(function(x){if(!h&&x.book===b&&x.chapter===+a[1]&&x.verse===+v&&!/:\s*\d+\s*[-~–,]/.test(x.ref||""))h=x}); return h}   // 9:9-17 같은 여러 절 카드는 9절 하나로 안 봄
   function bvSayFoot(f,mk){
-    var b=f.querySelector(".bvsay"); if(!mk||mk.classList.contains("bvediting")){b.hidden=true;b._w="";return}
-    var v=String(mk.dataset.v), w=bvRef(BV.dataset.key,v); b.hidden=false; if(b._w===w)return;   // 굴릴 때마다 저장값을 다시 읽지 않게
-    b._w=w; b._v=v; var on=window.sayHasVerse(w); b.classList.toggle("on",on); b.textContent=on?"✓ "+v+"절 담음":"📖 "+v+"절 담기"; b.setAttribute("aria-label",w+(on?" 짧은 말씀에 담겨 있음":" 짧은 말씀에 담기"));
+    var b=f.querySelector(".bvsay"), c=f.querySelector(".bvnote"); if(!mk||mk.classList.contains("bvediting")){b.hidden=c.hidden=true;b._w="";return}
+    var k=BV.dataset.key, v=String(mk.dataset.v), w=bvRef(k,v); b.hidden=c.hidden=false; if(b._w===w)return;   // 굴릴 때마다 저장값을 다시 읽지 않게
+    b._w=w; b._v=v; var on=window.sayHasVerse(w), has=!!bvNoteAt(k,v);
+    b.classList.toggle("on",on); b.textContent=(on?"✓":"＋")+" 짧은 말씀"; b.setAttribute("aria-label",w+(on?" 짧은 말씀에 담겨 있음":" 짧은 말씀에 담기"));
+    c.classList.toggle("on",has); c.textContent=(has?"✓":"＋")+" 말씀 담기"; c.setAttribute("aria-label",w+(has?" 말씀 카드로 담겨 있음":" 말씀 카드로 담기"));
   }
-  function bvSayTap(b){
-    var k=BV.dataset.key, w=b._w, o=myChapters()[k], x=o&&o.v.find(function(q){return String(q.v)===b._v}); if(!w||!x)return;
-    if(window.sayHasVerse(w))toast("이미 짧은 말씀에 담겨 있어요"); else if(window.sayAddText(String(x.t).replace(/^[\s.)]+/,""),w,1))toast("📖 "+w+" 짧은 말씀에 담았어요");
+  function bvSayTap(card){
+    var b=BV.querySelector(".bvsay"), k=BV.dataset.key, w=b._w, v=b._v, o=myChapters()[k], x=o&&o.v.find(function(q){return String(q.v)===v}); if(!w||!x)return;
+    var t=String(x.t).replace(/^[\s.)]+/,"");
+    if(card){
+      if(bvNoteAt(k,v))toast("이미 말씀 카드로 담겨 있어요");
+      else{var a=k.split("-"), y=window.scrollY, nn=addNote({ref:w,text:t,book:USFM.indexOf(a[0]),chapter:+a[1],verse:+v});
+        if(nn){openIds.delete(nn.id); render(); window.scrollTo(0,y); toast("📌 "+w+" 말씀 카드로 담았어요")} else toast("노트를 불러온 뒤에 다시 눌러 주세요")}
+    } else if(window.sayHasVerse(w))toast("이미 짧은 말씀에 담겨 있어요"); else if(window.sayAddText(t,w,1))toast("📖 "+w+" 짧은 말씀에 담았어요");
     b._w=""; bvFoot();
   }
   function bvFoot(){
@@ -23053,7 +23064,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var mk=sc.querySelector(".bvv.bvmint"); if(mk){for(var j=0;j<n;j++)if(vs[j]===mk)cur=j+1}
     var num=+vs[cur-1].querySelector(".bvnum").textContent||cur, last=+vs[n-1].querySelector(".bvnum").textContent||n;
     f.querySelector(".bvleft").textContent=last-num>0?"남은 "+(last-num)+"절":"✓ 다 썼어요";
-    bvPilFoot(f,last-num<=0); bvSayFoot(f,mk);
+    bvPilFoot(f,last-num<=0); bvSayFoot(f,mk); f.querySelector(".bvleft").hidden=!f.querySelector(".bvpil").hidden&&!f.querySelector(".bvsay").hidden;   // 끝 절에선 필사 단추가 같은 뜻이라 자리 비움
     f.querySelector(".bvpos").textContent=(mk?"📍 ":"")+num+" / "+last+"절";
   }
   function bvPasteOpen(edit,atV){
@@ -23344,7 +23355,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       BV.innerHTML='<div class="bvbar"><button type="button" class="bvx" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" class="bvprev" aria-label="앞 장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="bvttl">성경 보기</button><button type="button" class="bvnext" aria-label="다음 장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="bvfm" aria-label="글자 작게">가-</button><button type="button" class="bvfp" aria-label="글자 크게">가+</button><button type="button" class="bvmore" aria-label="새 장 붙여넣기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>'+
         '<div class="bvscroll"><div class="bvbody"></div><div class="bvlist" hidden></div>'+
         '<div class="bvpaste" hidden><p class="bvphint">성경 앱에서 한 장을 복사해 붙여 넣으세요. "(느헤미야 13장 / 개역개정)" 줄이 있으면 책과 장을 저절로 알아요.</p><textarea class="bvta" placeholder="(느헤미야 13장 / 개역개정)&#10;1. 그 날 모세의 책을 낭독하여…&#10;2. …"></textarea><div class="bvsel"><select class="bvbk" aria-label="책"></select><input class="bvch" type="number" inputmode="numeric" min="1" max="150" placeholder="장" aria-label="장"></div><p class="bvmsg"></p><div class="bvpb"><button type="button" class="bvcan">취소</button><button type="button" class="bvok">저장하고 보기</button></div></div></div>';
-      var ft=document.createElement("div"); ft.className="bvfoot"; ft.hidden=true; ft.innerHTML='<span class="bvleft"></span><span class="bvpos"></span><button type="button" class="bvpil" hidden></button><button type="button" class="bvsay" hidden></button>'; ft.querySelector(".bvsay").onclick=function(e){e.stopPropagation();bvSayTap(this)}; ft.querySelector(".bvpil").onclick=function(e){e.stopPropagation();bvPilTap()}; BV.appendChild(ft);
+      var ft=document.createElement("div"); ft.className="bvfoot"; ft.hidden=true; ft.innerHTML='<span class="bvleft"></span><span class="bvpos"></span><button type="button" class="bvpil" hidden></button><button type="button" class="bvnote" hidden></button><button type="button" class="bvsay" hidden></button>'; ft.querySelector(".bvsay").onclick=function(e){e.stopPropagation();bvSayTap()}; ft.querySelector(".bvnote").onclick=function(e){e.stopPropagation();bvSayTap(1)}; ft.querySelector(".bvpil").onclick=function(e){e.stopPropagation();bvPilTap()}; BV.appendChild(ft);
       BV.addEventListener("scroll",function(e){if(!e.target.classList||!(e.target.classList.contains("bvvs")||e.target.classList.contains("bvscroll")))return; if(!BV._fq){BV._fq=1;requestAnimationFrame(function(){BV._fq=0;bvAuto();bvFoot()})} bvSettle()},{passive:true,capture:true});
       BV.addEventListener("wheel",function(){cancelAnimationFrame(BV._glR)},{passive:true,capture:true});
       ["touchstart","touchend","wheel","mousedown","keydown"].forEach(function(t){BV.addEventListener(t,bvTickOn,{passive:true,capture:true})});
