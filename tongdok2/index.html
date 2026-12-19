@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>성경 통독표</title>
-<meta name="app-build" content="td-20261219a">
+<meta name="app-build" content="td-20261219b">
 <script>
 /* 새 버전 확인: 브라우저가 예전 파일(최대 10분)을 쓰고 있으면 새 파일을 받아 한 번 새로고침 (2026-10-24, 고친 것이 바로 보이게) */
 (function(){try{
@@ -1334,16 +1334,27 @@ function renderBooks(){
 var FOLD_KEY=KP+"fold", folded={};
 try{(JSON.parse(localStorage.getItem(FOLD_KEY)||"[]")||[]).forEach(function(b){folded[b]=1})}catch(e){}
 function saveFold(){try{localStorage.setItem(FOLD_KEY,JSON.stringify(Object.keys(folded).map(Number)))}catch(e){}}
-/* 🔉 책·전체 진행표·걸어온 길이 펼쳐지고 접힐 때 '스르륵' (2026-12-19 사용자 요청) — 묵상 노트 한 마디 카드와 같은 소리, 내 통독표(TD2)만. 15초 안 쓰면 소리 장치를 쉬게 함 */
+/* 🔉 책·전체 진행표·걸어온 길이 펼쳐지고 접힐 때 종이 책장 넘기는 소리 (2026-12-19 사용자 요청), 내 통독표(TD2)만. 15초 안 쓰면 소리 장치를 쉬게 함 */
 var slC=null, slB={}, slI=0;
-function slideBuf(ac,open){
-  var sr=ac.sampleRate, D=open?.42:.38, n=Math.floor(sr*D), b=ac.createBuffer(1,n,sr), d=b.getChannelData(0), l=0, bp=0, l2=0, b2=0, pk=0, i;
-  for(i=0;i<n;i++){
-    var x=i/n, e=x*(2-x), f=open?900*Math.pow(2.8,e):2500*Math.pow(.36,e), k=2*Math.sin(Math.PI*f/sr), w=Math.random()*2-1;   // 빠르게 시작해 천천히 멈추는 움직임과 같게
-    l+=k*bp; bp+=k*(w-l-.95*bp); l2+=k*b2; b2+=k*(bp-l2-.95*b2);
-    d[i]=b2*Math.pow(Math.sin(Math.PI*Math.pow(x,.7)),1.3)*(.62+.38*Math.sin(6.28319*(30*x*D+9*e*D))); pk=Math.max(pk,Math.abs(d[i]));
+function slideBuf(ac,open){   // 📄 종이 책장 넘기는 소리 (2026-12-19 사용자 요청: 맑은 소리로): 집어 드는 '사' → 넘어가는 '라락'(잘게 바스락거리는 알갱이) → 살짝 내려앉는 '탁'
+  var sr=ac.sampleRate, D=open?.46:.38, n=Math.floor(sr*D), b=ac.createBuffer(1,n,sr), d=b.getChannelData(0), i, j, pk=0;
+  function bell(x,c,w){var t=(x-c)/w; return Math.exp(-t*t)}
+  function env(x){return open?.55*bell(x,.16,.09)+bell(x,.52,.17):bell(x,.3,.16)+.5*bell(x,.64,.09)}
+  var hp=1-Math.exp(-6.2832*1500/sr), l1=0, l2=0, s0=0, s1=0;
+  for(i=0;i<n;i++){                                   // 종이가 공기를 스치는 맑은 바탕: 낮은 소리를 걷어 낸 고운 잡음
+    var x=i/n, w=Math.random()*2-1, lp=1-Math.exp(-6.2832*(open?4200+3800*x:8000-3600*x)/sr);
+    s0+=lp*(w-s0); s1+=lp*(s0-s1); l1+=hp*(s1-l1); l2+=hp*(s1-l1-l2); d[i]=(s1-l1-l2)*env(x)*.85;
   }
-  for(i=0;i<n;i++)d[i]*=.42/(pk||1);
+  var N=open?95:75;
+  for(j=0;j<N;j++){                                   // 바스락 알갱이: 1~5ms짜리 짧고 맑은 튐, 소리가 큰 때에 몰림
+    var gx=Math.random(); if(Math.random()>env(gx))continue;
+    var p=Math.floor(gx*n), len=Math.floor(sr*(.0012+.004*Math.random())), am=.25+.75*Math.pow(Math.random(),2.2), fr=2600+4600*Math.random(), ph=Math.random()*6.28;
+    for(i=0;i<len&&p+i<n;i++)d[p+i]+=am*Math.exp(-4.5*i/len)*(.75*Math.sin(ph+6.2832*fr*i/sr)+.25*(Math.random()*2-1))*.55;
+  }
+  var q=Math.floor(n*(open?.84:.8)), tl=Math.floor(sr*.045), tp=0;
+  for(i=0;i<tl&&q+i<n;i++){tp+=.16*((Math.random()*2-1)-tp); d[q+i]+=tp*Math.min(1,i/(sr*.002))*Math.exp(-5*i/tl)*(open?.8:1.1)}   // 내려앉는 '탁'
+  for(i=0;i<n;i++){d[i]*=Math.min(1,i/(sr*.004),(n-i)/(sr*.02)); pk=Math.max(pk,Math.abs(d[i]))}
+  for(i=0;i<n;i++)d[i]*=.5/(pk||1);
   return b;
 }
 function slideSound(open){
