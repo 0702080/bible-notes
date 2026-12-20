@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261220-bvmnew">
+<meta name="app-build" content="b20261220-bvpilline">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -23124,11 +23124,14 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     bvTickOn(); if(!tkC||!tkB)return; if(tkC.state==="running")return bvTickPlay();
     var t=performance.now(); try{tkC.resume().then(function(){if(performance.now()-t<400)bvTickPlay()}).catch(function(){})}catch(e){}
   }
+  /* 노란 읽기 줄은 통독표가 ✍️ 필사 쪽일 때만 — 📖 통독 쪽이면 안 보임 (2026-12-20 사용자 요청) */
+  var bvPilC={t:0,v:false};
+  function bvPilMode(){var n=Date.now(); if(n-bvPilC.t>1500){bvPilC.t=n; try{bvPilC.v=localStorage.getItem("bible-tongdok2-mode")==="pilsa"}catch(e){bvPilC.v=false}} return bvPilC.v}
   function bvGuide(){
     var cd=BV&&BV.querySelector(".bvbody:not([hidden]) .bvcard"); if(!cd)return; var g=cd.querySelector(".bvguide");
     var vs=cd.querySelector(".bvvs"); if(!vs)return;
     if(!g){g=document.createElement("div");g.className="bvguide";vs.appendChild(g)}
-    var on=BV.classList.contains("bvchap")&&vs&&!!cd.querySelector(".bvv.bvmint")&&!cd.querySelector(".bvediting");
+    var on=BV.classList.contains("bvchap")&&vs&&!!cd.querySelector(".bvv.bvmint")&&!cd.querySelector(".bvediting")&&bvPilMode();
     if(vs){var ll=bvLines(vs), ly=ll.length?ll[ll.length-1].y:0, pb=Math.ceil(ly?bvFocSt(vs,ly)+vs.clientHeight-ly:vs.clientHeight*0.5);if(vs._pb!==pb){vs._pb=pb;vs.style.paddingBottom=pb+"px"}} g.hidden=!on; if(on){var bt=vs.querySelector(".bvmint .bvt"); if(bt)g.style.left=Math.max(4,Math.round(bt.getBoundingClientRect().left-vs.getBoundingClientRect().left))+"px"; var mb=vs.querySelector(".bvv.bvmint"); if(mb)g.style.right=Math.max(4,Math.round(vs.getBoundingClientRect().right-mb.getBoundingClientRect().right+10))+"px";   /* 줄 오른쪽 끝은 초록 칸 둥근 모서리 안에서 끝남 — 마지막 줄에서 모서리 밖으로 삐져나가던 것 (2026-12-20 사용자 요청) */   /* 절 번호 칸에는 줄을 긋지 않음 (2026-12-19) */
       var nl=bvNear(vs); if(nl)bvTick(vs,nl); if(nl&&nl.r){var gl=parseFloat(g.style.left)||4; g.style.right="auto"; g.style.width=Math.max(20,Math.round(nl.r-gl+2))+"px"} else g.style.width="";bvGuideTo(g,vs,nl?nl.y:vs.scrollTop+vs.clientHeight*0.5)} else g._y=null;
   }
