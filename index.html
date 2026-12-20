@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261220-bvcopy">
+<meta name="app-build" content="b20261220-bvmnew">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6590,6 +6590,9 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .bvmed .bvbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
 .bvmed .bvmt{flex:1;min-width:0;color:#C9B6F2;font-size:18px;font-weight:700;padding-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bvmed .bvmed-e{color:#F2D27A}
+.bvmed .bvmed-n{color:#7FFFD8}
+.bvmed .bvbar button[hidden]{display:none}
+.bvmr+.bvmr{margin-top:14px}
 .bvms{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 14px 20px;scrollbar-width:none}
 .bvms::-webkit-scrollbar{display:none}
 .bvmq{background:rgba(94,234,196,.14);color:#7FFFD8;border-radius:14px;padding:12px 16px;margin-bottom:14px;font-size:17px;line-height:1.7;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word}
@@ -6713,6 +6716,10 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .bvfoot .bvcopy svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .bvfoot .bvcopy.on{color:#7FFFD8;border-color:#3F8F7A}
 .bvfoot .bvcopy:active{transform:translateY(2px);box-shadow:none}
+/* 🧊 아래 줄 복사·말씀 담기·짧은 말씀은 또렷한 입체 (2026-12-20 사용자 요청) */
+.bvfoot :is(.bvcopy,.bvnote,.bvsay,.bvpil){position:relative;border:1px solid #57536A!important;background:linear-gradient(180deg,#4A4658 0%,#36333F 52%,#2A2832 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.35),0 4px 0 #15141B,0 6px 10px rgba(0,0,0,.45)!important;transition:transform .08s,box-shadow .08s;margin-bottom:4px}
+.bvfoot :is(.bvcopy,.bvnote,.bvsay,.bvpil):active,.bvfoot :is(.bvcopy,.bvnote,.bvsay,.bvpil).prs{transform:translateY(3px)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 1px 0 #15141B,0 2px 4px rgba(0,0,0,.4)!important}
+.bvfoot :is(.bvcopy,.bvnote,.bvsay,.bvpil).on{border-color:#3F8F7A!important;background:linear-gradient(180deg,#2F5E54 0%,#234840 52%,#1B3A33 100%)!important}
 </style>
 </head>
 <body><div id="appbg" aria-hidden="true"></div>
@@ -23370,9 +23377,11 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   /* ✍️ 말씀 묵상 (2026-12-18 사용자 요청): 성경 보기에서 고른(민트) 절을 두 손가락으로 벌리면 그 절이 커지며 묵상 적는 화면(.bvmed)이 열림.
      적은 글이 있으면 읽는 줄 칸으로, 없으면 바로 적는 칸 — 적는 칸은 믿음의 한 마디와 같은 줄 칸(sayLineEditor).
      저장은 한 마디와 같은 bible-sayings(클라우드·기록 저장소·백업 그대로), 항목 id "bm-장키-절", bm:1·gr:1(한 마디 돌림에서 빠짐), who=구절 이름, dd=처음 쓴 때 */
-  var BVM=null, bvmK="", bvmV="", bvmT=0, bvmMode0="s", bvmOrig="";
+  var BVM=null, bvmK="", bvmV="", bvmT=0, bvmMode0="s", bvmOrig="", bvmCur="";   /* bvmCur: 지금 고치는 묵상 id — 한 절에 여러 개(＋ 새로 쓰기, 2026-12-20 사용자 요청) */
   function bvMedIds(){var o={}; sayData().items.forEach(function(x){if(x&&x.bm&&String(x.t||"").trim())o[x.id]=1}); return o}
-  function bvMedId(){return "bm-"+bvmK+"-"+bvmV}
+  function bvMedBase(){return "bm-"+bvmK+"-"+bvmV}
+  function bvMedId(){return bvmCur||bvMedBase()}
+  function bvMedAll(){var b=bvMedBase(); return sayData().items.filter(function(x){return x&&String(x.t||"").trim()&&(x.id===b||x.id.indexOf(b+"-x")===0)}).sort(function(a,c){return (+c.dd||+c.at||0)-(+a.dd||+a.at||0)})}
   function bvMedGet(){var id=bvMedId(); return sayData().items.filter(function(x){return x.id===id})[0]||null}
   function bvMedPut(t){
     t=String(t||"").replace(/\r/g,"").replace(/\s+$/,"").slice(0,20000); var o=sayData(), id=bvMedId(), x=o.items.filter(function(y){return y.id===id})[0], now=Date.now();
@@ -23386,25 +23395,26 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   document.addEventListener("visibilitychange",function(){if(document.hidden)bvMedFlush()});
   window.addEventListener("pagehide",bvMedFlush);
   function bvMedDraw(edit){
-    var b=BVM.querySelector(".bvmb"), x=bvMedGet(); b.textContent=""; if(!x)edit=true;
-    BVM.querySelector(".bvmed-e").hidden=edit; BVM.querySelector(".bvmed-c").hidden=edit;
+    var b=BVM.querySelector(".bvmb"), all=bvMedAll(); if(!edit)bvmCur=""; var x=bvMedGet(); b.textContent=""; if(!edit&&!all.length)edit=true;
+    BVM.querySelector(".bvmed-e").hidden=edit; BVM.querySelector(".bvmed-c").hidden=edit; BVM.querySelector(".bvmed-n").hidden=edit;
     if(!edit){
-      var c=document.createElement("div"); c.className="bvmr"; var q=document.createElement("div"); q.className="sayq saylines sayplain"; q._hang=1; q._vgut=1; c.appendChild(q);
-      var d=new Date(+x.dd||+x.at), h=document.createElement("div"); h.className="bvmd"; h.textContent="✍️ 나의 묵상 · "+(d.getMonth()+1)+"월 "+d.getDate()+"일"; c.insertBefore(h,q); b.appendChild(c);
-      lineRowsSet(q,String(x.t).split("\n"),function(ln){var r=document.createElement("div"); r.className="sayln"; var t=document.createElement("span"); t.className="saylt"; hlFill(t,ln); r.appendChild(t); return r},".saylt");
+      all.forEach(function(x){
+        var c=document.createElement("div"); c.className="bvmr"; c.dataset.id=x.id; var q=document.createElement("div"); q.className="sayq saylines sayplain"; q._hang=1; q._vgut=1; c.appendChild(q);
+        var d=new Date(+x.dd||+x.at), h=document.createElement("div"); h.className="bvmd"; h.textContent="✍️ 나의 묵상 · "+(d.getMonth()+1)+"월 "+d.getDate()+"일"; c.insertBefore(h,q); b.appendChild(c);
+        lineRowsSet(q,String(x.t).split("\n"),function(ln){var r=document.createElement("div"); r.className="sayln"; var t=document.createElement("span"); t.className="saylt"; hlFill(t,ln); r.appendChild(t); return r},".saylt")});
       return;
     }
     bvmOrig=x?x.t:"";
     var f=document.createElement("div"); f.className="sayform"; f.innerHTML='<textarea class="sayt" aria-label="나의 묵상"></textarea><div class="bvmbt"><button type="button" class="saydelx"'+(x?"":" hidden")+'>🗑</button><button type="button" class="saycancel">취소</button><button type="button" class="saysave">저장</button></div>';
     var ta=f.querySelector(".sayt"); ta.value=bvmOrig; b.appendChild(f); sayLineEditor(f,ta);
-    var r0=f.querySelector(".sayle"); if(!x&&r0)r0.placeholder="이 말씀에서 받은 묵상을 적어 보세요";
+    var r0=f.querySelector(".sayle"); if(!x&&r0)r0.placeholder=all.length?"새로 받은 묵상·기도를 적어 보세요":"이 말씀에서 받은 묵상을 적어 보세요";
     ta.addEventListener("input",function(){var r=f.querySelector(".sayle"); if(r&&r.placeholder&&ta.value)r.placeholder=""; clearTimeout(bvmT); bvmT=setTimeout(bvMedFlush,600)});
     var dl=f.querySelector(".saydelx"), dt=0;
     function act(bt){
-      if(bt===dl){if(!dl.classList.contains("sure")){dl.classList.add("sure"); dl.textContent="지울까요?"; dt=setTimeout(function(){dl.classList.remove("sure"); dl.textContent="🗑"},3000); return} clearTimeout(dt); ta.value=""; bvMedPut(""); closeBvMed(); toast("묵상을 지웠어요"); return}
+      if(bt===dl){if(!dl.classList.contains("sure")){dl.classList.add("sure"); dl.textContent="지울까요?"; dt=setTimeout(function(){dl.classList.remove("sure"); dl.textContent="🗑"},3000); return} clearTimeout(dt); ta.value=""; bvMedPut(""); bvmCur=""; if(bvMedAll().length)bvMedDraw(false); else closeBvMed(); toast("묵상을 지웠어요"); return}
       clearTimeout(bvmT); if(document.activeElement&&BVM.contains(document.activeElement))document.activeElement.blur();
       if(bt.classList.contains("saycancel"))ta.value=bvmOrig;
-      bvMedPut(ta.value); if(bvMedGet())bvMedDraw(false); else closeBvMed();
+      bvMedPut(ta.value); bvmCur=""; if(bvMedAll().length)bvMedDraw(false); else closeBvMed();
     }
     /* 누르는 순간 글 칸에서 나가며 단추가 밀려 누름이 빗나가지 않게 (한 마디 저장·취소와 같음) */
     f.querySelectorAll(".bvmbt button").forEach(function(bt){var at=0;
@@ -23413,7 +23423,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       bt.addEventListener("touchend",function(e){e.preventDefault();bt.classList.remove("prs");var t=e.changedTouches[0],q=bt.getBoundingClientRect();if(t.clientX<q.left-10||t.clientX>q.right+10||t.clientY<q.top-10||t.clientY>q.bottom+10)return;at=Date.now();act(bt)});
       bt.addEventListener("click",function(e){e.stopPropagation();if(Date.now()-at>700)act(bt)})});
   }
-  function bvMedEdit(li){bvMedDraw(true); var a=BVM.querySelectorAll(".sayle"), t=a[li==null?a.length-1:Math.min(li,a.length-1)]; if(t)try{t.focus({preventScroll:li==null}); t.setSelectionRange(t.value.length,t.value.length)}catch(e){}}
+  function bvMedEdit(li,id){if(id!==undefined)bvmCur=id||""; else if(!bvmCur){var a0=bvMedAll(); bvmCur=a0.length?a0[0].id:""} bvMedDraw(true); var a=BVM.querySelectorAll(".sayle"), t=a[li==null?a.length-1:Math.min(li,a.length-1)]; if(t)try{t.focus({preventScroll:li==null}); t.setSelectionRange(t.value.length,t.value.length)}catch(e){}}
   /* 🚪 묵상 화면이 열릴 때 (2026-12-18 사용자 요청): 읽던 장을 그대로 본뜬 두 문짝이 노란 시선 줄(없으면 그 절 가운데)에서 갈라져 위아래로 스르르 열림 */
   function bvDoorEnd(){document.querySelectorAll(".bvdoor").forEach(function(x){x.remove()})}
   function bvDoor(from){
@@ -23443,32 +23453,33 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   function bvMedOpen(k,v,txt,from){
     if(!BVM){
       BVM=document.createElement("div"); BVM.className="bvmed"; BVM.hidden=true; BVM.setAttribute("role","dialog"); BVM.setAttribute("aria-label","말씀 묵상");
-      BVM.innerHTML='<div class="bvbar"><button type="button" class="bvx" aria-label="장으로 돌아가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b class="bvmt"></b><button type="button" class="bvmed-c" aria-label="묵상 복사"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M5 15.5V6.5A1.5 1.5 0 0 1 6.5 5h9"/></svg></button><button type="button" class="bvmed-e" aria-label="묵상 고치기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18z"/></svg></button></div><div class="bvms"><div class="bvmq"></div><div class="bvmb"></div></div>';
+      BVM.innerHTML='<div class="bvbar"><button type="button" class="bvx" aria-label="장으로 돌아가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b class="bvmt"></b><button type="button" class="bvmed-n" aria-label="새로 쓰기" title="새로 쓰기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="bvmed-c" aria-label="묵상 복사"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M5 15.5V6.5A1.5 1.5 0 0 1 6.5 5h9"/></svg></button><button type="button" class="bvmed-e" aria-label="묵상 고치기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18z"/></svg></button></div><div class="bvms"><div class="bvmq"></div><div class="bvmb"></div></div>';
       document.body.appendChild(BVM);
       BVM.querySelector(".bvx").onclick=closeBvMed;
       BVM.querySelector(".bvmed-e").onclick=function(){bvMedEdit()};
-      BVM.querySelector(".bvmed-c").onclick=function(){var x=bvMedGet(); if(x)copyText(BVM.querySelector(".bvmq").dataset.t+"\n— "+x.who+"\n\n"+hlStrip(x.t))};
+      BVM.querySelector(".bvmed-n").onclick=function(){var b0=bvMedBase(), ex=sayData().items.some(function(y){return y.id===b0}); bvMedEdit(null,ex?b0+"-x"+Date.now().toString(36):b0); BVM.querySelector(".bvms").scrollTop=0};   /* ＋ 새로 쓰기 (2026-12-20 사용자 요청) */
+      BVM.querySelector(".bvmed-c").onclick=function(){var a=bvMedAll(); if(a.length)copyText(BVM.querySelector(".bvmq").dataset.t+"\n— "+a[0].who+"\n\n"+a.map(function(x){return hlStrip(x.t)}).join("\n\n"))};
       document.addEventListener("keydown",function(e){if(e.key==="Escape"&&BVM&&!BVM.hidden){e.stopPropagation();closeBvMed()}},true);
       /* 👆👆 읽는 글을 두 번 누르면 그 줄 고치기 */
       var b=BVM.querySelector(".bvmb"), dt={t:0,x:0,y:0}, ts=null, ta0=0;
       function li(t){var r=t.closest&&t.closest(".sayln"); return r&&r.dataset.li!=null?+r.dataset.li:null}
       b.addEventListener("touchstart",function(e){ts=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null},{passive:true});
       b.addEventListener("touchend",function(e){var q=e.changedTouches[0],n=Date.now(); if(!ts||!e.target.closest(".bvmr"))return; if(n-ts.t>350||Math.abs(q.clientX-ts.x)>10||Math.abs(q.clientY-ts.y)>10){dt.t=0;return}
-        if(n-dt.t<450&&Math.abs(q.clientX-dt.x)<40&&Math.abs(q.clientY-dt.y)<40){e.preventDefault();dt.t=0;ta0=n;bvMedEdit(li(e.target));return} dt={t:n,x:q.clientX,y:q.clientY}});
-      b.addEventListener("dblclick",function(e){if(Date.now()-ta0>900&&e.target.closest(".bvmr"))bvMedEdit(li(e.target))});
+        if(n-dt.t<450&&Math.abs(q.clientX-dt.x)<40&&Math.abs(q.clientY-dt.y)<40){e.preventDefault();dt.t=0;ta0=n;bvMedEdit(li(e.target),e.target.closest(".bvmr").dataset.id);return} dt={t:n,x:q.clientX,y:q.clientY}});
+      b.addEventListener("dblclick",function(e){if(Date.now()-ta0>900&&e.target.closest(".bvmr"))bvMedEdit(li(e.target),e.target.closest(".bvmr").dataset.id)});
     }
     var door=from&&BVM.hidden&&!bvCalm()?bvDoor(from):null;
     if(BVM.hidden)bvmMode0=sayMode; sayMode="d";   // 줄 칸 편집기가 한 마디 전용 동작(붙여넣은 글에서 말한 분 가르기)을 안 하게
     bvmK=k; bvmV=String(v); BVM.hidden=false; document.body.style.overflow="hidden";
     BVM.querySelector(".bvmt").textContent=bvName(k).replace(/\s*(장|편)$/,"")+":"+v;
     var q=BVM.querySelector(".bvmq"); q.textContent=txt||""; q.dataset.t=txt||""; q.hidden=!txt; BVM.querySelector(".bvms").scrollTop=0;
-    var has=!!bvMedGet(); if(has)bvMedDraw(false); else bvMedEdit();
+    bvmCur=""; var has=bvMedAll().length>0; if(has)bvMedDraw(false); else bvMedEdit(null,"");
     if(door)bvDoorGo(door);
   }
   function closeBvMed(){
     if(!BVM||BVM.hidden)return; bvMedFlush(); var a=document.activeElement; if(a&&BVM.contains(a))a.blur();
-    bvDoorEnd(); BVM.hidden=true; BVM.querySelector(".bvmb").textContent=""; sayMode=bvmMode0;
-    if(BV&&!BV.hidden){document.body.style.overflow="hidden"; if(BV.dataset.key===bvmK){var p=BV.querySelector('.bvbody .bvv[data-v="'+bvmV+'"]'); if(p)p.classList.toggle("bvhasm",!!bvMedGet())}} else document.body.style.overflow="";
+    bvDoorEnd(); BVM.hidden=true; BVM.querySelector(".bvmb").textContent=""; sayMode=bvmMode0; bvmCur="";
+    if(BV&&!BV.hidden){document.body.style.overflow="hidden"; if(BV.dataset.key===bvmK){var p=BV.querySelector('.bvbody .bvv[data-v="'+bvmV+'"]'); if(p)p.classList.toggle("bvhasm",bvMedAll().length>0)}} else document.body.style.overflow="";
     if(prd&&!prd.hidden){document.body.style.overflow="hidden"; var pb=prd.querySelector(".prdbody"), pt=pb.scrollTop; drawPrayRead(); pb.scrollTop=pt}   // 말씀기도 창에서 연 것이면 고친 글로
   }
   /* 달력·찾기에서 열기: 그 장을 펴고 그 절의 묵상 화면으로 */
