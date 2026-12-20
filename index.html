@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261220-bvpilline">
+<meta name="app-build" content="b20261220-bvlinebtn2">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6567,6 +6567,12 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .bview .bvbar button.bvx{color:#FFC2D2;border-color:#7A4A5C;background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),linear-gradient(180deg,#6A3A4C,#3E2230);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 3px rgba(0,0,0,.25),0 4px 0 #22121A,0 7px 12px rgba(0,0,0,.45)}
 .bview .bvbar button.bvmore{color:#3A2808;border-color:#C9A04A;background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.45),rgba(255,255,255,0) 55%),linear-gradient(180deg,#F2D27A,#C9963A);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 3px rgba(0,0,0,.18),0 4px 0 #6A4A14,0 7px 12px rgba(0,0,0,.45)}
 .bview .bvbar .bvfm,.bview .bvbar .bvfp{padding:0 10px;font-size:13px;font-weight:700}
+.bview .bvbar .bvline{width:36px;padding:0;color:#8F8AA3;margin-left:auto!important}
+.bview .bvbar .bvline~.bvnext{margin-left:0!important}
+.bview .bvbar .bvline .bvlu{stroke:#8F8AA3}
+.bview .bvbar .bvline.on{color:#F2D27A;border-color:#8A7330}
+.bview .bvbar .bvline.on .bvlu{stroke:#FFD54A;stroke-width:3}
+.bview:not(.bvchap) .bvbar .bvline{visibility:hidden}
 .bview .bvbar .bvttl{flex:1;min-width:0;font-size:15.5px;padding:0 2px;text-align:center}
 /* 🟢 성경 보기 누른 절은 밝은 민트색 (2026-12-17) */
 .bview .bvv{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;border-radius:10px;transition:background .18s,color .18s;-webkit-tap-highlight-color:transparent}
@@ -23126,9 +23132,10 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   }
   /* 노란 읽기 줄은 통독표가 ✍️ 필사 쪽일 때만 — 📖 통독 쪽이면 안 보임 (2026-12-20 사용자 요청) */
   var bvPilC={t:0,v:false};
-  function bvPilMode(){var n=Date.now(); if(n-bvPilC.t>1500){bvPilC.t=n; try{bvPilC.v=localStorage.getItem("bible-tongdok2-mode")==="pilsa"}catch(e){bvPilC.v=false}} return bvPilC.v}
+  function bvPilMode(){var n=Date.now(); if(n-bvPilC.t>1500){bvPilC.t=n; try{var o=localStorage.getItem("bible-bv-line"); bvPilC.v=o==="1"?true:o==="0"?false:localStorage.getItem("bible-tongdok2-mode")==="pilsa"}catch(e){bvPilC.v=false}} return bvPilC.v}   /* 윗줄 단추로 정한 것(bible-bv-line)이 먼저, 없으면 통독표 쪽 */
+  function bvLineSync(){var b=BV&&BV.querySelector(".bvline"); if(b){var on=bvPilMode(); b.classList.toggle("on",on); b.setAttribute("aria-pressed",String(on))}}
   function bvGuide(){
-    var cd=BV&&BV.querySelector(".bvbody:not([hidden]) .bvcard"); if(!cd)return; var g=cd.querySelector(".bvguide");
+    bvLineSync(); var cd=BV&&BV.querySelector(".bvbody:not([hidden]) .bvcard"); if(!cd)return; var g=cd.querySelector(".bvguide");
     var vs=cd.querySelector(".bvvs"); if(!vs)return;
     if(!g){g=document.createElement("div");g.className="bvguide";vs.appendChild(g)}
     var on=BV.classList.contains("bvchap")&&vs&&!!cd.querySelector(".bvv.bvmint")&&!cd.querySelector(".bvediting")&&bvPilMode();
@@ -23515,7 +23522,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   function openBibleView(k0){
     if(!BV){
       BV=document.createElement("div"); BV.className="bview"; BV.setAttribute("role","dialog"); BV.hidden=true;
-      BV.innerHTML='<div class="bvbar"><button type="button" class="bvx" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" class="bvprev" aria-label="앞 장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="bvttl">성경 보기</button><button type="button" class="bvnext" aria-label="다음 장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="bvfm" aria-label="글자 작게">가-</button><button type="button" class="bvfp" aria-label="글자 크게">가+</button><button type="button" class="bvmore" aria-label="새 장 붙여넣기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>'+
+      BV.innerHTML='<div class="bvbar"><button type="button" class="bvx" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" class="bvprev" aria-label="앞 장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="bvttl">성경 보기</button><button type="button" class="bvline" aria-label="노란 줄 켜기·끄기" title="노란 줄 켜기·끄기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 12h10"/><path class="bvlu" d="M4 17.5h16"/></svg></button><button type="button" class="bvnext" aria-label="다음 장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="bvfm" aria-label="글자 작게">가-</button><button type="button" class="bvfp" aria-label="글자 크게">가+</button><button type="button" class="bvmore" aria-label="새 장 붙여넣기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>'+
         '<div class="bvscroll"><div class="bvbody"></div><div class="bvlist" hidden></div>'+
         '<div class="bvpaste" hidden><p class="bvphint">성경 앱에서 한 장을 복사해 붙여 넣으세요. "(느헤미야 13장 / 개역개정)" 줄이 있으면 책과 장을 저절로 알아요.</p><textarea class="bvta" placeholder="(느헤미야 13장 / 개역개정)&#10;1. 그 날 모세의 책을 낭독하여…&#10;2. …"></textarea><div class="bvsel"><input class="bvref" autocomplete="off" placeholder="책 장 (예: 엡 10, 에베소서 10)" aria-label="책과 장"><select class="bvbk" aria-label="책" hidden></select><input class="bvch" type="number" inputmode="numeric" min="1" max="150" placeholder="장" aria-label="장" hidden></div><div class="bvsug" hidden></div><p class="bvmsg"></p><div class="bvpb"><button type="button" class="bvcan">취소</button><button type="button" class="bvok">저장하고 보기</button></div></div></div>';
       var ft=document.createElement("div"); ft.className="bvfoot"; ft.hidden=true; ft.innerHTML='<span class="bvleft"></span><span class="bvpos"></span><button type="button" class="bvpil" hidden></button><button type="button" class="bvcopy" hidden aria-label="이 절 복사" title="이 절 복사"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/></svg></button><button type="button" class="bvnote" hidden></button><button type="button" class="bvsay" hidden></button>'; ft.querySelector(".bvcopy").onclick=function(e){e.stopPropagation();bvCopyTap(this)}; ft.querySelector(".bvsay").onclick=function(e){e.stopPropagation();bvSayTap()}; ft.querySelector(".bvnote").onclick=function(e){e.stopPropagation();bvSayTap(1)}; ft.querySelector(".bvpil").onclick=function(e){e.stopPropagation();bvPilTap()}; BV.appendChild(ft);
@@ -23529,6 +23536,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       BV.querySelector(".bvx").onclick=bvBack;
       BV.querySelector(".bvprev").onclick=function(){bvStep(-1)}; BV.querySelector(".bvnext").onclick=function(){bvStep(1)};
       BV.querySelector(".bvttl").onclick=bvList;
+      BV.querySelector(".bvline").onclick=function(){var on=!bvPilMode(); try{localStorage.setItem("bible-bv-line",on?"1":"0")}catch(e){} bvPilC.t=0; bvLineSync(); bvGuide(); toast(on?"노란 줄을 켰어요":"노란 줄을 껐어요")};   /* 윗줄에서 바로 켜고 끄기 (2026-12-20 사용자 요청) */
       BV.querySelector(".bvfm").onclick=function(){bvFs(-1)}; BV.querySelector(".bvfp").onclick=function(){bvFs(1)};
       BV.querySelector(".bvmore").onclick=function(){bvPasteOpen(false)};
       BV.querySelector(".bvok").onclick=bvSave;
