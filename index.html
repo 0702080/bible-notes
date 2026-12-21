@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261221-pcfast3">
+<meta name="app-build" content="b20261221-pcfast4">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -20104,6 +20104,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     say.querySelector(".dltitle").innerHTML=sayMode==="v"?"📖 짧은 말씀 한 구절":sayMode==="g"?"🌿 주님의 은혜":sayMode==="d"?"📔 영성일기":sayMode==="m"?'<svg class="scnico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="16.5" cy="7.5" r="3.2" fill="#F08A5D"/><path d="M1.5 20 L8.5 10.5 L13 16.2 L15.6 13 L22.5 20 Z" fill="#4B5A82" stroke="#4B5A82" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.5 10.5 L10.6 13.3 L9.4 13.9 L8.5 12.9 L7.4 14 L6.6 13.2 Z" fill="#fff" opacity=".85"/></svg> 장면 묵상':"💬 믿음의 한 마디";
     var sab=say.querySelector(".sayadd"); sab.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'; sab.setAttribute("aria-label",sayMode==="v"?"말씀 담기":sayMode==="g"?"은혜 기록":sayMode==="d"?"일기 쓰기":sayMode==="m"?"장면 담기":"한 마디 담기"); sab.title=sayMode==="v"?"말씀 담기":sayMode==="g"?"은혜 기록":sayMode==="d"?"일기 쓰기":sayMode==="m"?"장면 담기":"한 마디 담기";   // 맨 위 동그라미는 글자 없이 그림만 (2026-11-15 사용자 요청)
     say.hidden=false; document.body.style.overflow="hidden"; $("fab").hidden=true;
+    [say,say.querySelector(".dlbody"),say.querySelector(".saybox")].forEach(function(e){if(e&&e.scrollTop)e.scrollTop=0});   // ⚡ 맨 위부터 — 카드를 먼저 몇 장만 그려 바로 뜨게 (2026-12-21)
     drawSay();
     say.scrollTop=0; say.querySelectorAll("*").forEach(function(el){if(el.scrollTop)el.scrollTop=0});   // 열 때마다 목록 맨 위부터 (2026-11-15 사용자 요청: 닫기 전 보던 자리로 가던 것)
     if(sayEdit==="new"){var ta=say.querySelector(".sayt"); if(ta)setTimeout(function(){ta.focus()},40)}
@@ -20232,6 +20233,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       return;
     }
     var o=sayData(), form=say.querySelector(".sayform"), list=say.querySelector(".saylist");
+    var atTop=[say,say.querySelector(".dlbody"),say.querySelector(".saybox")].every(function(e){return !e||e.scrollTop<40});   // ⚡ 아래로 내려 보던 중에 다시 그릴 때는 예전처럼 한 번에 다 그림 (목록이 잠깐 짧아져 보던 자리가 튀지 않게)
     if(form.parentNode===list){var wasEd=form.dataset.ed, wasTop=form.getBoundingClientRect().top; list.parentNode.insertBefore(form,list);
       if(wasEd&&!sayEdit){var fixB=function(){var c=say.querySelector('.saycard[data-id="'+wasEd+'"]'), bx=say.querySelector(".dlbody"); if(c&&bx)bx.scrollTop+=c.getBoundingClientRect().top-wasTop}; [0,120,300,600].forEach(function(ms){setTimeout(fixB,ms)})}}   // 저장·취소 뒤에도 그 카드가 같은 자리에   // 목록 안 제자리에서 고치던 칸을 먼저 꺼냄 — 목록을 비울 때 같이 지워지지 않게
     // 적던 중에 화면이 다시 그려져도(동기화 등) 적던 글은 그대로 (2026-10-25 사용자 요청)
@@ -20336,7 +20338,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       var srow=sayRowEl(); if(srow)srow.appendChild(fr); else list.appendChild(fr);   // 찾기 칸 오른쪽 같은 줄에 (2026-11-07 사용자 요청)
     }
     var hvN=0, SAY_VCOL=["var(--violet)","var(--sky)","var(--green)","var(--gold)","var(--pink)","var(--orange)","#5FD3C4","#C9A27A"];
-    items.forEach(function(x){
+    var sayOne=function(x){
       if(sayEdit===x.id){list.appendChild(form); return}   // ✏️ 고치는 칸은 그 카드가 있던 자리에 (2026-11-15 사용자 요청: 맨 위에 떠서 불편)
       var c=document.createElement("article"); c.className="saycard"; c.dataset.id=x.id; var cth=x.hv?null:sayTheme(x);
       c.style.setProperty("--sc",SAY_VCOL[hvN%SAY_VCOL.length]); hvN++; if(!x.hv)c.classList.add("saytint");   // 목록 카드는 한 마디도 짧은 말씀처럼 카드마다 색이 차례로, 묶음은 이름표로만 (2026-11-05 사용자 요청)
@@ -20390,8 +20392,22 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       {var tpb=document.createElement("button"); tpb.type="button"; tpb.className="saytop"; tpb.dataset.act="totop"; tpb.title="맨 위로 올리기"; tpb.setAttribute("aria-label","맨 위로 올리기"); f.appendChild(tpb)}   // ⤒ 이 카드를 목록 맨 위로 (2026-12-05 사용자 요청)
       f.appendChild(fbn);   // 삭제 오른쪽에 접기 (2026-11-08 사용자 요청)   // 고치기·지우기를 한 단추로 — 지우기는 고치는 칸 안에 (2026-11-06 사용자 요청). 짧은 말씀 카드는 접기 단추 바로 밑이라 잘못 누르기 쉬워 뺌 — 두 번 눌러 고치는 칸의 🗑로 지움 (2026-11-08 사용자 요청)
       c.appendChild(f); list.appendChild(c);
-    });
-    sayTrashDraw(list);
+    };
+    // ⚡ 창이 바로 뜨게 (2026-12-21 사용자 요청: ⋯ → 믿음의 한 마디·＋가 즉시 나와야 하는데 아주 늦음): 처음 화면에 보이는 카드만 먼저 그리고, 나머지는 화면을 띄운 뒤 조금씩 이어 붙임
+    //    고치는 카드·막 고친 카드·펼쳐 보던 카드까지는 바로 그림. 다시 그리면 이어 붙이던 것은 멈춤
+    var tok=drawSayRaw._tok=(drawSayRaw._tok||0)+1, need=atTop?16:items.length;
+    [sayEdit,wasEd,sayFocusId].forEach(function(id){if(!id)return; for(var k=0;k<items.length;k++)if(items[k].id===id){need=Math.max(need,k+1);break}});
+    items.slice(0,need).forEach(sayOne);
+    var rest=items.slice(need);
+    if(!rest.length){sayTrashDraw(list); return}
+    var step=function(){
+      if(drawSayRaw._tok!==tok||!say||!list.isConnected)return;
+      var t0=Date.now(), made=[];
+      while(rest.length&&Date.now()-t0<12){var y=rest.shift(); sayOne(y); var lc=list.lastElementChild; if(lc&&lc.dataset&&lc.dataset.id===y.id)made.push(lc)}
+      var bxs=[]; made.forEach(function(c){var b=c.querySelector(".saylines"); if(b&&b._pend)bxs.push(b)}); if(bxs.length)lineRowsMany(bxs);
+      if(rest.length)setTimeout(step,0); else sayTrashDraw(list);
+    };
+    setTimeout(step,0);
   }
   // 🌿 주님의 은혜·📖 짧은 말씀: 카드를 오른쪽으로 밀어 지우기 → 되돌리기·지운 것 복구 (2026-11-13 사용자 요청, 기도제목·설교 메모와 같은 밀기)
   var sayTrashOpen=false, SAY_TRASH="bible-say-trash";
