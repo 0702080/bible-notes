@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261221-pcfast4">
+<meta name="app-build" content="b20261221-pcfast5">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -9421,7 +9421,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   // 처음 열 때 말씀 카드를 한꺼번에 만들면 화면이 늦게 떠서, 먼저 몇 장만 그리고 나머지는 뒤에서 나눠 만듦
   var bootN=14, bootT=0;
   function bootFill(all){
-    clearTimeout(bootT); if(bootN===Infinity)return;
+    clearTimeout(bootT); bootT=0; if(bootN===Infinity)return;
+    if(!all&&boardOn&&boardWide())return;   // ⚡ PC 칸반 화면에서는 안 보이는 목록 카드를 뒤에서 만들지 않음 (2026-12-21 사용자 요청: PC에서 거의 바로 뜨게) — 목록으로 바꾸면 render()가 이어서 만듦
     if(drag||actDrag){bootT=setTimeout(bootFill,200);return}
     var list=$("list"), order=sorted(), made=0, more=false;
     for(var i=0;i<order.length;i++){
@@ -9465,6 +9466,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(notes.size&&!shown&&!dh){$("empty").hidden=false;$("emptyMsg").textContent="\u201C"+filterText+"\u201D이(가) 들어 있는 노트가 없어요.";$("emptyAdd").hidden=true}
     else{$("emptyMsg").textContent="아직 담은 말씀이 없어요. 아래 버튼으로 첫 말씀을 담아 보세요.";$("emptyAdd").hidden=false}
     $("foldAll").textContent=(notes.size&&openIds.size>=notes.size)?"📁 모두 접기":"📂 모두 펼치기";
+    if(bootN!==Infinity&&!bootT&&!(boardOn&&boardWide())&&notes.size)bootT=setTimeout(bootFill,16);   // ⚡ 칸반에서 목록으로 오면 남은 카드를 이어서 만듦 (2026-12-21)
     requestAnimationFrame(function(){document.querySelectorAll(".note.open textarea").forEach(grow)});
   }
 
@@ -17440,7 +17442,14 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       if(keep.foc){var fe=nf.querySelector(keep.foc); if(fe){try{fe.focus({preventScroll:true}); if(keep.ss!=null)fe.setSelectionRange(keep.ss,keep.se)}catch(e){}}}}
   }
   function icDrawInner(){
-    var o=icData(), today=dkey(Date.now()), body=icv.querySelector(".icbody"); body.textContent="";
+    var o=icData(), today=dkey(Date.now()), body=icv.querySelector(".icbody");
+    // ⚡ 기도 창이 바로 뜨게 (2026-12-21 사용자 요청: PC에서 거의 바로): 맨 위에 있을 때는 기도 카드 12장(펼친 카드는 늘)만 바로 그리고, 나머지는 빈 자리를 두었다가 창이 뜬 뒤 이어서 채움
+    var lzTok=icDrawInner._tok=(icDrawInner._tok||0)+1, lzN=0, lzQ=[], lzOn=body.scrollTop<40;
+    function icPersonL(x,td,big){
+      if(!lzOn||lzN++<12||icOpen[x.id])return icPerson(x,td,big);
+      var ph=document.createElement("article"); ph.className="icp icph"; ph.dataset.id=x.id; ph.style.minHeight="60px"; ph.style.visibility="hidden"; lzQ.push([ph,x,td,big]); return ph;
+    }
+    body.textContent="";
     var icLive=o.items.filter(function(x){return !x.ans&&!x.no&&!x.hold}), icHold=o.items.filter(function(x){return !x.ans&&!x.no&&x.hold}).sort(function(a,b){return b.hold-a.hold}), icAns=o.items.filter(function(x){return x.ans}).sort(function(a,b){return b.ans-a.ans}), icNo=o.items.filter(function(x){return !x.ans&&x.no}).sort(function(a,b){return b.no-a.no});
     if(!icAns.length)icShowAns=false;
     icv.querySelector(".iccnt").textContent=icLive.length?icLive.length+"개":"";   // "기도제목 10개" (2026-11-07 사용자 요청)
@@ -17448,20 +17457,22 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     // 응답된 기도는 명단 맨 아래에 늘 보임 — 카드 색을 달리해 구분 (2026-11-07 사용자 요청)
     icShowAns=false;
     function ansBtn(){if(!icAns.length)return; var t=document.createElement("div"); t.className="ichead ichall icanshd"; t.innerHTML='<b>🙌 응답된 기도 '+icAns.length+'</b>'; body.appendChild(t);
-      icAns.forEach(function(x){body.appendChild(icEdit===x.id?icForm(x):icPerson(x,today,false))})}
+      icAns.forEach(function(x){body.appendChild(icEdit===x.id?icForm(x):icPersonL(x,today,false))})}
     if(icShowAns){   // 응답된 기도는 이 단추를 눌렀을 때만 (2026-11-04 사용자 요청)
+      lzOn=false;   // 이 보기와 찾기는 예전처럼 한 번에
       ansBtn();
-      icAns.forEach(function(x){body.appendChild(icEdit===x.id?icForm(x):icPerson(x,today,false))});
+      icAns.forEach(function(x){body.appendChild(icEdit===x.id?icForm(x):icPersonL(x,today,false))});
       return;
     }
     var fbtn='<button type="button" class="icfindb'+(icFindOn?' on':'')+'" aria-label="기도 찾기" title="기도 찾기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2L20 20"/></svg></button>';
     if(icFindOn&&icQ){   // 🔍 찾는 중: 오늘·지난·응답된·응답 안 된 기도 모두에서 (2026-12-12 사용자 요청)
+      lzOn=false;
       var ws=icQ.toLowerCase().split(/\s+/).filter(Boolean);
       var hits=o.items.filter(function(x){var t=[x.name,x.memo,x.th,x.an].concat((x.ths||[]).map(function(e){return e.t})).join("\n").toLowerCase(); return ws.every(function(w){return t.indexOf(w)>=0})}).sort(icOrd);
       var fh=document.createElement("div"); fh.className="ichead"; fh.innerHTML='<b>찾은 기도 '+hits.length+'</b>'+fbtn; body.appendChild(fh);
       if(!hits.length){var ne=document.createElement("p"); ne.className="icempty"; ne.textContent="'"+icQ+"'이(가) 들어간 기도가 없어요."; body.appendChild(ne)}
       var pk=icPick(o,today).map(function(x){return x.id});
-      hits.forEach(function(x){body.appendChild(icEdit===x.id?icForm(x):icPerson(x,today,pk.indexOf(x.id)>=0))});
+      hits.forEach(function(x){body.appendChild(icEdit===x.id?icForm(x):icPersonL(x,today,pk.indexOf(x.id)>=0))});
       try{body.querySelectorAll(".icp .icname,.icp .icmemo").forEach(function(el){srmMarkIn(el,ws)})}catch(e){}
       return}
     var pick=icPick(o,today), done=pick.filter(function(x){return x.log.indexOf(today)>=0}).length;
@@ -17470,19 +17481,19 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     h.querySelector(".icprog").textContent=pick.length?done+" / "+pick.length:"";
     body.appendChild(h);
     if(!icLive.length){var e=document.createElement("p"); e.className="icempty"; e.textContent="기도해 줄 사람을 명단에 넣어 보세요. 하루에 몇 명씩, 오래 기도하지 못한 사람부터 차례로 보여 드려요."; body.appendChild(e)}
-    pick.slice().sort(function(a,b){return (b.fix||0)-(a.fix||0)||icOrd(a,b)}).forEach(function(x){body.appendChild(icEdit===x.id?icForm(x):icPerson(x,today,true))});
+    pick.slice().sort(function(a,b){return (b.fix||0)-(a.fix||0)||icOrd(a,b)}).forEach(function(x){body.appendChild(icEdit===x.id?icForm(x):icPersonL(x,today,true))});
     var pid0=pick.map(function(x){return x.id});
     if(icLive.some(function(x){return pid0.indexOf(x.id)<0})){var t=document.createElement("div"); t.className="ichead ichall"; t.innerHTML='<b>지난 기도</b>'; body.appendChild(t)}   // 오늘 칸에 다 나오면 비어 있는 제목은 감춤
     var pid=pick.map(function(x){return x.id});
     icLive.slice().sort(icOrd).forEach(function(x){
       if(pid.indexOf(x.id)>=0)return;
-      body.appendChild(icEdit===x.id?icForm(x):icPerson(x,today,false));
+      body.appendChild(icEdit===x.id?icForm(x):icPersonL(x,today,false));
     });
     if(icHold.length){var hh=document.createElement("div"); hh.className="ichead ichall icnohd icholdhd"; hh.innerHTML='<b>⏸ 보류한 기도 '+icHold.length+'</b>'; body.appendChild(hh);   // ⏸ 보류 (2026-12-17 사용자 요청)
-      icHold.forEach(function(x){body.appendChild(icEdit===x.id?icForm(x):icPerson(x,today,false))})}
+      icHold.forEach(function(x){body.appendChild(icEdit===x.id?icForm(x):icPersonL(x,today,false))})}
     ansBtn();
     if(icNo.length){var nh=document.createElement("div"); nh.className="ichead ichall icnohd"; nh.innerHTML='<b>🕊 응답 안 된 기도 '+icNo.length+'</b>'; body.appendChild(nh);   // (2026-11-13 사용자 요청)
-      icNo.forEach(function(x){body.appendChild(icEdit===x.id?icForm(x):icPerson(x,today,false))})}
+      icNo.forEach(function(x){body.appendChild(icEdit===x.id?icForm(x):icPersonL(x,today,false))})}
     var tr=icTrash();   // 🗑 지운 기도제목 다시 살리기 (2026-11-13 사용자 요청)
     if(tr.length){var tb=document.createElement("div"); tb.className="srmtrash ictrash";
       var th=document.createElement("button"); th.type="button"; th.className="srmtrashh ictrashh"; th.textContent="🗑 지운 것 "+tr.length+"개 "+(icTrashOpen?"▴":"▾"); tb.appendChild(th);
@@ -17491,6 +17502,11 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         var rb=document.createElement("button"); rb.type="button"; rb.className="srmtres ictres"; rb.dataset.id=t.x.id; rb.textContent="↩ 복구"; r.appendChild(rb); r.appendChild(trPurgeBtn("ic",t.x.id)); tb.appendChild(r)});
       if(icTrashOpen)tb.appendChild(trPurgeAll("ic",tr));
       body.appendChild(tb)}
+    if(lzQ.length){var fill=function(){
+      if(icDrawInner._tok!==lzTok||!body.isConnected)return; var t0=Date.now();
+      while(lzQ.length&&Date.now()-t0<12){var q=lzQ.shift(); if(!q[0].parentNode)continue; var real=icPerson(q[1],q[2],q[3]); q[0].parentNode.replaceChild(real,q[0]); real.querySelectorAll(".ictht").forEach(function(t){if(real.classList.contains("thx"))grow(t)})}
+      if(lzQ.length)setTimeout(fill,0)};
+      setTimeout(fill,0)}
   }
   var icTrashOpen=false, IC_TRASH="bible-ic-trash";
   function icTrash(){try{var a=JSON.parse(localStorage.getItem(IC_TRASH)||"[]"); return Array.isArray(a)?a.filter(function(t){return t&&t.x&&t.x.id&&Date.now()-t.at<60*864e5}):[]}catch(e){return []}}
@@ -27291,7 +27307,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   syncSortBtn();
   render();
   var api=(window.claude&&typeof window.claude.use==="function")?window.claude:null;
-  if(!api){ assetsState="none"; switchToLocal(); openManual(true); bootT=setTimeout(bootFill,60); return }   // ⚡ switchToLocal이 이미 그림 — 한 번 더 그리던 것(PC는 칸반 전체를 두 번 만들었음) 뺌 (2026-12-21)
+  if(!api){ assetsState="none"; switchToLocal(); openManual(true); if(!bootT)bootT=setTimeout(bootFill,60); return }   // ⚡ switchToLocal이 이미 그림 — 한 번 더 그리던 것(PC는 칸반 전체를 두 번 만들었음) 뺌 (2026-12-21)
 
   api.use("assets").then(function(a){assetsNs=a||null;assetsState=a?"ready":"none";render()},function(){assetsState="none";render()});
   api.use("downloads").then(function(d){
