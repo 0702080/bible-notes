@@ -70,6 +70,11 @@
 - 🎤 말로 적기: 암송 코치 받아쓰기 칸(`.ccdta`)에서만 오른쪽 아래 마이크(`.micbtn`), 크롬 음성 인식(ko-KR), 소리 내어 외우고 채점. 다른 글 칸의 마이크는 없앰 (2026-11-07 사용자 요청)
 - `.nojekyll` — GitHub Pages가 파일을 그대로 쓰게 하는 표시
 
+## ⚡ PC 첫 화면 빠르게 (2026-12-21 사용자 요청: PC 웹에서 너무 느리게 뜸)
+- PC(폭 900px 이상)는 칸반으로 열림. 시작할 때 `switchToLocal()`이 이미 `render()`하므로 바로 뒤의 `render()`를 뺌 — 칸반 전체를 두 번 만들던 것
+- 🔘 단추 입체감 `scan`(`.bvol`): 단추마다 `getComputedStyle` 읽고 바로 `data-bv`·class를 쓰면 단추 수천 개마다 스타일을 다시 계산함 → **모두 읽은 뒤 한꺼번에 씀**. 접힌 카드 머리 `refwrap` 맞추기, 맨 위 동그라미 `qkoff` 맞추기도 같은 방식(읽기 다 하고 쓰기). **읽기·쓰기를 번갈아 하는 반복문을 새로 만들지 말 것**
+- 🎨 크림 테마 `doRules`: 색(#·rgb·white·black)이나 `var(`가 없는 규칙은 건너뛰고(`MAYC`), `doStyle`은 색과 상관없는 속성은 값을 읽지 않음(`role(p)` 먼저) — 바뀌는 결과는 예전과 같음
+
 ## 📶 데이터 아끼기 (2026-12-16 사용자 요청: 폰 데이터를 너무 많이 씀)
 - 새 버전 확인(`verText(`, 묵상 노트·통독표·성공 노트): 파일 전체(묵상 노트 2.5MB)를 매번 `cache:"reload"`로 받던 것을 → `HEAD`로 ETag만 물어 보고, 지난번과 같으면 끝(`bible-etag:경로`에 ETag→app-build 기억). 바뀌었을 때만 `cache:"no-cache"`로 받음. **다시 `cache:"reload"`로 전체를 받게 바꾸지 말 것**
 - GitHub 동기화(`ghApi(` GET): ETag(`If-None-Match`)를 보내 304면 받아 둔 내용(`ghEtag`)을 다시 씀. 공개 노트 받기(`pubPull(`)도 ETag(`pubEt`), 304면 아무것도 안 함

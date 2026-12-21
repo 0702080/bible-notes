@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261220-bvlinebtn2">
+<meta name="app-build" content="b20261221-pcfast1">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -26327,7 +26327,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     }
     function anchor(){return $("filterBtn")||$("topMenu")}
     function off(src){return src.hidden||getComputedStyle(src).display==="none"}
-    function sync(){Array.prototype.forEach.call(pop.querySelectorAll(":scope>button"),function(src){var q=qkOf(src.id); if(q)q.classList.toggle("qkoff",off(src))})}
+    function sync(){var L=[]; Array.prototype.forEach.call(pop.querySelectorAll(":scope>button"),function(src){var q=qkOf(src.id); if(q)L.push([q,off(src)])}); L.forEach(function(x){x[0].classList.toggle("qkoff",x[1])})}   // ⚡ 다 읽고 나서 바꿈 (2026-12-21)
     Array.prototype.forEach.call(pop.querySelectorAll(":scope>button"),function(src){
       if(!src.id||SKIP[src.id]||qkOf(src.id))return; var b=make(src.id); if(b)bar.insertBefore(b,anchor());
     });
@@ -26507,12 +26507,13 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       var rs=roots, list=[]; roots=null;   // 새로 붙은 것만 봄 — 글자마다 화면 전체 단추를 다시 찾아 타이핑이 느리던 문제 (2026-11-20)
       if(!rs)list=document.querySelectorAll(Q);
       else rs.forEach(function(r){if(!r.isConnected)return; if(r.matches(Q))list.push(r); if(r.firstElementChild)Array.prototype.push.apply(list,r.querySelectorAll(Q))});
-      Array.prototype.forEach.call(list,function(b){
+      // ⚡ 먼저 모든 단추의 색을 다 읽고, 그다음에 한꺼번에 표시 (2026-12-21 PC 첫 화면 느림): 읽기·쓰기를 번갈아 하면 단추마다 화면 전체 스타일을 다시 계산했음
+      var oks=Array.prototype.map.call(list,function(b){
         var cs=getComputedStyle(b), bg=cs.backgroundColor||"", m=bg.match(/rgba?\(([^)]+)\)/), a=1;
         if(m){var p=m[1].split(/[ ,\/]+/).filter(Boolean); if(p.length>=4)a=parseFloat(p[3])}
-        var ok=cs.backgroundImage==="none"&&!/transparent/.test(bg)&&a>0.05;
-        b.dataset.bv=ok?"1":"0"; if(ok)b.classList.add("bvol");
+        return cs.backgroundImage==="none"&&!/transparent/.test(bg)&&a>0.05;
       });
+      Array.prototype.forEach.call(list,function(b,i){var ok=oks[i]; b.dataset.bv=ok?"1":"0"; if(ok)b.classList.add("bvol")});
     }
     function later(){if(!pend)pend=requestAnimationFrame(scan)}
     later(); new MutationObserver(function(ms){
@@ -27237,7 +27238,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   syncSortBtn();
   render();
   var api=(window.claude&&typeof window.claude.use==="function")?window.claude:null;
-  if(!api){ assetsState="none"; switchToLocal(); openManual(true); render(); bootT=setTimeout(bootFill,60); return }
+  if(!api){ assetsState="none"; switchToLocal(); openManual(true); bootT=setTimeout(bootFill,60); return }   // ⚡ switchToLocal이 이미 그림 — 한 번 더 그리던 것(PC는 칸반 전체를 두 번 만들었음) 뺌 (2026-12-21)
 
   api.use("assets").then(function(a){assetsNs=a||null;assetsState=a?"ready":"none";render()},function(){assetsState="none";render()});
   api.use("downloads").then(function(d){
@@ -27369,9 +27370,10 @@ var rdTimerOpen=(function(){
     return nv}
   var SH=["background","border","border-top","border-right","border-bottom","border-left","border-color","outline","column-rule","text-decoration"];
   function doStyle(st){var i,p,v,nv,list=[];for(i=0;i<st.length;i++)list.push(st[i]);
-    list.forEach(function(p){var v=st.getPropertyValue(p); if(!v)return; var nv=conv(p,v); if(nv!==v)st.setProperty(p,nv,st.getPropertyPriority(p))});
+    list.forEach(function(p){if(!role(p))return; var v=st.getPropertyValue(p); if(!v)return; var nv=conv(p,v); if(nv!==v)st.setProperty(p,nv,st.getPropertyPriority(p))});   // ⚡ 색과 상관없는 속성(여백·크기 등)은 값을 읽지도 않음 (2026-12-21)
     SH.forEach(function(p){var v=st.getPropertyValue(p); if(!v||v.indexOf("var(")<0)return; var nv=conv(p,v); if(nv!==v)st.setProperty(p,nv,st.getPropertyPriority(p))})}
-  function doRules(rs){if(!rs)return; for(var i=0;i<rs.length;i++){var r=rs[i]; if(r.style)try{doStyle(r.style)}catch(e){} if(r.cssRules)doRules(r.cssRules)}}
+  var MAYC=/#[0-9a-f]|rgb|white|black|var\(/i;   // ⚡ 색이나 변수가 하나도 없는 규칙은 건너뜀 — 바꿀 것이 없음 (2026-12-21 PC 첫 화면 느림)
+  function doRules(rs){if(!rs)return; for(var i=0;i<rs.length;i++){var r=rs[i]; if(r.style)try{if(MAYC.test(r.style.cssText))doStyle(r.style)}catch(e){} if(r.cssRules)doRules(r.cssRules)}}
   function doSheet(sh){if(sh._thx)return; var rs; try{rs=sh.cssRules}catch(e){return} if(!rs)return; sh._thx=1; doRules(rs)}
   var extra='html.thcream{color-scheme:light}html.thcream body{background-image:none!important;background-color:#EDE4D0!important}'
     +'html.thcream #appbg,html.thcream #abgTop{display:none!important}'
@@ -28244,7 +28246,7 @@ body .prd>.dlbar .prdfind svg,body .prd>.dlbar .prdswap svg{width:17px;height:17
 </script>
 <script>
 /* 접힌 카드 머리 한 줄: 구절 이름이 길어 넘치면 예전처럼 다음 줄로 (2026-12-10) */
-(function(){var t=0;function fit(){document.querySelectorAll("#list>.note .chead .ref").forEach(function(r){r.classList.remove("refwrap"); if(r.scrollWidth>r.clientWidth+1)r.classList.add("refwrap")})}
+(function(){var t=0;function fit(){var rs=Array.prototype.slice.call(document.querySelectorAll("#list>.note .chead .ref")); rs.forEach(function(r){r.classList.remove("refwrap")}); var w=rs.map(function(r){return r.scrollWidth>r.clientWidth+1}); rs.forEach(function(r,i){if(w[i])r.classList.add("refwrap")})}   // ⚡ 다 빼고 → 다 재고 → 붙임 (2026-12-21 PC 첫 화면 느림: 카드마다 화면 배치를 다시 쟀음)
 function sch(){clearTimeout(t);t=setTimeout(fit,80)}
 function go(){var l=document.getElementById("list"); if(!l){setTimeout(go,300);return} new MutationObserver(sch).observe(l,{childList:true,subtree:true,characterData:true}); window.addEventListener("resize",sch); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sch); sch()}
 go()})();
