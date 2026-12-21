@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261221-pcfast2">
+<meta name="app-build" content="b20261221-pcfast3">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -14921,14 +14921,25 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   // ⚡ 줄 나누기 결과 기억 (2026-12-21 사용자 요청: 믿음의 한 마디 ＋·창 열기가 아주 늦음): 같은 글·같은 폭·같은 글꼴이면 다시 재지 않음. 글꼴을 새로 받으면 비움
   var lnCache=new Map();
   try{if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",function(){lnCache.clear()})}catch(e){}
-  function lineRows(box){
-    if(!box||!box.isConnected||!box._lines)return;
-    box._pend=0;
-    var mk=box._mk, lines=box._lines, sel=box._sel;
-    box.textContent=""; var probe=mk([{t:"가"}]); box.appendChild(probe);
-    var sp=probe.querySelector(sel), cs=getComputedStyle(sp), pl0=parseFloat(cs.paddingLeft)||0, w=sp.clientWidth-pl0-(parseFloat(cs.paddingRight)||0);
-    var font={fontFamily:cs.fontFamily,fontSize:cs.fontSize,fontWeight:cs.fontWeight,fontStyle:cs.fontStyle,letterSpacing:cs.letterSpacing,wordSpacing:cs.wordSpacing,lineHeight:cs.lineHeight,fontKerning:cs.fontKerning,fontVariantLigatures:cs.fontVariantLigatures};   // 글꼴은 칸을 지우기 전에 읽어 둠 (지우면 값이 비어 버림)
-    box.textContent=""; if(w<=20){lines.forEach(function(t,li){var e=mk(hlParse(t)); e.dataset.li=li+(box._li0||0); box.appendChild(e)}); if((box._retry=(box._retry||0)+1)<20){box._pend=1; setTimeout(function(){if(box._pend)lineRows(box)},150)} return}   // 아직 폭이 안 잡혔으면(창이 막 바뀌는 중) 조금 뒤 다시 나눔 — 저장 직후 줄 칸이 안 나뉘던 것
+  function lineRows(box){lineRowsMany([box])}
+  // ⚡ 여러 칸을 한꺼번에 (2026-12-21 사용자 요청: 믿음의 한 마디 창이 아주 늦게 뜸): 칸마다 [비우고 재고 붙이고]를 하면 칸마다 창 전체 배치를 다시 계산함
+  //    → 모든 칸에 재기용 줄을 먼저 넣고 → 한 번에 다 재고 → 줄을 나눈 뒤 → 한꺼번에 붙이고 → 마지막에 쪽 나누기(_after)
+  function lineRowsMany(list){
+    var L=[], seen=new Set();
+    list.forEach(function(box){if(!box||seen.has(box)||!box.isConnected||!box._lines)return; seen.add(box); box._pend=0; box.textContent=""; var probe=box._mk([{t:"가"}]); box.appendChild(probe); L.push({box:box,probe:probe})});
+    L.forEach(function(o){
+      var sp=o.probe.querySelector(o.box._sel), cs=getComputedStyle(sp); o.pl0=parseFloat(cs.paddingLeft)||0; o.w=sp.clientWidth-o.pl0-(parseFloat(cs.paddingRight)||0);
+      o.font={fontFamily:cs.fontFamily,fontSize:cs.fontSize,fontWeight:cs.fontWeight,fontStyle:cs.fontStyle,letterSpacing:cs.letterSpacing,wordSpacing:cs.wordSpacing,lineHeight:cs.lineHeight,fontKerning:cs.fontKerning,fontVariantLigatures:cs.fontVariantLigatures};
+    });
+    var done=[]; L.forEach(function(o){var f=lineRowsCalc(o.box,o); if(f)done.push([o.box,f])});
+    done.forEach(function(d){d[0].textContent=""; d[0].appendChild(d[1])});
+    done.forEach(function(d){d[0]._lw=d[0].clientWidth});
+    done.forEach(function(d){if(d[0]._after&&d[0].isConnected)d[0]._after(d[0])});   // 다시 나눈 뒤 찾은 낱말 표시·쪽 나누기 등 (2026-11-08)
+  }
+  function lineRowsCalc(box,o){
+    var mk=box._mk, lines=box._lines, sel=box._sel, pl0=o.pl0, w=o.w;
+    var font=o.font;
+    if(w<=20){box.textContent=""; lines.forEach(function(t,li){var e=mk(hlParse(t)); e.dataset.li=li+(box._li0||0); box.appendChild(e)}); if((box._retry=(box._retry||0)+1)<20){box._pend=1; setTimeout(function(){if(box._pend)lineRows(box)},150)} return null}   // 아직 폭이 안 잡혔으면(창이 막 바뀌는 중) 조금 뒤 다시 나눔 — 저장 직후 줄 칸이 안 나뉘던 것
     if(!lnMir){lnMir=document.createElement("div"); lnMir.setAttribute("aria-hidden","true"); lnMir.style.cssText="position:absolute;left:-10000px;top:0;visibility:hidden;pointer-events:none;contain:layout style;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;line-break:auto;box-sizing:border-box;border:0;margin:0;padding:0;text-indent:0"}
     document.body.appendChild(lnMir); var mr=lnMir;
     for(var k in font)mr.style[k]=font[k];
@@ -14967,24 +14978,40 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       var rows=[], cur=null, rg=document.createRange(), si=0;
       [].forEach.call(mr.childNodes,function(nd){
         var g=segs[si++]||{t:"",b:false,c:null}, tn=nd.nodeType===3?nd:nd.firstChild; if(!tn)return; var tx=tn.data;
-        for(var i=0;i<tx.length;i++){
-          var ch=tx.charAt(i), y=null;
-          if(ch!==" "){rg.setStart(tn,i); rg.setEnd(tn,i+1); var rs=rg.getClientRects(); if(rs.length)y=rs[rs.length-1].top}
-          if(y!=null&&cur&&cur.y===-1e9)cur.y=y; else if(y!=null&&(!cur||Math.abs(y-cur.y)>lh*0.5)){cur={y:y,segs:[]}; rows.push(cur)}
-          if(!cur){cur={y:-1e9,segs:[]}; rows.push(cur)}
-          var l=cur.segs[cur.segs.length-1]; if(l&&l.b===g.b&&l.c===g.c)l.t+=ch; else cur.segs.push({t:ch,b:g.b,c:g.c});
+        var add=function(a,b){if(b<=a)return; if(!cur){cur={y:-1e9,segs:[]}; rows.push(cur)} var t=tx.slice(a,b), l=cur.segs[cur.segs.length-1]; if(l&&l.b===g.b&&l.c===g.c)l.t+=t; else cur.segs.push({t:t,b:g.b,c:g.c})};
+        var topAt=function(i){rg.setStart(tn,i); rg.setEnd(tn,i+1); var rs=rg.getClientRects(); return rs.length?rs[rs.length-1].top:null};
+        var linear=function(from){   // 예전 방식: 글자마다 잼
+          for(var i=from;i<tx.length;i++){
+            var ch=tx.charAt(i), y=null;
+            if(ch!==" ")y=topAt(i);
+            if(y!=null&&cur&&cur.y===-1e9)cur.y=y; else if(y!=null&&(!cur||Math.abs(y-cur.y)>lh*0.5)){cur={y:y,segs:[]}; rows.push(cur)}
+            add(i,i+1);
+          }
+        };
+        // ⚡ 글자마다 재지 않고, 같은 줄이 어디서 끝나는지 반씩 나눠 찾음 (2026-12-21 사용자 요청: 믿음의 한 마디 창이 아주 늦게 뜸) — 결과는 글자마다 잰 것과 같음
+        var ns=[]; for(var i0=0;i0<tx.length;i0++)if(tx.charAt(i0)!==" ")ns.push(i0);
+        var pos=0, k=0;
+        while(pos<tx.length){
+          if(k>=ns.length){add(pos,tx.length); break}
+          var j=ns[k]; add(pos,j); pos=j;
+          var y=topAt(j);
+          if(y==null){add(j,j+1); pos=j+1; k++; continue}
+          if(cur&&cur.y===-1e9)cur.y=y; else if(!cur||Math.abs(y-cur.y)>lh*0.5){cur={y:y,segs:[]}; rows.push(cur)}
+          var lim=cur.y+lh*0.5, lo=k+1, hi=ns.length, bad=false;
+          if(lo<hi){var tl=topAt(ns[hi-1]); if(tl==null||tl<cur.y-lh*0.5)bad=true; else if(tl>lim){hi=hi-1; while(lo<hi){var md=(lo+hi)>>1, tm=topAt(ns[md]); if(tm==null||tm<cur.y-lh*0.5){bad=true;break} if(tm>lim)hi=md; else lo=md+1}} else lo=hi}
+          if(bad){add(j,j+1); linear(j+1); pos=tx.length; break}
+          var end=lo<ns.length?ns[lo]:tx.length; add(j,end); pos=end; k=lo;
         }
       });
       lnCache.set(ck,rows.map(function(r){return cpy(r.segs)}));
       rows.forEach(function(r,i){emit(r.segs,i)});
     });
-    box.appendChild(frag);
     mr.textContent=""; if(mr.parentNode)mr.parentNode.removeChild(mr);
-    box._lw=box.clientWidth;
-    if(box._after)box._after(box);   // 다시 나눈 뒤 찾은 낱말 표시 등 (2026-11-08)
+    return frag;
   }
-  function lineRowsSet(box,lines,mk,sel,lazy){box._lines=lines; box._mk=mk; box._sel=sel; if(!lazy)lines.forEach(function(t,li){var e=mk(hlParse(t)); e.dataset.li=li+(box._li0||0); box.appendChild(e)}); box._pend=1; var go=function(){if(box._pend&&box.isConnected)lineRows(box)}; (window.queueMicrotask||function(f){Promise.resolve().then(f)})(go); setTimeout(go,60)}   // 이미 나눴으면 다시 안 함 (2026-11-08) · 화면에 그리기 전에(마이크로태스크) 바로 나눔 — 안 나눈 줄이 한 번 보였다가 바뀌며 카드가 깜빡이던 것 (2026-12-03 사용자 요청)
-  window.addEventListener("resize",function(){clearTimeout(lineRows.t); lineRows.t=setTimeout(function(){document.querySelectorAll(".srmrlines,.saylines").forEach(function(b){var w=b.clientWidth; if(b._lw===w&&!b._pend)return; lineRows(b)})},150)});   // 폭이 그대로면 다시 안 나눔 — 휴대폰은 굴릴 때 주소창이 숨었다 나오며 resize가 와서 카드가 깜빡였음 (2026-12-03 사용자 요청)
+  var lnQ=[], lnQT=0; function lnFlush(){lnQT=0; var q=lnQ; lnQ=[]; lineRowsMany(q.filter(function(b){return b._pend&&b.isConnected}))}   // ⚡ 같은 때 만든 칸은 한꺼번에 나눔 (2026-12-21)
+  function lineRowsSet(box,lines,mk,sel,lazy){box._lines=lines; box._mk=mk; box._sel=sel; if(!lazy)lines.forEach(function(t,li){var e=mk(hlParse(t)); e.dataset.li=li+(box._li0||0); box.appendChild(e)}); box._pend=1; var go=function(){if(box._pend&&box.isConnected)lineRows(box)}; lnQ.push(box); if(!lnQT){lnQT=1; (window.queueMicrotask||function(f){Promise.resolve().then(f)})(lnFlush)} setTimeout(go,60)}   // 이미 나눴으면 다시 안 함 (2026-11-08) · 화면에 그리기 전에(마이크로태스크) 바로 나눔 — 안 나눈 줄이 한 번 보였다가 바뀌며 카드가 깜빡이던 것 (2026-12-03 사용자 요청)
+  window.addEventListener("resize",function(){clearTimeout(lineRows.t); lineRows.t=setTimeout(function(){lineRowsMany([].filter.call(document.querySelectorAll(".srmrlines,.saylines"),function(b){var w=b.clientWidth; return !(b._lw===w&&!b._pend)}))},150)});   // 폭이 그대로면 다시 안 나눔 — 휴대폰은 굴릴 때 주소창이 숨었다 나오며 resize가 와서 카드가 깜빡였음 (2026-12-03 사용자 요청)
   function srmFit(t){taAuto(t); if(t.classList.contains("srmli"))srmLView(t)}
   // ✨ 고치기에서도 강조 기호([[분홍:…]], **…**) 대신 색 글자로 보이게: 커서가 없는 줄은 색 글자 겹침(.srmlview), 고치는 줄만 기호 (2026-11-13 사용자 요청)
   function srmLView(t){
@@ -20171,7 +20198,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     try{if(say&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){pre={}; [].forEach.call(say.querySelectorAll(".saycard[data-id]"),function(c){pre[c.dataset.id]={f:c.classList.contains("sayfolded"),h:c.getBoundingClientRect().height,el:c}})}}catch(e){pre=null}
     var r=drawSayRaw.apply(this,arguments);
     if(say&&!sayQ&&!q0){var fm2=sayFoldMap(), ch=Object.keys(fm2).filter(function(k){return k in fm&&fm[k]!==fm2[k]}); if(ch.length)slideSound(!fm2[ch[0]])}   // 찾기로 펼쳐지는 것은 조용히, 모두 접기·펼치기는 한 번만
-    if(say)[].forEach.call(say.querySelectorAll(".saylines"),function(b){if(b._pend&&b.isConnected)lineRows(b)});   // 줄 칸은 그린 그 자리에서 바로 나눔 (깜빡임 없앰, 2026-12-03)
+    if(say)lineRowsMany([].filter.call(say.querySelectorAll(".saylines"),function(b){return b._pend&&b.isConnected}));   // ⚡ 한꺼번에 (2026-12-21)   // 줄 칸은 그린 그 자리에서 바로 나눔 (깜빡임 없앰, 2026-12-03)
     if(pre&&say)try{
       [].forEach.call(say.querySelectorAll(".saycard[data-id]"),function(c){
         var p0=pre[c.dataset.id]; if(!p0||p0.f===c.classList.contains("sayfolded")||!c.animate)return;
