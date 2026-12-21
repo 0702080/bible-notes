@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261221-pcfast1">
+<meta name="app-build" content="b20261221-pcfast2">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -14918,6 +14918,9 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
      예전엔 낱말 폭을 캔버스로 재서 나눴는데, 줄 맨 앞 띄어쓰기를 지우고 아주 긴 낱말은 안 꺾는 등 글 칸과 달랐음 →
      글 칸과 같은 글꼴·폭·pre-wrap·keep-all·break-word인 숨은 거울 칸에 글을 넣고, 글자마다 실제 놓인 줄을 재서 그대로 나눔. 줄 칸은 white-space:pre라 띄어쓰기도 그대로 */
   var lnMir=null;
+  // ⚡ 줄 나누기 결과 기억 (2026-12-21 사용자 요청: 믿음의 한 마디 ＋·창 열기가 아주 늦음): 같은 글·같은 폭·같은 글꼴이면 다시 재지 않음. 글꼴을 새로 받으면 비움
+  var lnCache=new Map();
+  try{if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",function(){lnCache.clear()})}catch(e){}
   function lineRows(box){
     if(!box||!box.isConnected||!box._lines)return;
     box._pend=0;
@@ -14939,6 +14942,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         hang=lines.map(function(t){var p=hlStrip(t); if(!p.trim()){cur0=0;return {pw:0,first:false}} var m=p.match(nre); if(m){cur0=vg;return {pw:vg,first:false,num:m[1],cut:m[0].length}} return {pw:cur0,first:false}});
         box.classList.add("lnvgut")}}
     var lh=parseFloat(font.lineHeight); if(!(lh>0))lh=parseFloat(font.fontSize)*1.5;
+    var frag=document.createDocumentFragment();   // ⚡ 나눈 줄은 다 모았다가 마지막에 한 번에 붙임 (2026-12-21 사용자 요청: 믿음의 한 마디 창·＋가 아주 늦게 뜸) — 줄마다 붙이면 다음 줄을 잴 때마다 창 전체 배치를 다시 계산했음
     lines.forEach(function(line,li){
       var hg=hang&&hang[li], pw=hg?Math.round(hg.pw):0, segs=hlParse(line);
       if(hg&&hg.cut){var n=hg.cut; segs=segs.map(function(g){g={t:g.t,b:g.b,c:g.c}; var k=Math.min(n,g.t.length); g.t=g.t.slice(k); n-=k; return g}).filter(function(g){return g.t.length}); line=segs.map(function(g){return g.t}).join("")}
@@ -14948,13 +14952,17 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         var e=mk(m2); e.dataset.li=li+(box._li0||0); var q=e.querySelector(sel);
         if(q){q.style.whiteSpace="pre"; if(pw&&(nrow>0||!hg.first))q.style.paddingLeft=(pl0+pw)+"px";
           if(hg&&hg.num&&nrow===0){var vn=document.createElement("span"); vn.className="lnvn"; vn.textContent=hg.num; vn.setAttribute("aria-hidden","true"); vn.style.left=pl0+"px"; vn.style.width=(vg-10)+"px"; q.insertBefore(vn,q.firstChild)}}
-        if(nrow>0){e.classList.add("lncont"); if(box.lastElementChild)box.lastElementChild.classList.add("lnhascont")}   // 글 칸 안에서 넘어간 줄: 줄 사이 틈 없이 붙음 (고치기와 같은 높이)
-        box.appendChild(e);
+        if(nrow>0){e.classList.add("lncont"); if(frag.lastElementChild)frag.lastElementChild.classList.add("lnhascont")}   // 글 칸 안에서 넘어간 줄: 줄 사이 틈 없이 붙음 (고치기와 같은 높이)
+        frag.appendChild(e);
       };
       if(!line.length){emit([],0);return}
+      var cpy=function(a){return a.map(function(g){return {t:g.t,b:g.b,c:g.c}})};
+      var ck=JSON.stringify([w,pw,(pw&&hg.first)?1:0,font,lh,(document.fonts&&document.fonts.status)||"",segs]), hit=lnCache.get(ck);
+      if(hit){hit.forEach(function(r,i){emit(cpy(r),i)});return}
+      if(lnCache.size>4000)lnCache.clear();
       mr.style.width=w+"px"; mr.style.paddingLeft=pw?pw+"px":"0"; mr.style.textIndent=(pw&&hg.first)?(-pw)+"px":"0";
       hlFill(mr,segs);
-      if(mr.offsetHeight<=lh*1.5){emit(segs.map(function(g){return {t:g.t,b:g.b,c:g.c}}),0);return}   // 한 줄이면 재지 않음
+      if(mr.offsetHeight<=lh*1.5){lnCache.set(ck,[cpy(segs)]); emit(cpy(segs),0);return}   // 한 줄이면 재지 않음
       // 글자마다 놓인 줄(위치)을 재서 나눔
       var rows=[], cur=null, rg=document.createRange(), si=0;
       [].forEach.call(mr.childNodes,function(nd){
@@ -14967,8 +14975,10 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
           var l=cur.segs[cur.segs.length-1]; if(l&&l.b===g.b&&l.c===g.c)l.t+=ch; else cur.segs.push({t:ch,b:g.b,c:g.c});
         }
       });
+      lnCache.set(ck,rows.map(function(r){return cpy(r.segs)}));
       rows.forEach(function(r,i){emit(r.segs,i)});
     });
+    box.appendChild(frag);
     mr.textContent=""; if(mr.parentNode)mr.parentNode.removeChild(mr);
     box._lw=box.clientWidth;
     if(box._after)box._after(box);   // 다시 나눈 뒤 찾은 낱말 표시 등 (2026-11-08)
