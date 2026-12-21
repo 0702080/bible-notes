@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261221-pcfast5">
+<meta name="app-build" content="b20261221-findic1">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -5731,6 +5731,7 @@ body .saycancel:active,body .saysave:active,body .saycancel.prs,body .saysave.pr
 .saysheet .saycard.sayback textarea.sayuse:focus{border-color:#E2A85A!important}
 .saysheet .saycard.sayback .saybktip{color:#A08A66}
 .saysheet .saycard.sayfound{animation:sayFound 1.6s ease-out}
+.icv .icp.sayfound{animation:sayFound 1.6s ease-out}   /* 찾기에서 누른 기도제목 (2026-12-21) */
 @keyframes sayFound{0%,40%{box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 80%,transparent),0 0 22px color-mix(in srgb,var(--gold) 45%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
 /* ✍ 한 마디·은혜·장면 고치기 줄 칸 = 읽기 줄 칸 (2026-11-14) */
 .sayform textarea.sayt.sayhid{display:none!important}
@@ -8170,6 +8171,20 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     });
     return out;
   }
+  function icHits(max){   // 🙏 기도 창의 기도제목 — 제목·기도문·감사·응답 글 (2026-12-21 사용자 요청: '고객'이 든 기도제목이 찾기에 안 나옴)
+    var out=[]; if(!filterText)return out;
+    var o; try{o=icData()}catch(e){return out}
+    o.items.slice().sort(function(a,b){return (b.u||b.at||0)-(a.u||a.at||0)}).forEach(function(x){
+      if(out.length>=max)return;
+      var parts=[["",x.name],["",x.memo],["감사",x.th],["응답",x.an]].concat((x.ths||[]).map(function(e){return ["감사",e.t]}));
+      for(var i=0;i<parts.length;i++){var t=String(parts[i][1]||""); if(t.trim()&&has(t)){out.push({id:x.id,name:x.name,text:t,kind:x.ans?"응답된 기도제목":x.no?"응답 안 된 기도제목":x.hold?"보류한 기도제목":"기도제목",ans:!!x.ans}); return}}
+    });
+    return out;
+  }
+  function openIcFound(id,ans){   // 찾은 기도제목을 기도 창에서 펼쳐 보여 줌
+    openIntercede(); icFindOn=false; icQ=""; icShowAns=!!ans; icOpen={}; icOpen[id]=1; icDraw();
+    setTimeout(function(){var c=icv&&icv.querySelector('.icbody .icp[data-id="'+id+'"]'); if(!c)return; c.scrollIntoView({block:"center"}); c.classList.remove("sayfound"); void c.offsetWidth; c.classList.add("sayfound")},180);
+  }
   function actHits(max){   // 실천 제목과 실천하며 적어 둔 한 줄
     var out=[]; if(!filterText)return out;
     sorted().forEach(function(n){
@@ -8282,6 +8297,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       box.addEventListener("click",function(e){
         var r=e.target.closest(".dlfr"); if(!r)return;
         if(r.dataset.hym){openHymn(r.dataset.hym);return}
+        if(r.dataset.ic){openIcFound(r.dataset.ic,r.dataset.ans==="1");return}
         if(r.dataset.say==="b"){openBvMed(r.dataset.sid);return}
         if(r.dataset.say){var sid=r.dataset.sid, sb=r.dataset.say; openSay(null,sb);
           if(sid)setTimeout(function(){var sc=document.querySelector('.saysheet .saycard[data-id="'+sid+'"]'); if(!sc)return; sc.scrollIntoView({block:"center"}); sc.classList.remove("sayfound"); void sc.offsetWidth; sc.classList.add("sayfound")},180)}   // 찾은 그 카드로 굴리고 반짝 (2026-11-14)
@@ -8321,8 +8337,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     box.textContent=""; renderRecent();
     if(!filterText){box.hidden=true;if(grip)grip.hidden=true;return 0}
     pushRecent(filterText);
-    var dh=(wo||findNoDaily)?[]:dailyHits(24), ph=wo?[]:prayHits(24), ah=wo?[]:actHits(24), th=wo?{med:[],qa:[],doc:[]}:textHits(24), sh=wo?[]:sayHits(24), rq=wo?null:refQuery(), hh=wo?[]:hymHits(24);   /* 말씀만 찾을 땐 찬양 안 나옴 (2026-11-25) */
-    var total=dh.length+ph.length+ah.length+th.med.length+th.qa.length+th.doc.length+sh.length+hh.length+(rq?1:0);
+    var dh=(wo||findNoDaily)?[]:dailyHits(24), ph=wo?[]:prayHits(24), ih=wo?[]:icHits(24), ah=wo?[]:actHits(24), th=wo?{med:[],qa:[],doc:[]}:textHits(24), sh=wo?[]:sayHits(24), rq=wo?null:refQuery(), hh=wo?[]:hymHits(24);   /* 말씀만 찾을 땐 찬양 안 나옴 (2026-11-25) */
+    var total=dh.length+ph.length+ih.length+ah.length+th.med.length+th.qa.length+th.doc.length+sh.length+hh.length+(rq?1:0);
     box.hidden=!total; if(grip)grip.hidden=!total;
     if(!total)return 0;
     function snipInto(bd,txt){
@@ -8400,6 +8416,17 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         var top=document.createElement("span"); top.className="dlfrh"; top.textContent=h.ref+"  ·  "+h.kind;
         var bd=document.createElement("span"); bd.className="dlfrb"; snipInto(bd,h.text);
         b.appendChild(top); b.appendChild(bd); ls2.appendChild(b);
+      });
+    }
+    if(ih.length){   // 🙏 기도제목 (기도 창) — 2026-12-21 사용자 요청
+      var lsi=col("🙏","기도제목",ih.length);
+      ih.forEach(function(h){
+        var b=document.createElement("button"); b.type="button"; b.className="dlfr"; b.dataset.ic=h.id; if(h.ans)b.dataset.ans="1";
+        b.style.setProperty("--gc","var(--orange)");
+        b.setAttribute("aria-label",h.name+" 기도제목 보기");
+        var top=document.createElement("span"); top.className="dlfrh"; top.textContent=h.name+"  ·  "+h.kind;
+        var bd=document.createElement("span"); bd.className="dlfrb"; snipInto(bd,h.text);
+        b.appendChild(top); b.appendChild(bd); lsi.appendChild(b);
       });
     }
     if(ah.length){
