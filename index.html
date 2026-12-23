@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261223-bvgut">
+<meta name="app-build" content="b20261223-todowide">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -27725,6 +27725,11 @@ var rdTimerOpen=(function(){
 .tdl-strike{position:absolute;left:0;right:0;top:.74em;height:2px;background:#C9C3E8;transform-origin:left center;transform:scaleX(0);pointer-events:none;border-radius:1px}
 .tdl-t{flex:1;min-width:0;font-size:16px;line-height:1.45;word-break:keep-all;overflow-wrap:break-word;white-space:pre-wrap;user-select:none}
 .tdl-it.done .tdl-t{text-decoration:line-through;opacity:.5}
+.tdl-par{display:inline-block;max-width:100%;text-decoration:inherit}
+.tdl-it.tdl-wide{flex-wrap:wrap}
+.tdl-wide .tdl-t{flex:1 1 calc(100% - 34px)}
+.tdl-wide .tdl-t~button:nth-child(3){margin-left:auto}
+.tdl-wide.tdl-late .tdl-t~button{margin-top:-26px}
 .tdl-old{display:block;font-size:11.5px;color:#F2B06B;margin-top:2px}
 .tdl-v .tdl-ed,.tdl-v .tdl-ed:focus,.tdl-v .tdl-ed:focus-visible,.tdl-v .tdl-in:focus,.tdl-v .tdl-in:focus-visible{outline:none!important;box-shadow:none!important}   /* 고칠 때 테두리는 한 줄만 (2026-12-05 사용자 요청) */
 .tdl-v .tdl-in:focus{border-color:#8F88C2}
@@ -27789,6 +27794,8 @@ body .icv .qbarbtns .prswap.icswap svg{width:17px;height:17px;filter:none}
     function srt(L){return L.sort(function(p,q){return (p.done?1:0)-(q.done?1:0)||(p.done?(q.doneAt||0)-(p.doneAt||0):(p.o!=null?p.o:p.at||0)-(q.o!=null?q.o:q.at||0))})}
     return {t:srt(a),m:srt(b),p:c.sort(function(p,q){return (q.doneAt||0)-(p.doneAt||0)})};
   }
+  /* 단추 옆에서 세 줄 넘게 꺾이는 글은 단추를 아랫줄로 내려 글이 칸 폭을 다 쓰게 (2026-12-23 사용자 요청: 두 줄로) — 모두 잰 뒤 한꺼번에 붙임 */
+  function wide(){if(!v||v.hidden)return; var L=[].filter.call(v.querySelectorAll(".tdl-it"),function(it){var t=it.querySelector(".tdl-t"); if(!t)return false; var o=t.querySelector(".tdl-old"); return t.offsetHeight-(o?o.offsetHeight+2:0)>23.2*2.5}); L.forEach(function(it){it.classList.add("tdl-wide")})}
   function draw(keepFocus){
     var o=load(), L=lists(o), T=today();
     var nt=L.t.filter(function(x){return !x.done}).length, nm=L.m.filter(function(x){return !x.done}).length;
@@ -27805,13 +27812,13 @@ body .icv .qbarbtns .prswap.icswap svg{width:17px;height:17px;filter:none}
       if(tab==="p"){var dd=dk(x.doneAt||0); if(dd!==lastDay){lastDay=dd; var dt=new Date(x.doneAt||0); h+='<div class="tdl-h tdl-day">'+(dt.getMonth()+1)+'월 '+dt.getDate()+'일 ('+WD[dt.getDay()]+')</div>'}}
       else if(x.done&&!doneHd){doneHd=true;h+='<div class="tdl-h">✓ 끝낸 일</div>'}
       var old=(!x.done&&x.d<T)?'<span class="tdl-old">'+(+x.d.slice(5,7))+'/'+(+x.d.slice(8))+'부터 미룬 일</span>':'';
-      h+='<div class="tdl-it'+(x.done?' done':'')+'" data-id="'+x.id+'">'+
+      h+='<div class="tdl-it'+(x.done?' done':'')+(old?' tdl-late':'')+'" data-id="'+x.id+'">'+
         '<button type="button" class="tdl-ck" data-a="ck" aria-label="'+(x.done?'완료 취소':'완료')+'">'+(x.done?'✓':'')+'</button>'+
-        (editId===x.id?'<input class="tdl-ed" maxlength="200" value="'+esc(x.t)+'" aria-label="할 일 고치기">':'<div class="tdl-t" data-a="ed">'+esc(x.t)+old+'</div>')+
+        (editId===x.id?'<input class="tdl-ed" maxlength="200" value="'+esc(x.t)+'" aria-label="할 일 고치기">':'<div class="tdl-t" data-a="ed">'+esc(x.t).replace(/\([^()]*\)/g,'<span class="tdl-par">$&</span>')+old+'</div>')+
         (x.done||editId===x.id?'':'<button type="button" class="tdl-mv" data-a="mv">'+(tab==="t"?'내일로':'오늘로')+'</button>')+
         '<button type="button" class="tdl-del'+(delId===x.id?' sure':'')+'" data-a="del" aria-label="지우기">'+(delId===x.id?'지울까요?':'✕')+'</button></div>';
     });
-    v.querySelector(".tdl-body").innerHTML=h;
+    v.querySelector(".tdl-body").innerHTML=h; wide();
     var ed=v.querySelector(".tdl-ed"); if(ed){ed.focus();var n=ed.value.length;try{ed.setSelectionRange(n,n)}catch(e){}}
   }
   function upd(id,f){var o=load();o.items.forEach(function(x){if(x.id===id){f(x);x.u=Date.now()}});save(o)}
