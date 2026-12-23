@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261223-syncfix">
+<meta name="app-build" content="b20261223-icpull">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -16854,7 +16854,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(src.chk&&typeof src.chk==="object"){var ck0=JSON.stringify(o.chk), ck=icChkClean(src.chk); Object.keys(ck).forEach(function(k){o.chk[k]=icCntClean(icCntMerge(o.chk[k],ck[k]))}); if(JSON.stringify(o.chk)!==ck0){changed=true; setTimeout(prdChkAll,0)}}
     if((+src.per||0)&&!o.perSet){o.per=+src.per}
     var n0=o.items.length; o.items=o.items.filter(function(x){return !(o.del[x.id]&&o.del[x.id]>=(+x.u||+x.at||0))}); if(o.items.length!==n0)changed=true;
-    if(changed){try{localStorage.setItem(IC_KEY,JSON.stringify(o))}catch(e){}}
+    if(changed){try{localStorage.setItem(IC_KEY,JSON.stringify(o))}catch(e){toast("저장 공간이 부족해서 받은 기도를 담지 못했어요")}}
     return changed;
   }
   function icLastBefore(x,day){var l=(x.log||[]).filter(function(d){return d<day}); return l.length?l[l.length-1]:""}
@@ -16959,7 +16959,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(!icv){
       icv=document.createElement("div"); icv.className="cch icv"; icv.setAttribute("role","dialog"); icv.setAttribute("aria-modal","true"); icv.hidden=true;
       icv.innerHTML='<div class="bqbar"><div class="bqtitle"><b>🙏 기도</b><span class="iccnt"></span></div><div class="qbarbtns"><button type="button" class="icadd icaddtop">＋ 쓰기</button><button type="button" class="prswap icswap" aria-label="말씀기도" title="말씀기도"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.2C10.2 4.9 7.6 4.4 4 4.6v13.6c3.6-.2 6.2.3 8 1.6 1.8-1.3 4.4-1.8 8-1.6V4.6c-3.6-.2-6.2.3-8 1.6z"/><path d="M12 6.2v13.6"/><path d="M6.6 8.6c1.3 0 2.4.2 3.2.6M6.6 11.6c1.3 0 2.4.2 3.2.6M14.2 9.2c.8-.4 1.9-.6 3.2-.6M14.2 12.2c.8-.4 1.9-.6 3.2-.6"/></svg>말씀기도</button><button type="button" class="icclose">닫기</button></div></div>'+
-        '<div class="ccbody icbody"></div>';
+        '<div class="icsync" hidden><span></span><button type="button" class="icsyncb"></button></div><div class="ccbody icbody"></div>';
+      icv.querySelector(".icsyncb").addEventListener("click",function(e){e.stopPropagation(); if(!sbSession())openSb(); else icPull(true)});
       (function(){var bd=icv.querySelector(".icbody"), sr=document.createElement("div"); sr.className="icsrch"; sr.hidden=true;
         sr.innerHTML='<input type="search" class="icq" placeholder="기도 제목·기도문에서 찾기" enterkeyhint="search" autocomplete="off"><button type="button" class="icqx" aria-label="지우기">✕</button>';
         bd.parentNode.insertBefore(sr,bd); var qi=sr.querySelector(".icq"), t=0;
@@ -17122,7 +17123,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       icv.addEventListener("change",function(e){if(e.target.classList.contains("icper")){var o=icData();o.per=+e.target.value||3;o.perSet=1;icSave(o);icDraw()}});
       document.addEventListener("keydown",function(e){if(e.key==="Escape"&&icv&&!icv.hidden)closeIntercede()});
     }
-    icEdit=""; icv.hidden=false; document.body.style.overflow="hidden"; $("fab").hidden=true; icDraw();
+    icEdit=""; icv.hidden=false; setTimeout(icPull,0); document.body.style.overflow="hidden"; $("fab").hidden=true; icDraw();
   }
   // 기도 카드 끌어서 위아래로 옮기기: 오른쪽 위 ⠿를 잡고 끌기 (2026-10-24 사용자 요청)
   var icDrag=null;
@@ -17239,6 +17240,31 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(icLP&&(Math.abs(e.clientX-icLP.x)>6||Math.abs(e.clientY-icLP.y)>6))icLPcancel()});
   document.addEventListener("pointerup",function(e){if(e.pointerType==="mouse")icDragEnd()});
   document.addEventListener("contextmenu",function(e){if(icDrag||(icLP&&icLP.kind==="t"))e.preventDefault()});
+  /* ☁️ 휴대폰에서 기도 창을 열면 기도 목록만 클라우드에서 바로 받음 (2026-12-23 사용자 요청: PC에서 쓴 기도가 안 보임)
+     먼저 바뀐 시각만 묻고(몇 바이트), 바뀌었을 때만 목록을 받음 — 하루 한 번 규칙과 상관없음 */
+  var icPullAt=0, icPullB=false;
+  function icSyncSay(t,b,bad){var w=icv&&icv.querySelector(".icsync"); if(!w)return; w.hidden=!t; w.classList.toggle("bad",!!bad); w.querySelector("span").textContent=t; var k=w.querySelector("button"); k.hidden=!b; k.textContent=b||""}
+  async function icPull(force){
+    if(!icv||icv.hidden||(innerWidth>=900&&!force))return;
+    if(!sbSession()){icSyncSay("☁️ 로그인하면 PC에서 쓴 기도가 여기에도 보여요","로그인",1);return}
+    if(!navigator.onLine){icSyncSay("☁️ 인터넷에 연결되면 PC 기도를 받아 와요","다시",1);return}
+    if(icPullB||(!force&&Date.now()-icPullAt<15000))return; icPullB=true; icSyncSay("☁️ PC에서 쓴 기도를 받는 중…","");
+    try{
+      var tok=await sbToken(); if(!tok)throw 0; var uid=sbSession().user.id, q=SB_URL+"/rest/v1/notes?user_id=eq."+uid+"&id=eq.__icp&select=", K="bible-ic-cloud-at", n0=icData().items.length;
+      var r=await fetch(q+"updated_at",{headers:sbH(tok),cache:"no-store"}); if(!r.ok)throw r.status; var h=(await r.json())[0], add=0;
+      if(h&&(force||String(h.updated_at)!==localStorage.getItem(K))){
+        r=await fetch(q+"id,data,updated_at",{headers:sbH(tok),cache:"no-store"}); if(!r.ok)throw r.status; var d=(await r.json())[0];
+        if(d){sbApplying=true; try{sbDocIn(d)}finally{sbApplying=false}
+          var have={}; icData().items.forEach(function(x){have[x.id]=1}); add=icData().items.length-n0;
+          var dl0=icData().del, miss=(d.data&&d.data.items||[]).filter(function(x){return x&&x.id&&String(x.name||"").trim()&&!have[x.id]&&!dl0[x.id]}).length;
+          if(miss){icSyncSay("☁️ 휴대폰 저장 공간이 모자라 기도 "+miss+"개를 담지 못했어요","다시",1);return}
+          localStorage.setItem(K,String(d.updated_at));
+          if(sbDocMore(d)){sbDirty.add("__icp");sbSaveDirty();sbSync("manual2")}}
+      }
+      icPullAt=Date.now(); icSyncSay("☁️ PC와 맞췄어요"+(add>0?" · 새 기도 "+add+"개":""),""); setTimeout(function(){if(Date.now()-icPullAt>3500)icSyncSay("","")},4000);
+    }catch(e){icSyncSay("☁️ PC 기도를 받지 못했어요"+(typeof e==="number"&&e?" ("+e+")":""),"다시",1)}
+    finally{icPullB=false}
+  }
   function closeIntercede(){if(!icv||icv.hidden)return; var cf=icv.querySelector(".icform"); if(cf){icCommit(cf); icEdit=""} icv.hidden=true; document.body.style.overflow=""; $("fab").hidden=reorderMode; if(dl&&!dl.hidden)drawDaily()}
   function icNoteOpts(sel){
     var arr=sorted().filter(function(n){return n.ref});
@@ -28081,6 +28107,11 @@ body .icv .icform.icfbelow>.icfbtn>span:last-child{display:flex;gap:6px}
 .icv .icp .icbtns.ictopbtns>.icico.icnopill svg{margin:0!important;flex:none}
 .icv .icp .icbtns.ictopbtns>.icico.icpnb{color:#FFE3A6!important;border-color:#A8843C!important}
 .icv .icp .icbtns.ictopbtns>.icico.icpnb.on{color:#2A1E06!important;border-color:#C9A04A!important;background:linear-gradient(180deg,#F7DD93,#D6A63E)!important}
+.icsync{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 16px 6px;padding:7px 12px;border-radius:12px;background:#22303A;color:#BFE3F5;font-size:13px}
+.icsync[hidden]{display:none}
+.icsync.bad{background:#3A2A22;color:#F3CDA8}
+.icsyncb{flex:none;height:28px;padding:0 13px;border-radius:14px;border:1px solid #6E6A82;background:linear-gradient(180deg,#4A4658,#2C2A36);color:#fff;font:inherit;font-weight:700}
+.icsyncb[hidden]{display:none}
 .icnot{font-size:12.5px;font-weight:700;white-space:nowrap;line-height:1}
 .icv .icp .icbtns.ictopbtns>.icico.icnopill.on{color:#fff!important}
 .icv .icp .icbtns.ictopbtns>.icico{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
