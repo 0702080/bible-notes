@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>성경 통독표</title>
-<meta name="app-build" content="td-20261219b">
+<meta name="app-build" content="td-20261223">
 <script>
 /* 새 버전 확인: 브라우저가 예전 파일(최대 10분)을 쓰고 있으면 새 파일을 받아 한 번 새로고침 (2026-10-24, 고친 것이 바로 보이게) */
 (function(){try{
@@ -1069,7 +1069,7 @@ function save(){
   if(pMode){pilAt=stamp(pilAt);storePil();try{localStorage.removeItem(KP+"bvq")}catch(e){}if(typeof cloudPush==="function")cloudPush();setTimeout(daySweep,0);return}
   var b=toB64(me), old=null; try{old=JSON.parse(localStorage.getItem(LS)||"null")}catch(e){}
   if(!old||old.b!==b)meAt=stamp(meAt);
-  try{localStorage.setItem(LS,JSON.stringify({n:myName,b:b,t:meAt}))}catch(e){}
+  try{localStorage.setItem(LS,JSON.stringify({n:myName,b:b,t:meAt}));localStorage.removeItem(KP+"bvqr")}catch(e){}
   if(typeof cloudPush==="function")cloudPush();
   setTimeout(daySweep,0);
 }
@@ -2709,25 +2709,32 @@ function arcFromCloud(md){try{
 /* ✍️ 말씀 노트 '성경 보기'에서 끝 절까지 다 쓴 장(KP+"bvq" [[장 번호, 시각]])을 필사에 체크 (2026-12-18 사용자 요청)
    로그인했으면 먼저 보이기만 하고, 클라우드의 더 새 진도를 받은 뒤(cloudSync)에 확정(commit) — 다른 기기에서 체크한 것을 덮지 않게.
    날짜 기록(dayl)은 노트가 이미 적었으므로 daySweep이 오늘 것으로 또 넣지 않게 기준에도 넣어 둠. 지난해에 쓴 장은 그해 기록으로 */
-function bvqGet(){try{var a=JSON.parse(localStorage.getItem(KP+"bvq")||"[]");return Array.isArray(a)?a.filter(function(x){return x&&x[0]>=0&&x[0]<TOTAL}):[]}catch(e){return []}}
-function bvqApply(commit){
-  if(arcView)return; var q=bvqGet(); if(!q.length)return;
+function bvqGet(k){try{var a=JSON.parse(localStorage.getItem(KP+(k||"bvq"))||"[]");return Array.isArray(a)?a.filter(function(x){return x&&x[0]>=0&&x[0]<TOTAL}):[]}catch(e){return []}}
+/* 📖 읽기(노란 줄 끔)로 다 읽은 장은 KP+"bvqr" → 통독에 (2026-12-23 사용자 요청) */
+function bvqWait(){return bvqGet("bvq").some(function(x){return !PB[x[0]]})||bvqGet("bvqr").some(function(x){return !RB[x[0]]})}
+function bvqApply(commit){bvqOne(commit,true);bvqOne(commit,false)}
+function bvqOne(commit,pil){
+  var QK=pil?"bvq":"bvqr", AK=pil?"pilsa":"v1", side=pil?"p":"r", B=pil?PB:RB;
+  if(arcView)return; var q=bvqGet(QK); if(!q.length)return;
   try{
     var now=q.filter(function(x){return yOf(x[1])>=YR}), old=q.filter(function(x){return yOf(x[1])<YR});
-    old.forEach(function(x){var y=yOf(x[1]), A=arcGet(y)||{y:y,at:Date.now()}, o=null; try{o=JSON.parse(A.pilsa||"null")}catch(e){}
-      var b=(o&&o.b&&fromB64(o.b))||new Uint8Array(TOTAL); b[x[0]]=1; A.pilsa=JSON.stringify({b:toB64(b),t:Math.max(+x[1],(o&&+o.t||0)+1)}); localStorage.setItem(ARC_P+y,JSON.stringify(A))});
-    if(old.length)localStorage.setItem(KP+"bvq",JSON.stringify(now));
-    var ch=false; now.forEach(function(x){if(!PB[x[0]]){PB[x[0]]=1;ch=true}});
-    ["daybase","dayend"].forEach(function(k){var o=null; try{o=JSON.parse(localStorage.getItem(KP+k)||"null")}catch(e){} var b=o&&o.p&&fromB64(o.p); if(!b)return; now.forEach(function(x){b[x[0]]=1}); o.p=toB64(b); localStorage.setItem(KP+k,JSON.stringify(o))});
-    if(commit&&now.length){pilAt=stamp(pilAt);storePil();localStorage.removeItem(KP+"bvq")}
+    old.forEach(function(x){var y=yOf(x[1]), A=arcGet(y)||{y:y,at:Date.now()}, o=null; try{o=JSON.parse(A[AK]||"null")}catch(e){}
+      var b=(o&&o.b&&fromB64(o.b))||new Uint8Array(TOTAL); b[x[0]]=1; A[AK]=JSON.stringify(Object.assign({},o||{},{b:toB64(b),t:Math.max(+x[1],(o&&+o.t||0)+1)})); localStorage.setItem(ARC_P+y,JSON.stringify(A))});
+    if(old.length)localStorage.setItem(KP+QK,JSON.stringify(now));
+    now.forEach(function(x){B[x[0]]=1});
+    ["daybase","dayend"].forEach(function(k){var o=null; try{o=JSON.parse(localStorage.getItem(KP+k)||"null")}catch(e){} var b=o&&o[side]&&fromB64(o[side]); if(!b)return; now.forEach(function(x){b[x[0]]=1}); o[side]=toB64(b); localStorage.setItem(KP+k,JSON.stringify(o))});
+    if(commit&&now.length){
+      if(pil){pilAt=stamp(pilAt);storePil()}
+      else{meAt=stamp(meAt);localStorage.setItem(LS,JSON.stringify({n:myName,b:toB64(RB),t:meAt}))}
+      localStorage.removeItem(KP+QK)}
   }catch(e){}
 }
 /* ── 시작 ─────────────────────────────── */
 load();
 try{var pj2=JSON.parse(localStorage.getItem(PIL_KEY)||"null");if(pj2&&typeof pj2.b==="string"){var pa=fromB64(pj2.b);if(pa)PB=pa;pilAt=+pj2.t||0}}catch(e){}
 bvqApply(!sbSession());
-window.addEventListener("pageshow",function(e){if(e.persisted&&bvqGet().length)location.reload()});
-document.addEventListener("visibilitychange",function(){if(!document.hidden&&!arcView&&bvqGet().some(function(x){return !PB[x[0]]}))location.reload()});
+window.addEventListener("pageshow",function(e){if(e.persisted&&(bvqGet().length||bvqGet("bvqr").length))location.reload()});
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&!arcView&&bvqWait())location.reload()});
 /* 이미 읽어 둔 만큼은 축하가 다시 뜨지 않게 기준을 맞춰 둔다 */
 lastOT=countRange(me,0,OT_TOTAL);
 lastNT=countRange(me,OT_TOTAL,TOTAL);
