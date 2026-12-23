@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261223-icname">
+<meta name="app-build" content="b20261223-syncfix">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -71,7 +71,7 @@ function taAuto(t,calc){
    - 그날 처음 한 번(앱을 열 때)만 저절로 받고·올림, 나머지는 '오늘' 카드의 ☁️ 지금 맞추기(수동)
    - 고친 것은 이 기기에 쌓아 두었다가(sbDirty) 다음 맞출 때 한꺼번에 올림. PC(폭 900px 이상)는 예전대로 */
 window.syncGate=function(kind,why){
-  if(why==="manual"||why==="login")return true;
+  if(why==="manual"||why==="login"||why==="manual2")return true;
   if(window.innerWidth>=900)return true;
   var d=new Date(), k="bible-sync-day:"+kind; d=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
   try{if(localStorage.getItem(k)===d)return false; if(navigator.onLine)localStorage.setItem(k,d)}catch(e){}
@@ -24870,10 +24870,52 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     return {msg:what+" ("+r.status+(detail?": "+detail:"")+")",short:what+" "+r.status};
   }
   function sbMarkAll(){sbDirty.add("__me");notes.forEach(function(n){sbDirty.add(n.id)});Object.keys(tombs()).forEach(function(id){sbDirty.add(id)});sbDirty.add("__daily");sbDirty.add("__chapters");sbDirty.add("__prays1");sbDirty.add("__icp");sbDirty.add("__sermons");sbDirty.add("__ledger");sbDirty.add("__sowing");sbDirty.add("__clones");sbDirty.add("__sayings");sbDirty.add("__medq");sbDirty.add("__sort");sbDirty.add("__ccgap");try{localStorage.removeItem(SB_LAST)}catch(e){}}
-  var SB_DIRTY="bible-sb-dirty";
+  var SB_DIRTY="bible-sb-dirty", sbMoreT=0;
   try{(JSON.parse(localStorage.getItem(SB_DIRTY)||"[]")||[]).forEach(function(id){sbDirty.add(String(id))})}catch(e){}
+  /* 예전에 덮어써져 이 기기에만 남은 기도·기록을 한 번 다시 올림 (2026-12-23) */
+  try{if(!localStorage.getItem("bible-sb-remerge1")){["__icp","__sermons","__sayings","__prays1","__ledger","__sowing"].forEach(function(id){sbDirty.add(id)}); localStorage.setItem("bible-sb-remerge1","1"); localStorage.setItem(SB_DIRTY,JSON.stringify(Array.from(sbDirty)))}}catch(e){}
   function sbSaveDirty(){try{if(sbDirty.size)localStorage.setItem(SB_DIRTY,JSON.stringify(Array.from(sbDirty)));else localStorage.removeItem(SB_DIRTY)}catch(e){}}
   function sbMark(id){if(!sbApplying&&typeof recQueue==="function"&&/^__(sermons|sayings|icp|prays1|ledger|sowing|clones|medq)$/.test(id))recQueue(); if(sbApplying||!sbSession())return; sbDirty.add(id); sbSaveDirty(); clearTimeout(sbTimer); sbTimer=setTimeout(function(){sbSync("auto")},1500)}
+  /* 통째로 한 줄에 담는 기록(기도·설교 메모·한 마디…) 받아 합치기. 합쳤으면 true */
+  function sbDocIn(r){
+          if(r.id==="__ccgap"){
+            var cg2=r.data||{};
+            if(+cg2.v>0&&(+cg2.at||0)>ccGapAt){
+              ccGapStore(+cg2.v,+cg2.at);
+              if(ccGap>0)document.querySelectorAll(".ccverse .ccblank").forEach(function(x){x.style.height=ccGap+"em"});
+            }
+            sbLastJson.__ccgap=JSON.stringify({v:ccGap,at:ccGapAt}); return true;
+          }
+          if(r.id==="__sort"){
+            var so2=r.data||{};
+            if((so2.m==="bible"||so2.m==="recent"||so2.m==="custom")&&(+so2.at||0)>sortAt){
+              sortMode=so2.m; sortAt=+so2.at; try{localStorage.setItem("bible-notes-sort",sortMode);localStorage.setItem(SORT_AT,String(sortAt))}catch(e){}
+              try{syncSortBtn()}catch(e){} setTimeout(render,0);
+            }
+            sbLastJson.__sort=JSON.stringify({m:sortMode,at:sortAt}); return true;
+          }
+          if(r.id==="__clones"){if(clMerge(r.data))setTimeout(render,0);sbLastJson.__clones=JSON.stringify(clData());return true}
+          if(r.id==="__icp"){if(icMerge(r.data)&&icv&&!icv.hidden)icDraw();sbLastJson.__icp=JSON.stringify(icData());return true}
+          if(r.id==="__sowing"){if(swMerge(r.data)&&sw&&!sw.hidden&&!swEdit)swDraw();sbLastJson.__sowing=JSON.stringify(swData());return true}
+          if(r.id==="__ledger"){if(ldMerge(r.data)&&ld&&!ld.hidden&&!ldEdit)ldDraw();sbLastJson.__ledger=JSON.stringify(ldData());return true}
+          if(r.id==="__sermons"){if(srmMerge(r.data)&&srm&&!srm.hidden&&!srmEdit){if(srm.querySelector(".srmlist"))srmDrawList(); else srmDraw()}   // 목록만 다시 — 찾기 칸을 새로 만들면 적던 글·키보드가 끊김 (2026-11-08)
+          sbLastJson.__sermons=JSON.stringify(srmData());return true}
+          if(r.id==="__prays1"){if(p1Merge(r.data)&&prd&&!prd.hidden)drawPrayRead();sbLastJson.__prays1=JSON.stringify(p1Data());return true}
+          if(r.id==="__medq"){sbLastJson.__medq=JSON.stringify(r.data);medqMerge(r.data);return true}
+          if(r.id==="__sayings"){sbLastJson.__sayings=JSON.stringify(r.data);sayMerge(r.data);return true}
+          if(r.id==="__daily"){sbLastJson.__daily=JSON.stringify(r.data);mergeData({daily:r.data},true);return true}
+          if(r.id==="__chapters"){var before=JSON.stringify(myChaptersAll());mergeData({chapters:r.data},true);sbLastJson.__chapters=JSON.stringify(myChaptersAll());return true}
+    return false;
+  }
+  /* 합친 뒤 이 기기에만 있는(또는 더 새) 항목이 있으면 true → 다시 올려야 함.
+     다른 기기가 목록을 통째로 덮어써서 PC에서 쓴 기도가 휴대폰에 안 오던 것 (2026-12-23 사용자 요청) */
+  var SB_DOCS={__icp:function(){return icData()},__sermons:function(){return srmData()},__sayings:function(){return sayData()},__prays1:function(){return p1Data()},__ledger:function(){return ldData()},__sowing:function(){return swData()}};
+  function sbDocMore(r){
+    var f=SB_DOCS[r.id]; if(!f)return false; var o=f(), src=r.data||{}, m={}, sd=src.del||{}; if(!o||!Array.isArray(o.items))return false;
+    (Array.isArray(src.items)?src.items:[]).forEach(function(x){if(x&&x.id)m[x.id]=+x.u||+x.at||0});
+    return o.items.some(function(x){if(!x||!x.id)return false; var t=+x.u||+x.at||0; return (x.id in m)?t>m[x.id]:!(+sd[x.id]>=t)})
+      ||Object.keys(o.del||{}).some(function(id){return (id in m)&&!sd[id]});
+  }
   async function sbSync(why){
     if(!sbSession())return false;
     if(!window.syncGate("sb",why))return false;   // 휴대폰은 하루 한 번·수동만 (2026-12-16)
@@ -24885,6 +24927,16 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     try{
       var tok=await sbToken(); if(!tok)throw {msg:sbTokErr||"다시 로그인해 주세요",short:sbTokErr?"로그인 갱신 실패":"다시 로그인"};
       var uid=sbSession().user.id, now=Date.now(), rows=[], tb=tombs();
+      /* 올리기 전에, 올리려는 기록이 다른 기기에서 바뀌었으면 먼저 받아 합침 — 통째로 덮어써 다른 기기 글이 사라지지 않게 (2026-12-23) */
+      var dcs=ids.filter(function(id){return /^__(icp|sermons|sayings|prays1|ledger|sowing|clones|medq|daily|chapters)$/.test(id)});
+      if(dcs.length){
+        var sin0=Math.max(0,+(localStorage.getItem(SB_LAST)||0)-600000);
+        var g0=await fetch(SB_URL+"/rest/v1/notes?select=id,data,updated_at&user_id=eq."+uid+"&id=in.("+dcs.join(",")+")&updated_at=gt."+sin0,{headers:sbH(tok),cache:"no-store"});
+        if(!g0.ok)throw await sbErr(g0,"받지 못했어요");
+        var a0=await g0.json(); sbApplying=true;
+        try{a0.forEach(function(r){var had=r.id in sbLastJson, old=sbLastJson[r.id]; sbDocIn(r); if(had)sbLastJson[r.id]=old; else delete sbLastJson[r.id]})}finally{sbApplying=false}
+        now=Date.now();
+      }
       ids.forEach(function(id){
         if(id==="__me"){
           var me={emoji:myEmoji(),on:shareOn()?1:0}, mjs=JSON.stringify(me);
@@ -24956,7 +25008,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       var last=+(localStorage.getItem(SB_LAST)||0), since=Math.max(0,last-600000), maxAt=last;
       var gr=await fetch(SB_URL+"/rest/v1/notes?select=id,data,updated_at,deleted&user_id=eq."+uid+"&updated_at=gt."+since+"&order=updated_at.asc&limit=2000",{headers:sbH(tok),cache:"no-store"});
       if(!gr.ok)throw await sbErr(gr,"받지 못했어요");
-      var arr=await gr.json(), res={added:0,updated:0,removed:0};
+      var arr=await gr.json(), res={added:0,updated:0,removed:0}, more=false;
       sbApplying=true;
       try{
         var list=[], del={};
@@ -24966,39 +25018,14 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
             if(r.id==="s:__me"&&r.data){sbLastJson["s:__me"]=JSON.stringify(r.data);try{if(r.data.emoji)localStorage.setItem("bible-my-emoji",String(r.data.emoji));localStorage.setItem("bible-share",r.data.on===0?"0":"1")}catch(e){}}
             return;
           }
-          if(r.id==="__ccgap"){
-            var cg2=r.data||{};
-            if(+cg2.v>0&&(+cg2.at||0)>ccGapAt){
-              ccGapStore(+cg2.v,+cg2.at);
-              if(ccGap>0)document.querySelectorAll(".ccverse .ccblank").forEach(function(x){x.style.height=ccGap+"em"});
-            }
-            sbLastJson.__ccgap=JSON.stringify({v:ccGap,at:ccGapAt}); return;
-          }
-          if(r.id==="__sort"){
-            var so2=r.data||{};
-            if((so2.m==="bible"||so2.m==="recent"||so2.m==="custom")&&(+so2.at||0)>sortAt){
-              sortMode=so2.m; sortAt=+so2.at; try{localStorage.setItem("bible-notes-sort",sortMode);localStorage.setItem(SORT_AT,String(sortAt))}catch(e){}
-              try{syncSortBtn()}catch(e){} setTimeout(render,0);
-            }
-            sbLastJson.__sort=JSON.stringify({m:sortMode,at:sortAt}); return;
-          }
-          if(r.id==="__clones"){if(clMerge(r.data))setTimeout(render,0);sbLastJson.__clones=JSON.stringify(clData());return}
-          if(r.id==="__icp"){if(icMerge(r.data)&&icv&&!icv.hidden)icDraw();sbLastJson.__icp=JSON.stringify(icData());return}
-          if(r.id==="__sowing"){if(swMerge(r.data)&&sw&&!sw.hidden&&!swEdit)swDraw();sbLastJson.__sowing=JSON.stringify(swData());return}
-          if(r.id==="__ledger"){if(ldMerge(r.data)&&ld&&!ld.hidden&&!ldEdit)ldDraw();sbLastJson.__ledger=JSON.stringify(ldData());return}
-          if(r.id==="__sermons"){if(srmMerge(r.data)&&srm&&!srm.hidden&&!srmEdit){if(srm.querySelector(".srmlist"))srmDrawList(); else srmDraw()}   // 목록만 다시 — 찾기 칸을 새로 만들면 적던 글·키보드가 끊김 (2026-11-08)
-          sbLastJson.__sermons=JSON.stringify(srmData());return}
-          if(r.id==="__prays1"){if(p1Merge(r.data)&&prd&&!prd.hidden)drawPrayRead();sbLastJson.__prays1=JSON.stringify(p1Data());return}
-          if(r.id==="__medq"){sbLastJson.__medq=JSON.stringify(r.data);medqMerge(r.data);return}
-          if(r.id==="__sayings"){sbLastJson.__sayings=JSON.stringify(r.data);sayMerge(r.data);return}
-          if(r.id==="__daily"){sbLastJson.__daily=JSON.stringify(r.data);mergeData({daily:r.data},true);return}
-          if(r.id==="__chapters"){var before=JSON.stringify(myChaptersAll());mergeData({chapters:r.data},true);sbLastJson.__chapters=JSON.stringify(myChaptersAll());return}
+          if(sbDocIn(r)){if(sbDocMore(r)){sbDirty.add(r.id); delete sbLastJson[r.id]; more=true} return}
           if(r.deleted)del[r.id]=(r.data&&+r.data.at)||+r.updated_at; else if(r.data&&r.data.id)list.push(r.data);
         });
         res=mergeData({notes:list,deleted:del},true);
       }finally{sbApplying=false}
       try{localStorage.setItem(SB_LAST,String(maxAt))}catch(e){}
       sbSaveDirty();   // 올리기 성공: 남은 것만 저장
+      if(more&&!sbMoreT){sbMoreT=setTimeout(function(){sbMoreT=0;sbSync("manual2")},1200)}   // 이 기기에만 있는 기록을 바로 다시 올림
       if(res.added||res.updated||res.removed)render();
       sbState={ok:true,at:Date.now(),msg:""}; try{localStorage.setItem("bible-sync-at",String(Date.now()))}catch(e){}
       if(why==="manual"||why==="login")toast(why==="login"?"로그인했어요. 이제 모든 기기가 같은 노트를 봐요":(res.added||res.updated||res.removed?"맞췄어요: 새로 "+res.added+", 고친 것 "+res.updated:"모든 기기와 맞춰져 있어요"));
