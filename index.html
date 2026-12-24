@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261224-bvlow">
+<meta name="app-build" content="b20261224-bvlow2">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -23293,7 +23293,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   function bvAuto(){
     if(!BV||BV._ms||BV._noAuto>Date.now())return; var sc=bvSc(), cd=BV.querySelector(".bvbody .bvcard"); if(!cd||cd.querySelector(".bvediting"))return;
     var vs=cd.querySelectorAll(".bvv"), n=vs.length; if(!n)return;
-    var H=sc.clientHeight; var y=sc.classList.contains("bvvs")?bvFH(sc):H*0.5;
+    var H=sc.clientHeight; var y=H*0.5;
     var line=sc.getBoundingClientRect().top+y, pick=vs[n-1], nl=sc.classList.contains("bvvs")&&bvNear(sc);
     if(nl)pick=nl.p; else for(var i=0;i<n;i++){if(vs[i].getBoundingClientRect().bottom>=line){pick=vs[i];break}}
     if(pick.classList.contains("bvmint"))return;
@@ -23303,29 +23303,28 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   /* ➖ 시선 고정 줄 (2026-12-18 사용자 요청: 필사할 때 시선을 고정) — 절이 골라져 있으면 말씀 칸 가운데(50%)에 가는 가로줄이 늘 같은 자리, 읽는 줄도 같은 높이 */
   /* 글줄마다 바로 밑 자리(줄과 줄 사이 한가운데)를 재 둠 → 시선 줄은 늘 화면 가운데에서 가장 가까운 글줄 밑에 (2026-12-18 사용자 요청: 글자와 안 겹치게) */
   function bvLines(vs){
-    var key=vs.clientWidth+"/"+vs.scrollHeight+"/"+vs.childElementCount; if(vs._lk===key)return vs._ln;
-    var a=[], base=vs.offsetParent===cdOf(vs)?vs.offsetTop:0;
+    var key=vs.clientWidth+"/"+vs.clientHeight+"/"+vs.scrollHeight+"/"+vs.childElementCount; if(vs._lk===key)return vs._ln;
+    var a=[], base=vs.offsetParent===cdOf(vs)?vs.offsetTop:0, vr=vs.getBoundingClientRect(), vt=vr.top+vs.clientTop-vs.scrollTop;
     vs.querySelectorAll(".bvv").forEach(function(p){var t=p.querySelector(".bvt"); if(!t)return; var lh=parseFloat(getComputedStyle(t).lineHeight)||30, n=Math.max(1,Math.round(t.offsetHeight/lh)), y=t.offsetTop, o=t.offsetParent;
       while(o&&o!==vs&&vs.contains(o)){y+=o.offsetTop;o=o.offsetParent} if(o!==vs)y-=base;
       var R=[], vl=vs.getBoundingClientRect().left, tr=t.getBoundingClientRect(); try{var rg=document.createRange(); rg.selectNodeContents(t); Array.prototype.forEach.call(rg.getClientRects(),function(r){if(!r.width)return; var k=Math.max(0,Math.min(n-1,Math.floor((r.top+r.height/2-tr.top)/lh))); R[k]=Math.max(R[k]||0,r.right-vl)})}catch(e){}   /* 글줄마다 글자 오른쪽 끝 — 노란 줄 길이를 그 줄 문장 길이에 맞춤 (2026-12-20 사용자 요청) */
-      if(!a.length)vs._lh=lh; for(var i=1;i<=n;i++)a.push({y:y+i*lh,p:p,r:R[i-1]||0})});
+      var vb=p.getBoundingClientRect().bottom-vt;   // 절 칸(초록 칸) 아래 끝, 말씀 칸 글 안 높이
+      for(var i=1;i<=n;i++)a.push({y:y+i*lh,p:p,r:R[i-1]||0,i:i-1,vb:vb})});
+    /* ⬇ 고른 절 칸 아래 끝을 말씀 칸 맨 아래에 딱 맞춤 (2026-12-24 사용자 요청: 선택된 말씀이 항상 아래에, 사진처럼 다음 절은 안 보이게) — 글줄마다 시선이 그 줄에 오는 굴림 자리 s:
+       절의 첫 줄 = 절 칸 아래 끝이 칸 맨 아래(초록 둘레 4px+6px 남김), 같은 절 다음 줄은 10px씩만 더 굴러 절은 거의 그 자리, 다음 절로 넘어갈 땐 그 절 칸이 맨 아래로. 장 맨 위(굴림 0 아래로 가는 줄)는 10px씩 차례로 */
+    var H=vs.clientHeight, prev=-1e9; a.forEach(function(l,j){var v=l.vb+10-H+l.i*10; l.s=j?Math.max(v,prev+10):Math.max(0,v); prev=l.s});
     vs._lk=key; vs._ln=a; return a;
   }
   function cdOf(vs){return vs.closest(".bvcard")}
-  /* ⬆ 시선 자리: 맨 위에선 1절 첫 줄 밑, 굴릴수록 내려와 반 화면을 굴리면 가운데에 고정 (2026-12-18 사용자 요청: 첫 화면일 때는 줄이 위에). bvFocus=지금 시선의 글 안 높이, bvFocSt=그 글줄이 시선에 오는 굴림 자리 */
-  /* ⬇ 고른 절은 늘 화면 아래쪽 (2026-12-24 사용자 요청: 선택된 말씀이 항상 아래에) — 시선 자리를 가운데(50%)에서 말씀 칸 아래쪽으로: 그 밑에 글줄 3줄 반만 남김(글자 크기 따라), 칸이 낮으면 가운데보다 위로는 안 감 */
-  function bvFH(vs){var H=vs.clientHeight; bvLines(vs); return Math.max(H*.5,H-(vs._lh||30)*3.5)}
-  function bvFocus(vs){var H=bvFH(vs),l=bvLines(vs),y0=l.length?Math.min(l[0].y,H):H,st=Math.max(0,vs.scrollTop);return st+y0+(H-y0)*Math.min(1,st/H)}
-  function bvFocSt(vs,y){var H=bvFH(vs),l=bvLines(vs),y0=l.length?Math.min(l[0].y,H):H;return Math.max(0,y>=2*H?y-H:(y-y0)/(1+(H-y0)/H))}
-  function bvTop(p){var vs=p.closest(".bvvs"),l=vs&&bvLines(vs).find(function(x){return x.p===p});return l?bvFocSt(vs,l.y):null}
-  function bvNear(vs){var c=bvFocus(vs), b=null; bvLines(vs).forEach(function(l){if(!b||Math.abs(l.y-c)<Math.abs(b.y-c))b=l});
-    var k=vs._cur&&bvLines(vs).indexOf(vs._cur)>=0?vs._cur:null; if(b&&k&&k!==b&&Math.abs(k.y-c)-Math.abs(b.y-c)<6)b=k;   // 두 글줄 한가운데에서 왔다 갔다 하지 않게
+  function bvTop(p){var vs=p.closest(".bvvs"),l=vs&&bvLines(vs).find(function(x){return x.p===p});return l?l.s:null}
+  function bvNear(vs){var c=Math.max(0,vs.scrollTop), b=null; bvLines(vs).forEach(function(l){if(!b||Math.abs(l.s-c)<Math.abs(b.s-c))b=l});
+    var k=vs._cur&&bvLines(vs).indexOf(vs._cur)>=0?vs._cur:null; if(b&&k&&k!==b&&Math.abs(k.s-c)-Math.abs(b.s-c)<3)b=k;   // 두 글줄 한가운데에서 왔다 갔다 하지 않게
     return vs._cur=b}
   /* 굴림이 멈추면 글을 살짝 밀어 그 글줄 밑이 화면 가운데에 오게 → 시선 줄은 늘 같은 높이 */
   function bvSettle(){
     clearTimeout(BV._stT); BV._stT=setTimeout(function(){
       if(!BV||BV._ms||BV._tch||!BV.classList.contains("bvchap"))return; var vs=bvSc(); if(!vs.classList.contains("bvvs")||vs.querySelector(".bvediting")||!vs.querySelector(".bvmint"))return;
-      var l=bvNear(vs); if(!l)return; var d=Math.min(bvFocSt(vs,l.y),vs.scrollHeight-vs.clientHeight)-vs.scrollTop; if(Math.abs(d)<1.5)return; bvGlide(vs,d);
+      var l=bvNear(vs); if(!l)return; var d=Math.min(l.s,vs.scrollHeight-vs.clientHeight)-vs.scrollTop; if(Math.abs(d)<1.5)return; bvGlide(vs,d);
     },160);
   }
   /* 🌊 부드럽게 (2026-12-18 사용자 요청: 탁탁 놓이지 않게) — 글은 0.42초 동안 천천히 시작해 천천히 멈추며 밀리고, 시선 줄은 다음 글줄 밑으로 미끄러짐 */
@@ -23343,7 +23342,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     g._r=requestAnimationFrame(function f(t){
       if(!g.isConnected||g.hidden){g._r=0;g._y=null;return}
       var dt=last?Math.min(50,t-last):16; last=t; g._y+=(g._to-g._y)*(1-Math.exp(-dt/85));
-      var c=bvFocus(vs); g._y=Math.max(c-56,Math.min(c+56,g._y));   // 빨리 굴려도 화면 가운데에서 멀어지지 않게
+      var c=g._to; g._y=Math.max(c-56,Math.min(c+56,g._y));   // 빨리 굴려도 화면 가운데에서 멀어지지 않게
       if(Math.abs(g._to-g._y)<.3){g._y=g._to;g._r=0;put();return} put(); g._r=requestAnimationFrame(f)});
   }
   /* 🔔 시선 줄이 다음 글줄로 넘어갈 때마다 아이폰 시간 다이얼처럼 맑은 '틱' (2026-12-19 사용자 요청) — 이 장에 손을 댄 뒤부터만, 열 때 저절로 굴러가는 것은 조용히. 소리는 미리 만들어 둔 0.06초짜리 하나 */
@@ -23378,8 +23377,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var vs=cd.querySelector(".bvvs"); if(!vs)return;
     if(!g){g=document.createElement("div");g.className="bvguide";vs.appendChild(g)}
     var on=BV.classList.contains("bvchap")&&vs&&!!cd.querySelector(".bvv.bvmint")&&!cd.querySelector(".bvediting")&&bvPilMode();
-    if(vs){var ll=bvLines(vs), ly=ll.length?ll[ll.length-1].y:0, pb=Math.ceil(ly?bvFocSt(vs,ly)+vs.clientHeight-ly:vs.clientHeight*0.5);if(vs._pb!==pb){vs._pb=pb;vs.style.paddingBottom=pb+"px"}} g.hidden=!on; if(on){var bt=vs.querySelector(".bvmint .bvt"); if(bt)g.style.left=Math.max(4,Math.round(bt.getBoundingClientRect().left-vs.getBoundingClientRect().left))+"px"; var mb=vs.querySelector(".bvv.bvmint"); if(mb)g.style.right=Math.max(4,Math.round(vs.getBoundingClientRect().right-mb.getBoundingClientRect().right+10))+"px";   /* 줄 오른쪽 끝은 초록 칸 둥근 모서리 안에서 끝남 — 마지막 줄에서 모서리 밖으로 삐져나가던 것 (2026-12-20 사용자 요청) */   /* 절 번호 칸에는 줄을 긋지 않음 (2026-12-19) */
-      var nl=bvNear(vs); if(nl)bvTick(vs,nl); if(nl&&nl.r){var gl=parseFloat(g.style.left)||4; g.style.right="auto"; g.style.width=Math.max(20,Math.round(nl.r-gl+2))+"px"} else g.style.width="";bvGuideTo(g,vs,nl?nl.y:vs.scrollTop+bvFH(vs))} else g._y=null;
+    if(vs){var ll=bvLines(vs), lz=ll[ll.length-1], cp=parseFloat(vs.style.paddingBottom)||parseFloat(getComputedStyle(vs).paddingBottom)||0, pb=Math.max(14,Math.ceil(lz?lz.s+vs.clientHeight-(vs.scrollHeight-cp)+1:14));if(vs._pb!==pb){vs._pb=pb;vs.style.paddingBottom=pb+"px"}}   /* 끝 절 칸도 맨 아래까지 올라오게 필요한 만큼만 아래 여백 */ g.hidden=!on; if(on){var bt=vs.querySelector(".bvmint .bvt"); if(bt)g.style.left=Math.max(4,Math.round(bt.getBoundingClientRect().left-vs.getBoundingClientRect().left))+"px"; var mb=vs.querySelector(".bvv.bvmint"); if(mb)g.style.right=Math.max(4,Math.round(vs.getBoundingClientRect().right-mb.getBoundingClientRect().right+10))+"px";   /* 줄 오른쪽 끝은 초록 칸 둥근 모서리 안에서 끝남 — 마지막 줄에서 모서리 밖으로 삐져나가던 것 (2026-12-20 사용자 요청) */   /* 절 번호 칸에는 줄을 긋지 않음 (2026-12-19) */
+      var nl=bvNear(vs); if(nl)bvTick(vs,nl); if(nl&&nl.r){var gl=parseFloat(g.style.left)||4; g.style.right="auto"; g.style.width=Math.max(20,Math.round(nl.r-gl+2))+"px"} else g.style.width="";bvGuideTo(g,vs,nl?nl.y:vs.scrollTop+vs.clientHeight*0.5)} else g._y=null;
   }
   /* ✍️ 장을 끝 절까지 다 쓰면 내 통독표(tongdok2)의 필사에 그 장을 체크 (2026-12-18 사용자 요청)
      필사 진도(pilsa)는 직접 고치지 않고 "bible-tongdok2-bvq" [[장 번호(0~1188), 시각]]에 적어 두면 통독표가 열릴 때 받아 넣음(bvqApply) — 새해 전환·다른 기기 맞춤과 안 부딪치게.
