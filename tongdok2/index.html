@@ -2264,6 +2264,17 @@ document.addEventListener("click",function(ev){
     return;
   }
 });
+/* 📖 장 번호를 두 번 톡톡 누르면 그 장 말씀으로 바로 (2026-12-24 사용자 요청: 통독표에서 해당 장으로 넘어가기, 심플하게)
+   첫 번째 톡은 예전처럼 체크, 같은 칸 두 번째 톡이 그 체크를 되돌리므로 진도는 그대로 두고 성경 보기의 그 장을 엶 — 내 통독표에서만 */
+(function(){
+  var L={i:-1,t:0};
+  document.addEventListener("click",function(e){
+    if(!TD2)return; var c=e.target.closest&&e.target.closest('.chip[data-act="chip"]'); if(!c){L.i=-1;return}
+    var i=+c.dataset.i, now=Date.now();
+    if(L.i===i&&now-L.t<380){L.i=-1; try{navigator.vibrate&&navigator.vibrate([15,30,15])}catch(x){} setTimeout(function(){goBible(i)},60); return}
+    L.i=i; L.t=now;
+  });
+})();
 /* 장 번호를 누른 채 옆으로 밀거나, 꾹 눌렀다가(0.3초) 끌면 지나가는 장을 한꺼번에 체크 (처음 누른 장이 체크돼 있었으면 한꺼번에 해제)
    휴대폰(카톡 안 브라우저 포함)에서는 포인터 이벤트가 중간에 끊길 수 있어 터치 이벤트로 직접 처리하고, 마우스만 포인터 이벤트로 처리 */
 (function(){
@@ -2655,6 +2666,7 @@ function setMode(m,draw){
   $("pinTitle").textContent=pMode?"📌 쓰는 중":"📌 읽는 중";   // 필사는 쓰는 것이라 (2026-10-17 사용자 요청)
   document.querySelectorAll('.modeseg button').forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.m===(pMode?"pilsa":"read")))});
   $("modeTip").innerHTML=pMode?'보라 칸 = 필사한 장 · <i class="om om-k"></i> 노란 점 = 읽은 장':'노란 칸 = 읽은 장 · <i class="om om-k"></i> 보라 점 = 필사한 장';
+  if(TD2)$("modeTip").innerHTML+=' · 두 번 톡톡 = 📖 그 장 말씀';   /* 장 번호 두 번 누르기 안내 (2026-12-24) */
   var A=pMode?RCOL_P:RCOL_R, first=pMode?"var(--violet)":"#F2C94C";
   $("modeTip").innerHTML+='<span class="rcl"><b><i style="background:'+first+'"></i>1회</b>'+A.slice(0,5).map(function(c,k){return '<b><i style="background:'+c+'"></i>'+(k+2)+'회</b>'}).join("")+'<b>…</b></span>';
   try{localStorage.setItem(MODE_KEY,pMode?"pilsa":"read")}catch(e){}
