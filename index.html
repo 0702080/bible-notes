@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261224-bvlpastel6">
+<meta name="app-build" content="b20261224-bvlfold">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6747,7 +6747,16 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .bvlist .bvlbook[data-g].on .bvlbn b{color:var(--gt)}
 .bvlist .bvlbook[data-g].bvldrag{border-color:#C9B6F2;box-shadow:0 12px 26px rgba(0,0,0,.55)}
 .bvlist .bvlbook[data-g] .bvlch{background:radial-gradient(circle at 35% 28%,#F4F3F1 0%,var(--gl) 45%,color-mix(in srgb,var(--gl) 70%,var(--gc)) 100%);border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 -3px 5px rgba(0,0,0,.16),inset 0 2px 2px rgba(255,255,255,.95);color:var(--gd)}
-.bvlist .bvlbook[data-g] .bvlch{width:27px;height:27px;font-size:10px}   /* 원 조금 작게 31→27px (2026-12-24 사용자 요청) */
+.bvlist .bvlbook[data-g] .bvlch{width:27px;height:27px;font-size:10px;scroll-snap-align:start}
+.bvlist .bvlchs{position:relative;max-height:29px;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;padding:1px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}   /* ▾ 접힌 책은 한 줄만 (2026-12-24) */
+.bvlist .bvlchs::-webkit-scrollbar{display:none}
+.bvlist .bvlbook.bvlopen .bvlchs{max-height:130px;scroll-snap-type:none;scrollbar-width:thin}   /* 펼치면 4줄까지, 넘치면 카드 안에서 굴림 */
+.bvlist .bvlbook.bvlopen .bvlchs::-webkit-scrollbar{display:block;width:4px}
+.bvlist .bvlbook.bvlopen .bvlchs::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:2px}
+.bvlist .bvlbook.bvlmany:not(.bvlopen) .bvlchs{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+.bvlist .bvlbn .bvlfold{margin-left:auto;align-self:center;height:24px;padding:0 10px;border-radius:12px;border:1px solid var(--gc,#4E4866);background:rgba(255,255,255,.08);color:var(--gt,#E6E3EE);font-size:11.5px;font-weight:700;box-shadow:none;white-space:nowrap}
+.bvlist .bvlbn .bvlfold:active{transform:scale(.95)}
+.bvlist .bvlbn .bvlfold[hidden]{display:none}   /* 원 조금 작게 31→27px (2026-12-24 사용자 요청) */
 .bvlist .bvlbook[data-g] .bvlch:active{transform:scale(.94);box-shadow:inset 0 2px 5px rgba(0,0,0,.22)}
 .bvlist .bvlbook[data-g] .bvlch.on{background:radial-gradient(circle at 35% 28%,#B5A6DE 0%,#7A68B8 40%,#5A4996 80%,#463878 100%);border-color:rgba(255,255,255,.35);box-shadow:inset 0 -3px 5px rgba(0,0,0,.28),inset 0 2px 2px rgba(255,255,255,.45);color:#fff}
 .bvempty{color:#8A8698}
@@ -23527,6 +23536,9 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       if(t!==sec){sec=t;var h=document.createElement("div");h.className="bvlsec";h.dataset.sec=t;h.textContent=t?"신약":"구약";wrap.appendChild(h)}
       var c=document.createElement("div"); c.className="bvlbook"+(groups[b].indexOf(last)>=0?" on":""); c.dataset.n=BOOKS[b]; c.dataset.c=cho(BOOKS[b]); c.dataset.sec=t; c.dataset.b=b; c.dataset.g=b<5?"law":b<17?"hist":b<22?"poem":b<27?"major":b<39?"minor":b<43?"gospel":b===43?"hist":b<57?"paul":b<65?"general":"rev";   // 🎨 묶음마다 파스텔 카드 (2026-12-24)
       var nm=document.createElement("div"); nm.className="bvlbn"; nm.innerHTML='<b></b><small></small>'; nm.firstChild.textContent=BOOKS[b]; nm.lastChild.textContent=groups[b].length+(b===18?"편":"장"); c.appendChild(nm);
+      var fb=document.createElement("button"); fb.type="button"; fb.className="bvlfold"; fb.hidden=true; nm.appendChild(fb);   // ▾ 장이 한 줄을 넘는 책은 접어 두고 펼치기 (2026-12-24 사용자 요청: 시편은 양이 많아)
+      fb.onclick=function(e){e.stopPropagation(); bvTickNow(); var o=!c.classList.contains("bvlopen"); c.classList.toggle("bvlopen",o); bvlOpenSave(+c.dataset.b,o); bvlFold(wrap)};
+      if(bvlOpenSet().indexOf(b)>=0)c.classList.add("bvlopen");
       var row=document.createElement("div"); row.className="bvlchs";
       groups[b].forEach(function(k){var x=document.createElement("button");x.type="button";x.className="bvlch"+(k===last?" on":"");x.textContent=k.split("-")[1];x.setAttribute("aria-label",bvName(k));x.onclick=function(){bvTickNow();bvShow(k)};row.appendChild(x)});
       c.appendChild(row); wrap.appendChild(c);
@@ -23540,10 +23552,25 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var q=top.querySelector(".bvlq");
     q.addEventListener("input",function(){var v=q.value.replace(/\s+/g,""), vs={0:0,1:0};
       wrap.querySelectorAll(".bvlbook").forEach(function(c){var ok=!v||c.dataset.n.indexOf(v)>=0||c.dataset.c.indexOf(v)>=0;c.hidden=!ok;if(ok)vs[c.dataset.sec]=1});
-      wrap.querySelectorAll(".bvlsec").forEach(function(h){h.hidden=!vs[h.dataset.sec]}); });
+      wrap.querySelectorAll(".bvlsec").forEach(function(h){h.hidden=!vs[h.dataset.sec]}); bvlFold(wrap); });
     if(!ks.length){var p=document.createElement("p");p.className="bvempty";p.textContent="아직 담은 장이 없어요.";wrap.appendChild(p)}
-    bvlDrag(wrap);
+    bvlDrag(wrap); bvlFold(wrap); requestAnimationFrame(function(){bvlFold(wrap)});
+    if(!bvlFold.rs){bvlFold.rs=1; window.addEventListener("resize",function(){var w=BV&&BV.querySelector(".bvlgroups"); if(w&&w.isConnected)bvlFold(w)})}
     var on=wrap.querySelector(".bvlbook.on"); if(on&&on.scrollIntoView)on.scrollIntoView({block:"center"});
+  }
+  /* ▾ 성경 목록: 장 번호가 한 줄을 넘는 책은 한 줄만 보이게 접고(카드 안에서 위아래로 밀면 줄씩 넘어감), 펼치면 4줄까지 보이고 넘치면 카드 안에서 굴림 (2026-12-24 사용자 요청) — 모두 읽은 뒤 한꺼번에 씀 */
+  function bvlOpenSet(){try{return JSON.parse(localStorage.getItem("bible-bv-open")||"[]")}catch(e){return []}}
+  function bvlOpenSave(b,o){var a=bvlOpenSet().filter(function(x){return x!==b}); if(o)a.push(b); try{localStorage.setItem("bible-bv-open",JSON.stringify(a))}catch(e){}}
+  function bvlFold(wrap){
+    var cards=[].filter.call(wrap.querySelectorAll(".bvlbook"),function(c){return !c.hidden});
+    var m=cards.map(function(c){var r=c.querySelector(".bvlchs"), ch=r.querySelector(".bvlch"), on=r.querySelector(".bvlch.on");
+      return {c:c,r:r,sh:r.scrollHeight,h:ch?ch.offsetHeight:0,ot:on?on.offsetTop:-1}});
+    m.forEach(function(x){ if(!x.h||!x.sh)return;
+      var many=x.sh>x.h*1.6, fb=x.c.querySelector(".bvlfold"), n=x.r.children.length, open=x.c.classList.contains("bvlopen");
+      x.c.classList.toggle("bvlmany",many); fb.hidden=!many;
+      fb.textContent=open?"접기 ▴":"펼치기 ▾"; fb.setAttribute("aria-expanded",String(open&&many));
+      if(many&&x.ot>=0&&!x.r._seen){x.r._seen=1; x.r.scrollTop=Math.max(0,x.ot-(open?x.h+6:0))}
+    });
   }
   /* ↕ 성경 목록 책 카드를 꾹(0.35초) 눌러 위아래로 끌어 옮김 — 구약·신약 안에서, 놓으면 저장 */
   function bvlDrag(wrap){
