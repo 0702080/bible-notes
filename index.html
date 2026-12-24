@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261224-bvlow2">
+<meta name="app-build" content="b20261224-bvmid">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -23303,16 +23303,17 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   /* ➖ 시선 고정 줄 (2026-12-18 사용자 요청: 필사할 때 시선을 고정) — 절이 골라져 있으면 말씀 칸 가운데(50%)에 가는 가로줄이 늘 같은 자리, 읽는 줄도 같은 높이 */
   /* 글줄마다 바로 밑 자리(줄과 줄 사이 한가운데)를 재 둠 → 시선 줄은 늘 화면 가운데에서 가장 가까운 글줄 밑에 (2026-12-18 사용자 요청: 글자와 안 겹치게) */
   function bvLines(vs){
-    var key=vs.clientWidth+"/"+vs.clientHeight+"/"+vs.scrollHeight+"/"+vs.childElementCount; if(vs._lk===key)return vs._ln;
+    var rd=!bvPilMode(), key=vs.clientWidth+"/"+vs.clientHeight+"/"+vs.scrollHeight+"/"+vs.childElementCount+(rd?"/r":"/p"); if(vs._lk===key)return vs._ln;
     var a=[], base=vs.offsetParent===cdOf(vs)?vs.offsetTop:0, vr=vs.getBoundingClientRect(), vt=vr.top+vs.clientTop-vs.scrollTop;
     vs.querySelectorAll(".bvv").forEach(function(p){var t=p.querySelector(".bvt"); if(!t)return; var lh=parseFloat(getComputedStyle(t).lineHeight)||30, n=Math.max(1,Math.round(t.offsetHeight/lh)), y=t.offsetTop, o=t.offsetParent;
       while(o&&o!==vs&&vs.contains(o)){y+=o.offsetTop;o=o.offsetParent} if(o!==vs)y-=base;
       var R=[], vl=vs.getBoundingClientRect().left, tr=t.getBoundingClientRect(); try{var rg=document.createRange(); rg.selectNodeContents(t); Array.prototype.forEach.call(rg.getClientRects(),function(r){if(!r.width)return; var k=Math.max(0,Math.min(n-1,Math.floor((r.top+r.height/2-tr.top)/lh))); R[k]=Math.max(R[k]||0,r.right-vl)})}catch(e){}   /* 글줄마다 글자 오른쪽 끝 — 노란 줄 길이를 그 줄 문장 길이에 맞춤 (2026-12-20 사용자 요청) */
-      var vb=p.getBoundingClientRect().bottom-vt;   // 절 칸(초록 칸) 아래 끝, 말씀 칸 글 안 높이
-      for(var i=1;i<=n;i++)a.push({y:y+i*lh,p:p,r:R[i-1]||0,i:i-1,vb:vb})});
+      var pr=p.getBoundingClientRect(), vb=pr.bottom-vt, vc=(pr.top+pr.bottom)/2-vt;   // 절 칸(초록 칸) 아래 끝·세로 가운데, 말씀 칸 글 안 높이
+      for(var i=1;i<=n;i++)a.push({y:y+i*lh,p:p,r:R[i-1]||0,i:i-1,vb:vb,vc:vc})});
     /* ⬇ 고른 절 칸 아래 끝을 말씀 칸 맨 아래에 딱 맞춤 (2026-12-24 사용자 요청: 선택된 말씀이 항상 아래에, 사진처럼 다음 절은 안 보이게) — 글줄마다 시선이 그 줄에 오는 굴림 자리 s:
        절의 첫 줄 = 절 칸 아래 끝이 칸 맨 아래(초록 둘레 4px+6px 남김), 같은 절 다음 줄은 10px씩만 더 굴러 절은 거의 그 자리, 다음 절로 넘어갈 땐 그 절 칸이 맨 아래로. 장 맨 위(굴림 0 아래로 가는 줄)는 10px씩 차례로 */
-    var H=vs.clientHeight, prev=-1e9; a.forEach(function(l,j){var v=l.vb+10-H+l.i*10; l.s=j?Math.max(v,prev+10):Math.max(0,v); prev=l.s});
+    /* 📖 읽기(노란 줄 꺼짐, 통독) 쪽에서는 고른 절 칸의 세로 가운데를 말씀 칸 세로 가운데에 (2026-12-24 사용자 요청: 읽기 모드일 때는 가운데). ✍️ 필사(노란 줄 켜짐)는 위처럼 맨 아래 */
+    var H=vs.clientHeight, prev=-1e9; a.forEach(function(l,j){var v=(rd?l.vc-H/2:l.vb+10-H)+l.i*10; l.s=j?Math.max(v,prev+10):Math.max(0,v); prev=l.s});
     vs._lk=key; vs._ln=a; return a;
   }
   function cdOf(vs){return vs.closest(".bvcard")}
@@ -23820,7 +23821,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       BV.querySelector(".bvx").onclick=bvBack;
       BV.querySelector(".bvprev").onclick=function(){bvStep(-1)}; BV.querySelector(".bvnext").onclick=function(){bvStep(1)};
       BV.querySelector(".bvttl").onclick=function(){if(BV._ed)BV._ed.finish(true);else{if(BV._ms)bvMsEnd();bvList()}};
-      BV.querySelector(".bvline").onclick=function(){var on=!bvPilMode(); try{localStorage.setItem("bible-bv-line",on?"1":"0")}catch(e){} bvPilC.t=0; bvLineSync(); bvFoot(); toast(on?"노란 줄을 켰어요":"노란 줄을 껐어요")};   /* 윗줄에서 바로 켜고 끄기 (2026-12-20 사용자 요청) */
+      BV.querySelector(".bvline").onclick=function(){var on=!bvPilMode(), vq=bvSc(), cu=vq&&vq.classList.contains("bvvs")&&vq._cur; try{localStorage.setItem("bible-bv-line",on?"1":"0")}catch(e){} bvPilC.t=0; bvLineSync(); bvFoot();
+        if(cu&&cu.p.isConnected){var nl=bvLines(vq).find(function(x){return x.p===cu.p&&x.i===cu.i}); if(nl){BV._noAuto=Date.now()+700; vq._cur=nl; bvGlide(vq,Math.min(nl.s,vq.scrollHeight-vq.clientHeight)-vq.scrollTop)}}   /* 읽기↔필사를 바꾸면 고른 절이 가운데↔맨 아래로 옮겨 감 (2026-12-24) */ toast(on?"노란 줄을 켰어요":"노란 줄을 껐어요")};   /* 윗줄에서 바로 켜고 끄기 (2026-12-20 사용자 요청) */
       BV.querySelector(".bvfm").onclick=function(){bvFs(-1)}; BV.querySelector(".bvfp").onclick=function(){bvFs(1)};
       BV.querySelector(".bvmore").onclick=function(){bvPasteOpen(false)};
       BV.querySelector(".bvok").onclick=bvSave;
