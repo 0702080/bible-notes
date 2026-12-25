@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261225-findfix1">
+<meta name="app-build" content="b20261225-phrase1">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -7941,6 +7941,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       if(w.charAt(0)==="-"){if(w.length>1)qExc.push(w.slice(1))}
       else qInc.push(w);
     });
+    if(qInc.length>1)qInc=[qInc.join(" ")];   // 🔍 띄어 쓴 여러 말은 붙은 그대로 든 곳만 (2026-12-25 사용자 요청: '교회의 덕을'은 다 맞아야) — 띄어쓰기·줄바꿈 차이는 무시(matchAll). 예전엔 낱말마다 따로 맞춰 '덕을'만 있는 절도 칠해졌음
   }
   function hit1(t,q){return !!q&&matchAll(String(t||""),q,true).length>0}
   function qList(q){   // 표시·발췌용: 찾는 말 목록
@@ -8157,6 +8158,12 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     return [map[j],map[j+qn.length-1]+1];
   }
   function mxSame(a,b){var k=function(x){return String(x||"").replace(/\s+/g,"").toLowerCase()}; return !!k(b)&&k(a)===k(b)}
+  function markNL(m){   // 칠한 곳이 줄을 넘으면 줄마다 따로 칠함 — 한 <mark>에 줄바꿈이 들어가면 절·줄 나누기(vLines)가 줄을 못 나눔 (2026-12-25)
+    var t=m.textContent; if(t.indexOf("\n")<0)return m;
+    var f=document.createDocumentFragment();
+    t.split(/(\n[\s]*)/).forEach(function(part,i){if(!part)return; if(i%2){f.appendChild(document.createTextNode(part));return} var k=m.cloneNode(false); k.textContent=part; f.appendChild(k)});
+    return f;
+  }
   function markInto(el,text,q){
     el.textContent=""; text=String(text);
     if(!q){el.textContent=text;return}
@@ -8170,7 +8177,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       var p0=0;
       rs.forEach(function(r){
         el.appendChild(document.createTextNode(text.slice(p0,r[0])));
-        var m0=document.createElement("mark"); m0.textContent=text.slice(r[0],r[1]); if(terms.some(function(w){return mxSame(m0.textContent,w)}))m0.className="mexact"; el.appendChild(m0);
+        var m0=document.createElement("mark"); m0.textContent=text.slice(r[0],r[1]); if(terms.some(function(w){return mxSame(m0.textContent,w)}))m0.className="mexact"; el.appendChild(markNL(m0));
         p0=r[1];
       });
       el.appendChild(document.createTextNode(text.slice(p0)));
@@ -8181,7 +8188,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(rs.length){
       rs.forEach(function(r){
         el.appendChild(document.createTextNode(text.slice(pos,r[0])));
-        var mk=document.createElement("mark"); mk.textContent=text.slice(r[0],r[1]); if(mxSame(mk.textContent,q))mk.className="mexact"; el.appendChild(mk);
+        var mk=document.createElement("mark"); mk.textContent=text.slice(r[0],r[1]); if(mxSame(mk.textContent,q))mk.className="mexact"; el.appendChild(markNL(mk));
         pos=r[1];
       });
       el.appendChild(document.createTextNode(text.slice(pos)));return;
@@ -8189,7 +8196,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var r=findRange(text,q);
     if(!r){el.textContent=text;return}
     el.appendChild(document.createTextNode(text.slice(0,r[0])));
-    var mk2=document.createElement("mark"); mk2.textContent=text.slice(r[0],r[1]); if(mxSame(mk2.textContent,q))mk2.className="mexact"; el.appendChild(mk2);
+    var mk2=document.createElement("mark"); mk2.textContent=text.slice(r[0],r[1]); if(mxSame(mk2.textContent,q))mk2.className="mexact"; el.appendChild(markNL(mk2));
     el.appendChild(document.createTextNode(text.slice(r[1])));
   }
   function snippet(text,q){
