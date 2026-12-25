@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261224-bvmid">
+<meta name="app-build" content="b20261225-swoth">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -5121,6 +5121,14 @@ body.reorder .ref .lclisten{display:none}
 .swv .ldcs,.swv .ldcr{background:color-mix(in srgb,var(--sc,#888) 9%,transparent)}
 .swbadge{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--sc);white-space:nowrap}
 .swwait{font-size:11.5px;color:#6E6C78;line-height:1.4;word-break:keep-all}
+/* 🕊️ 다른 길로 응답 (2026-12-25 사용자 요청): 기다리는 칸의 작은 단추, 표시한 줄은 회색 */
+.swobtn{display:inline-block;margin-top:6px;height:26px;padding:0 10px;border:1px solid #4A4953;border-radius:13px;background:transparent;color:#A9A6B4;font-family:inherit;font-size:11.5px;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.swobtn:active{background:#2F2E36}
+.swv .swothl td.ldcell{background:#232228!important;filter:grayscale(1);opacity:.62}
+.swotxt{color:#A9A6B4}
+.swonote{margin-top:4px;font-size:12.5px;line-height:1.45;color:#C9C6D2;word-break:keep-all;white-space:pre-wrap}
+.swolbl{font-size:12px;color:var(--muted);margin-top:2px}
+.swundo{border:1px solid #4A4953;background:transparent;color:#C9C6D2}
 /* ⋯ 메뉴 끌기: 잡은 칸이 떠 보이게 (2026-11-05) */
 .pop>button.mndrag{position:relative;z-index:2;transform:scale(1.03);box-shadow:0 8px 22px rgba(0,0,0,.55);background:color-mix(in srgb,var(--gold) 26%,#1E1D24)!important;outline:1px solid color-mix(in srgb,var(--gold) 65%,transparent)}
 /* 말씀 카드 바탕색을 카드마다 차례로 (휴대폰 목록·PC 칸반). 구절 글자·칩의 주제 색(--tc)은 그대로 (2026-11-05 사용자 요청) */
@@ -14447,7 +14455,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(!o.del||typeof o.del!=="object")o.del={};
     if(!Array.isArray(o.cats))o.cats=[];
     o.cats=o.cats.filter(function(c){return c&&c.k&&c.n}).map(function(c){return {k:String(c.k),e:String(c.e||"🌱").slice(0,8),n:String(c.n).slice(0,12),col:String(c.col||"#C8C4D0"),at:+c.at||0,x:c.x?1:0}});
-    o.items=o.items.filter(function(x){return x&&x.id}).map(function(x){return {id:String(x.id),d:/^\d{4}-\d{2}-\d{2}$/.test(x.d||"")?x.d:dkey(+x.at||Date.now()),k:x.k==="r"?"r":"s",c:String(x.c||"etc").slice(0,40),t:String(x.t||"").slice(0,300),at:+x.at||Date.now(),u:+x.u||+x.at||0}});
+    o.items=o.items.filter(function(x){return x&&x.id}).map(function(x){var y={id:String(x.id),d:/^\d{4}-\d{2}-\d{2}$/.test(x.d||"")?x.d:dkey(+x.at||Date.now()),k:x.k==="r"?"r":"s",c:String(x.c||"etc").slice(0,40),t:String(x.t||"").slice(0,300),at:+x.at||Date.now(),u:+x.u||+x.at||0};
+      if(y.k==="s"&&+x.o){y.o=+x.o; if(x.on)y.on=String(x.on).slice(0,200)} return y});   // o: 🕊️ 다른 길로 응답 표시 시각, on: 그날 느낀 점 (2026-12-25)
     return o;
   }
   function swSave(o){try{localStorage.setItem(SW_KEY,JSON.stringify(o))}catch(e){toast("저장 공간이 부족해요")} if(typeof sbMark==="function")sbMark("__sowing")}
@@ -14491,7 +14500,9 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var keys={}; swCatCache.forEach(function(c){keys[c[0]]=1}); o.items.forEach(function(x){keys[x.c]=1});
     Object.keys(keys).map(function(k){return [k]}).forEach(function(c){
       if(swCat&&swCat!==c[0])return;
-      var S=o.items.filter(function(x){return x.c===c[0]&&x.k==="s"}).sort(asc), R=o.items.filter(function(x){return x.c===c[0]&&x.k==="r"}).sort(asc);
+      // 🕊️ 다른 길로 응답하신 심음(x.o)은 짝 맞추기에서 빼고 혼자 한 줄 (2026-12-25 사용자 요청)
+      o.items.forEach(function(x){if(x.c===c[0]&&x.k==="s"&&x.o&&swInRange(x))lines.push({s:x,r:null,key:x,oth:1})});
+      var S=o.items.filter(function(x){return x.c===c[0]&&x.k==="s"&&!x.o}).sort(asc), R=o.items.filter(function(x){return x.c===c[0]&&x.k==="r"}).sort(asc);
       for(var i=0;i<Math.max(S.length,R.length);i++){
         var ps=S[i], pr=R[i];
         if(!((ps&&swInRange(ps))||(pr&&swInRange(pr))))continue;
@@ -14502,17 +14513,21 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     lines.sort(function(a,b){return -asc(a.key,b.key)});
     var tb=sw.querySelector(".ldtb tbody"); tb.textContent="";
     lines.forEach(function(L){
-      var tr2=ldEl("tr","ldline");
+      var tr2=ldEl("tr","ldline"+(L.oth?" swothl":""));
       [["s",L.s],["r",L.r]].forEach(function(cc){
         var x=cc[1], td=ldEl("td","ldcell ldc"+cc[0]);
-        if(x){
+        if(!x&&L.oth){   // 다른 길로 응답: 오른쪽 칸을 누르면 그 기도 고치기(느낀 점·되돌리기)
+          td.classList.add("swothr"); td.dataset.id=L.s.id; td.title="눌러서 느낀 점 적기·되돌리기";
+          td.appendChild(ldEl("div","swwait swotxt","🕊️ 다른 길로 응답하셨어요")); if(L.s.on)td.appendChild(ldEl("div","swonote",L.s.on));
+        }else if(x){
           var c=swCatOf(x.c); td.dataset.id=x.id; td.title="눌러서 고치기"; td.style.setProperty("--sc",c[3]);
           if(!swInRange(x))td.classList.add("ldout"); if(swEdit===x.id)td.classList.add("ldon");
           var top=ldEl("div","ldctop"); top.appendChild(ldEl("span","ldcdate",ldDate(x.d))); top.appendChild(ldEl("span","swbadge",c[1]+" "+c[2])); td.appendChild(top);
           if(x.t)td.appendChild(ldEl("div","ldct",x.t));
         }else{
           td.classList.add("ldblank"); td.dataset.k=cc[0]; var other=L.s||L.r;
-          if(other){td.dataset.c=other.c; td.appendChild(ldEl("div","swwait",cc[0]==="r"?"🌾 거둘 때를 기다려요":"🌱 이 열매의 씨앗은?"))}
+          if(other){td.dataset.c=other.c; td.appendChild(ldEl("div","swwait",cc[0]==="r"?"🌾 거둘 때를 기다려요":"🌱 이 열매의 씨앗은?"));
+            if(cc[0]==="r"&&L.s){var ob=ldEl("button","swobtn","다른 응답으로 표시"); ob.type="button"; ob.dataset.id=L.s.id; td.appendChild(ob)}}
         }
         tr2.appendChild(td);
       });
@@ -14528,11 +14543,14 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var ed=ldEl("input","ldin lded"); ed.type="date"; ed.value=x.d; ed.setAttribute("aria-label","날짜"); box.appendChild(ed);
     box.appendChild(swChips(x.c,"swedcats"));
     var et=ldEl("textarea","ldin swt swet"); et.maxLength=300; et.rows=2; et.value=x.t; et.placeholder="무엇을 · 누구에게"; et.setAttribute("aria-label","내용"); box.appendChild(et);
+    if(x.o){box.appendChild(ldEl("div","swolbl","🕊️ 다른 길로 응답하셨어요 · 그날 느낀 점 (안 적어도 돼요)"));
+      var on=ldEl("textarea","ldin swt swon"); on.maxLength=200; on.rows=2; on.value=x.on||""; on.placeholder="예: 내 뜻과 달랐지만 더 좋은 길로 이끄셨어요"; on.setAttribute("aria-label","느낀 점"); box.appendChild(on)}
     var seg=ldEl("div","ldkseg");
     [["s","🌱 심음"],["r","🌾 거둠"]].forEach(function(k){var b=ldEl("button","ldk ld"+k[0]+(x.k===k[0]?" on":""),k[1]); b.type="button"; b.dataset.k=k[0]; seg.appendChild(b)});
     box.appendChild(seg);
     var acts=ldEl("div","ldrow ldacts");
     var del=ldEl("button","lddel",swDelId===x.id?"한 번 더 누르면 지워요":"지우기"); del.type="button"; acts.appendChild(del);
+    if(x.o){var un=ldEl("button","swundo","되돌리기"); un.type="button"; un.title="다시 거둘 때를 기다려요로"; acts.appendChild(un)}
     var cc=ldEl("button","ldcancel","취소"); cc.type="button"; acts.appendChild(cc);
     var sv=ldEl("button","ldsave","저장"); sv.type="button"; acts.appendChild(sv);
     box.appendChild(acts); ftd.appendChild(box); fr.appendChild(ftd); return fr;
@@ -14554,6 +14572,10 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     b=e.target.closest(".swaddok"); if(b){swAddCatDo(b.closest(".swaddin")); return}
     b=e.target.closest(".swaddx"); if(b){var ai=b.closest(".swaddin"); if(ai)ai.remove(); return}
     b=e.target.closest(".swchip.swarm"); if(b&&Date.now()-(swArmAt||0)>350){swDelCat(b.dataset.c); return}
+    b=e.target.closest(".swobtn"); if(b){   // 다른 길로 응답하셨어요로 표시 → 바로 느낀 점 칸을 열어 줌 (안 적고 닫아도 됨)
+      var oo=swData(), ox=oo.items.find(function(y){return y.id===b.dataset.id}); if(!ox)return;
+      ox.o=Date.now(); ox.u=ox.o; swSave(oo); buzz(10); toast("🕊️ 다른 길로 응답하셨어요로 표시했어요"); swEdit=ox.id; swDelId=""; swDraw();
+      var oe=sw.querySelector(".ldedit"); if(oe)oe.scrollIntoView({block:"nearest"}); return}
     b=e.target.closest(".swnew .swchip"); if(b){swNewCat=b.dataset.c; try{localStorage.setItem("bible-sow-cat",swNewCat)}catch(err){} swDraw(); return}
     var fr=e.target.closest(".ldedit");
     if(fr){
@@ -14561,6 +14583,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       if(e.target.closest(".swchip")){fr.querySelectorAll(".swchip").forEach(function(x){x.classList.toggle("on",x===e.target.closest(".swchip"))}); return}
       if(e.target.closest(".ldk")){fr.querySelectorAll(".ldk").forEach(function(x){x.classList.toggle("on",x===e.target.closest(".ldk"))}); return}
       if(e.target.closest(".ldcancel")){swEdit=""; swDelId=""; swDraw(); return}
+      if(e.target.closest(".swundo")){var uo=swData(), ux=uo.items.find(function(y){return y.id===id}); if(ux){delete ux.o; delete ux.on; ux.u=Date.now(); swSave(uo); toast("다시 거둘 때를 기다려요로 되돌렸어요")} swEdit=""; swDelId=""; swDraw(); return}
       if(e.target.closest(".lddel")){
         if(swDelId!==id){swDelId=id; e.target.closest(".lddel").textContent="한 번 더 누르면 지워요"; e.target.closest(".lddel").classList.add("arm"); return}
         var od=swData(); od.items=od.items.filter(function(y){return y.id!==id}); od.del[id]=Date.now(); swSave(od); swEdit=""; swDelId=""; toast("지웠어요"); swDraw(); return;
@@ -14570,6 +14593,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         var o=swData(), x=o.items.find(function(y){return y.id===id}); if(!x){swEdit="";swDraw();return}
         var dv=fr.querySelector(".lded").value, kb=fr.querySelector(".ldk.on"), cb=fr.querySelector(".swchip.on");
         if(/^\d{4}-\d{2}-\d{2}$/.test(dv))x.d=dv; x.t=t.slice(0,300); if(kb)x.k=kb.dataset.k; if(cb)x.c=cb.dataset.c; x.u=Date.now();
+        var ni=fr.querySelector(".swon"); if(ni&&x.o){var nv=ni.value.trim().slice(0,200); if(nv)x.on=nv; else delete x.on}
+        if(x.k==="r"){delete x.o; delete x.on}
         swSave(o); swEdit=""; swDelId=""; swDraw(); return;
       }
       return;
