@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261225-swbless">
+<meta name="app-build" content="b20261225-findfix1">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -7043,7 +7043,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   }
   var focusOpen=new Set();
   var parsing=new Set();
-  var sortMode="recent", filterText="";
+  var sortMode="recent", filterText="", renderedQ=null;   // renderedQ: 화면에 마지막으로 그린 찾는 말 (2026-12-25)
   try{var sv=localStorage.getItem("bible-notes-sort");if(sv==="bible"||sv==="recent"||sv==="custom")sortMode=sv}catch(e){}
   // 말씀 순서(최근순·성경순·내 순서)를 로그인한 모든 기기가 같이 씀: 마지막에 바꾼 쪽을 따름. 처음엔 휴대폰 순서가 기준 (2026-10-22 사용자 요청)
   // 암송 코치 빈 줄 높이: 한 번 조절하면 모든 말씀에 똑같이, 기기끼리도 맞춤 (글자 크기 배수, 0=기본) (2026-11-05 사용자 요청)
@@ -7937,6 +7937,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     qInc=[]; qExc=[];
     String(filterText||"").split(/\s+/).forEach(function(w){
       if(!w)return;
+      if(/^-?[\u3131-\u318E]$/.test(w))return;   // 🔍 글자 하나짜리 자음·모음(ㅇ, ㅏ…)은 찾는 말로 쓰지 않음 (2026-12-25 사용자 요청: '은택'을 치는 중 첫 'ㅇ'으로 ㅇ 글자가 모두 칠해짐) — 초성 찾기는 두 글자부터(ㄹㅁ)
       if(w.charAt(0)==="-"){if(w.length>1)qExc.push(w.slice(1))}
       else qInc.push(w);
     });
@@ -9580,6 +9581,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     else{$("emptyMsg").textContent="아직 담은 말씀이 없어요. 아래 버튼으로 첫 말씀을 담아 보세요.";$("emptyAdd").hidden=false}
     $("foldAll").textContent=(notes.size&&openIds.size>=notes.size)?"📁 모두 접기":"📂 모두 펼치기";
     if(bootN!==Infinity&&!bootT&&!(boardOn&&boardWide())&&notes.size)bootT=setTimeout(bootFill,16);   // ⚡ 칸반에서 목록으로 오면 남은 카드를 이어서 만듦 (2026-12-21)
+    renderedQ=filterText;   // 🔍 이 찾는 말로 화면을 다 그렸음 (2026-12-25)
     requestAnimationFrame(function(){document.querySelectorAll(".note.open textarea").forEach(grow)});
   }
 
@@ -26836,7 +26838,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     render();
   });
   var fTimer=null;
-  function applyFilter(){var v=$("filter").value.trim();if(v!==filterText){filterText=v;if(v)soloId=null;var bf0=$("bFilter");if(bf0&&bf0.value!==$("filter").value)bf0.value=$("filter").value;render()}}
+  function applyFilter(){var v=$("filter").value.trim();if(v!==filterText||v!==renderedQ){filterText=v;if(v)soloId=null;var bf0=$("bFilter");if(bf0&&bf0.value!==$("filter").value)bf0.value=$("filter").value;render()}}
   // 머리말 말씀을 찾기 칸 한가운데에 맞춰 준다 (2026-10-18 사용자 요청)
   function alignTopVerse(){
     var v=document.querySelector(".topverse"), h=document.querySelector(".top"), f=$("bFilter");
@@ -26856,12 +26858,13 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var bf=$("bFilter"); if(!bf)return;
     var t=null;
     function go(){
-      var v=bf.value.trim(); if(v===filterText)return;
+      var v=bf.value.trim(); if(v===filterText&&v===renderedQ)return;
       filterText=v; if(v)soloId=null;
       var f=$("filter"); if(f)f.value=bf.value;
       render();
     }
     ["input","search","change","compositionend"].forEach(function(ev){bf.addEventListener(ev,function(){clearTimeout(t);t=setTimeout(go,120)})});
+    setInterval(function(){if(document.activeElement!==bf)return; var v=bf.value.trim(); if(v!==filterText||v!==renderedQ){clearTimeout(t); go()}},300);   // 🔍 마지막 글자 뒤 알림이 안 와도 따라감 (2026-12-25)
     bf.addEventListener("keydown",function(e){
       if(e.key!=="Escape")return;
       e.stopPropagation(); bf.value=""; clearTimeout(t); go();
@@ -26870,6 +26873,10 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   ["input","keyup","compositionupdate","compositionend","search","change"].forEach(function(ev){
     $("filter").addEventListener(ev,function(){clearTimeout(fTimer);fTimer=setTimeout(applyFilter,ev==="compositionupdate"?120:0)});
   });
+  // 🔍 글자를 다 친 뒤에도 화면이 예전 찾는 말(예: 'ㅇ')로 남는 일 막기 (2026-12-25 사용자 요청: '은택'을 찾았는데 ㅇ 글자만 칠해짐) — 휴대폰 자판에 따라 마지막 글자 뒤에 알림이 안 오기도 함.
+  //    찾기 칸에 커서가 있는 동안 0.3초마다 칸의 글과 화면에 그린 말을 견줘 다르면 다시 그림 (글만 견주므로 가벼움)
+  setInterval(function(){var f=$("filter"); if(!f||document.activeElement!==f)return; var v=f.value.trim(); if(v!==renderedQ||v!==filterText){clearTimeout(fTimer); applyFilter()}},300);
+  $("filter").addEventListener("blur",function(){setTimeout(function(){var f=$("filter"); if(f&&f.value.trim()!==renderedQ&&f.value.trim()!==""){clearTimeout(fTimer); applyFilter()}},0)});
 
   // 🔘 단추 입체감 붙이기: 색 있는 바탕 + 그라데이션이 없는 단추에만 .bvol (2026-11-01 사용자 요청)
   (function(){
