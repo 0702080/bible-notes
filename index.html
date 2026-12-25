@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261225-swoth">
+<meta name="app-build" content="b20261225-swbless">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -5129,6 +5129,11 @@ body.reorder .ref .lclisten{display:none}
 .swonote{margin-top:4px;font-size:12.5px;line-height:1.45;color:#C9C6D2;word-break:keep-all;white-space:pre-wrap}
 .swolbl{font-size:12px;color:var(--muted);margin-top:2px}
 .swundo{border:1px solid #4A4953;background:transparent;color:#C9C6D2}
+/* 🙏 축복기도는 제목만 (2026-12-25): 두 줄까지, 아래 '기도문 보기'와 작은 고치기 */
+.swblt{font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.swblf{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px}
+.swblgo{font-size:11.5px;color:var(--sc,#C9C6D2);white-space:nowrap}
+.swble{flex:0 0 auto;height:24px;padding:0 8px;border:1px solid #4A4953;border-radius:12px;background:transparent;color:#A9A6B4;font-family:inherit;font-size:11px;white-space:nowrap}
 /* ⋯ 메뉴 끌기: 잡은 칸이 떠 보이게 (2026-11-05) */
 .pop>button.mndrag{position:relative;z-index:2;transform:scale(1.03);box-shadow:0 8px 22px rgba(0,0,0,.55);background:color-mix(in srgb,var(--gold) 26%,#1E1D24)!important;outline:1px solid color-mix(in srgb,var(--gold) 65%,transparent)}
 /* 말씀 카드 바탕색을 카드마다 차례로 (휴대폰 목록·PC 칸반). 구절 글자·칩의 주제 색(--tc)은 그대로 (2026-11-05 사용자 요청) */
@@ -14456,7 +14461,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(!Array.isArray(o.cats))o.cats=[];
     o.cats=o.cats.filter(function(c){return c&&c.k&&c.n}).map(function(c){return {k:String(c.k),e:String(c.e||"🌱").slice(0,8),n:String(c.n).slice(0,12),col:String(c.col||"#C8C4D0"),at:+c.at||0,x:c.x?1:0}});
     o.items=o.items.filter(function(x){return x&&x.id}).map(function(x){var y={id:String(x.id),d:/^\d{4}-\d{2}-\d{2}$/.test(x.d||"")?x.d:dkey(+x.at||Date.now()),k:x.k==="r"?"r":"s",c:String(x.c||"etc").slice(0,40),t:String(x.t||"").slice(0,300),at:+x.at||Date.now(),u:+x.u||+x.at||0};
-      if(y.k==="s"&&+x.o){y.o=+x.o; if(x.on)y.on=String(x.on).slice(0,200)} return y});   // o: 🕊️ 다른 길로 응답 표시 시각, on: 그날 느낀 점 (2026-12-25)
+      if(y.k==="s"&&+x.o){y.o=+x.o; if(x.on)y.on=String(x.on).slice(0,200)} if(x.pid)y.pid=String(x.pid).slice(0,40); return y});   // pid: 이어 둔 오늘의 기도 id (2026-12-25)   // o: 🕊️ 다른 길로 응답 표시 시각, on: 그날 느낀 점 (2026-12-25)
     return o;
   }
   function swSave(o){try{localStorage.setItem(SW_KEY,JSON.stringify(o))}catch(e){toast("저장 공간이 부족해요")} if(typeof sbMark==="function")sbMark("__sowing")}
@@ -14478,6 +14483,26 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     swCatCache.forEach(function(c){var b=ldEl("button","swchip"+(c[0]===sel?" on":"")+(c[4]?" swmine":"")); b.type="button"; b.dataset.c=c[0]; b.style.setProperty("--sc",c[3]); b.textContent=c[1]+" "+c[2]; if(c[4])b.title="꾹 누르면 지울 수 있어요"; w.appendChild(b)});
     var ad=ldEl("button","swchip swaddc","＋ 추가"); ad.type="button"; ad.title="심고 거둘 것 더하기"; w.appendChild(ad);
     return w;
+  }
+  /* 🙏 축복기도로 심은 것은 표에 제목만, 누르면 기도 창(오늘의 기도)에서 기도문 전체 (2026-12-25 사용자 요청)
+     제목 = 이어 둔 기도의 제목, 없으면 글 앞부분('…분을 하나님께서' 앞 + 축복기도, 아니면 첫 문장 24자). 처음 누를 때 같은 기도문이 있으면 이어 주고, 없으면 오늘의 기도에 새로 넣음 */
+  function swIsBless(x){return x&&x.k==="s"&&swCatOf(x.c)[2].indexOf("축복")>=0}
+  function swBlessTtl(t){
+    t=String(t||"").replace(/\([^)]*\)/g," ").replace(/\s+/g," ").trim();
+    var m=t.match(/^(.{4,40}?)\s*(?:을|를)\s*(?:하나님|주님|위해|위하여|축복)/); if(m)return m[1].trim()+" 축복기도";
+    t=t.split(/[.!?\n]/)[0].trim(); return t.length>24?t.slice(0,24).trim()+"…":t;
+  }
+  function swIcOf(x,io){io=io||icData(); return x.pid?io.items.find(function(y){return y.id===x.pid}):null}
+  function swBlessOpen(id){
+    var o=swData(), x=o.items.find(function(y){return y.id===id}); if(!x)return;
+    var io=icData(), it=swIcOf(x,io);
+    if(!it){
+      var key=String(x.t||"").replace(/\s+/g,"").slice(0,20);
+      if(key.length>=6)it=io.items.find(function(y){return (y.name+y.memo).replace(/\s+/g,"").indexOf(key)>=0});
+      if(!it){it={id:qid(),name:swBlessTtl(x.t),memo:x.t,tk:1,nid:"",at:Date.now(),u:Date.now(),log:[],ans:0,an:"",pinDay:dkey(Date.now())}; io.items.push(it); icSave(io); toast("오늘의 기도에 넣었어요")}
+      x.pid=it.id; x.u=Date.now(); swSave(o);
+    }
+    closeSow(); openIcFound(it.id,it.ans);
   }
   function swDraw(){
     if(!sw)return;
@@ -14523,7 +14548,11 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
           var c=swCatOf(x.c); td.dataset.id=x.id; td.title="눌러서 고치기"; td.style.setProperty("--sc",c[3]);
           if(!swInRange(x))td.classList.add("ldout"); if(swEdit===x.id)td.classList.add("ldon");
           var top=ldEl("div","ldctop"); top.appendChild(ldEl("span","ldcdate",ldDate(x.d))); top.appendChild(ldEl("span","swbadge",c[1]+" "+c[2])); td.appendChild(top);
-          if(x.t)td.appendChild(ldEl("div","ldct",x.t));
+          if(swIsBless(x)){   // 축복기도: 제목만 + 🙏 기도 보기, 작은 ✎로 고치기
+            var bi=swIcOf(x); td.classList.add("swbl"); td.dataset.bl=x.id; td.title="눌러서 기도 창에서 보기";
+            td.appendChild(ldEl("div","ldct swblt",bi?bi.name:swBlessTtl(x.t)));
+            var bf=ldEl("div","swblf"); bf.appendChild(ldEl("span","swblgo","🙏 기도문 보기")); var be=ldEl("button","swble","✎ 고치기"); be.type="button"; be.dataset.id=x.id; bf.appendChild(be); td.appendChild(bf);
+          }else if(x.t)td.appendChild(ldEl("div","ldct",x.t));
         }else{
           td.classList.add("ldblank"); td.dataset.k=cc[0]; var other=L.s||L.r;
           if(other){td.dataset.c=other.c; td.appendChild(ldEl("div","swwait",cc[0]==="r"?"🌾 거둘 때를 기다려요":"🌱 이 열매의 씨앗은?"));
@@ -14572,6 +14601,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     b=e.target.closest(".swaddok"); if(b){swAddCatDo(b.closest(".swaddin")); return}
     b=e.target.closest(".swaddx"); if(b){var ai=b.closest(".swaddin"); if(ai)ai.remove(); return}
     b=e.target.closest(".swchip.swarm"); if(b&&Date.now()-(swArmAt||0)>350){swDelCat(b.dataset.c); return}
+    b=e.target.closest(".swble"); if(b){swEdit=swEdit===b.dataset.id?"":b.dataset.id; swDelId=""; swDraw(); var be2=sw.querySelector(".ldedit"); if(be2)be2.scrollIntoView({block:"nearest"}); return}
+    b=e.target.closest(".swbl"); if(b&&!e.target.closest(".ldedit")){swBlessOpen(b.dataset.bl); return}
     b=e.target.closest(".swobtn"); if(b){   // 다른 길로 응답하셨어요로 표시 → 바로 느낀 점 칸을 열어 줌 (안 적고 닫아도 됨)
       var oo=swData(), ox=oo.items.find(function(y){return y.id===b.dataset.id}); if(!ox)return;
       ox.o=Date.now(); ox.u=ox.o; swSave(oo); buzz(10); toast("🕊️ 다른 길로 응답하셨어요로 표시했어요"); swEdit=ox.id; swDelId=""; swDraw();
