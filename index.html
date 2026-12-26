@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261226-icadds3">
+<meta name="app-build" content="b20261226-icadds4">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6469,7 +6469,9 @@ body .prd .prdedb .prdedok{font-weight:700}
 .icthed{margin:0 0 6px;font-size:12.5px;font-weight:700;color:color-mix(in srgb,var(--ic0) 60%,#fff);opacity:.85}
 .icthadd{display:block;margin:2px auto 16px;height:34px;padding:0 18px;border-radius:17px;border:1px solid color-mix(in srgb,var(--ic0) 55%,#3A3944);background:color-mix(in srgb,var(--ic0) 18%,#1B1A21);color:color-mix(in srgb,var(--ic0) 55%,#fff);font-size:13.5px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 rgba(0,0,0,.45),0 5px 9px rgba(0,0,0,.35)}
 /* ＋ 추가 기도 (2026-12-26) */
-.icadds{margin-top:12px;padding-bottom:4px;border-bottom:1px dashed color-mix(in srgb,var(--ic0,#8AB4D8) 40%,transparent)}
+.icadds{margin:12px 0 0 4px}
+.icv .icp>.icmemo.icmbox{margin-top:0;padding:10px 12px 12px;border-radius:12px;border:1px solid color-mix(in srgb,#A9B1C2 26%,transparent);border-left:3px solid color-mix(in srgb,#A9B1C2 60%,transparent);background:color-mix(in srgb,color-mix(in srgb,#A9B1C2 60%,var(--ic0,#8AB4D8)) 9%,transparent)}
+.icmemo.icmbox::before{content:attr(data-h);display:block;margin:0 0 6px;font-size:12.5px;font-weight:700;line-height:1.4;color:color-mix(in srgb,#A9B1C2 65%,#fff);opacity:.9}
 .icadde{--ac:#7FB8E6;margin:0 0 12px;padding:10px 12px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--ac) 28%,transparent);border-left:3px solid color-mix(in srgb,var(--ac) 65%,transparent);background:color-mix(in srgb,color-mix(in srgb,var(--ac) 55%,var(--ic0,#8AB4D8)) 13%,transparent)}
 .icaddh{margin:0 0 6px;font-size:12.5px;font-weight:700;color:color-mix(in srgb,var(--ac) 60%,#fff);opacity:.9}
 .icadde .icaddt{background:color-mix(in srgb,#18171C 82%,var(--ac))}
@@ -17507,7 +17509,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     d.querySelector(".icname").textContent=icPnTx(x,x.name);
     d.querySelector(".icmeta").textContent=x.ans?"🙌 응답 "+dlabel(dkey(x.ans)):x.no?"🕊 응답 안 됨 "+dlabel(dkey(x.no)):x.hold?"⏸ 보류 "+dlabel(dkey(x.hold)):(x.log.length?x.log.length+(x.fix?"일 기도":"번 기도")+(last?" · 마지막 "+dlabel(last):""):"아직 기도 전");
     var mm=d.querySelector(".icmemo"); if(x.memo.trim()){mm.textContent=icMemoOf(x); icTypoMark(mm,x)} else mm.remove();
-    if(op)icAddsBox(x,d,mm);   // ＋ 추가 기도: 원래 기도문 아래에 날짜와 함께 쌓임 (2026-12-26 사용자 요청)
+    if(op)icAddsBox(x,d,mm);
+    if(op&&mm.parentNode&&(x.adds||[]).length){mm.classList.add("icmbox"); mm.dataset.h="처음 기도 · "+icAddDay(x.at)}   // 추가 기도가 있으면 처음 기도문도 같은 둥근 칸에 날짜와 함께 (2026-12-26 사용자 요청)   // ＋ 추가 기도: 원래 기도문 아래에 날짜와 함께 쌓임 (2026-12-26 사용자 요청)
     var vn=x.nid&&notes.get(x.nid); if(vn){var v=d.querySelector(".icverse"); v.hidden=false; v.innerHTML='<b></b><span></span>'; v.querySelector("b").textContent="📖 "+vn.ref; v.querySelector("span").textContent=String(vn.text||"").replace(/\s+/g," ").slice(0,140)}
     var bt=d.querySelector(".icbtns");
     if(op)d.insertBefore(icChkBox(x,today),bt);   // 📅 펼친 카드만 만듦 — 130개 모두 만들어 펼치기가 느리던 것 (2026-12-12) 평생 기도 체크표 (2026-12-10 사용자 요청)
