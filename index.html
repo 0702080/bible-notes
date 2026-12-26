@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261226-icadds">
+<meta name="app-build" content="b20261226-icadds2">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6469,13 +6469,13 @@ body .prd .prdedb .prdedok{font-weight:700}
 .icthed{margin:0 0 6px;font-size:12.5px;font-weight:700;color:color-mix(in srgb,var(--ic0) 60%,#fff);opacity:.85}
 .icthadd{display:block;margin:2px auto 16px;height:34px;padding:0 18px;border-radius:17px;border:1px solid color-mix(in srgb,var(--ic0) 55%,#3A3944);background:color-mix(in srgb,var(--ic0) 18%,#1B1A21);color:color-mix(in srgb,var(--ic0) 55%,#fff);font-size:13.5px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 rgba(0,0,0,.45),0 5px 9px rgba(0,0,0,.35)}
 /* ＋ 추가 기도 (2026-12-26) */
-.icadds{margin-top:14px}
-.icadde{margin:0 0 14px;padding-top:12px;border-top:1px dashed color-mix(in srgb,var(--ic0,#8AB4D8) 40%,transparent)}
+.icadds{margin-top:12px;padding-bottom:4px;border-bottom:1px dashed color-mix(in srgb,var(--ic0,#8AB4D8) 40%,transparent)}
+.icadde{margin:0 0 12px;padding-top:12px;border-top:1px dashed color-mix(in srgb,var(--ic0,#8AB4D8) 25%,transparent)}
 .icaddh{margin:0 0 6px;font-size:12.5px;font-weight:700;color:color-mix(in srgb,var(--ic0,#8AB4D8) 60%,#fff);opacity:.85}
 .icaddv{margin:0;font-size:15.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:break-word;color:var(--ink);-webkit-user-select:text;user-select:text}
 .icaddt{box-sizing:border-box;width:100%;min-height:76px;padding:8px 10px;border:1px solid #4A4953;border-radius:10px;background:#18171C;color:var(--ink);font-family:inherit;font-size:15px;line-height:1.55;resize:none}
 .icaddt:focus{outline:none;border-color:color-mix(in srgb,var(--ic0,#8AB4D8) 70%,#4A4953)}
-.icaddb{display:block;margin:4px auto 2px;height:34px;padding:0 18px;border-radius:17px;border:1px solid color-mix(in srgb,var(--ic0,#8AB4D8) 55%,#3A3944);background:color-mix(in srgb,var(--ic0,#8AB4D8) 16%,#1B1A21);color:color-mix(in srgb,var(--ic0,#8AB4D8) 55%,#fff);font-family:inherit;font-size:13.5px;font-weight:600;white-space:nowrap}
+.icaddb{display:block;margin:2px auto 12px;height:34px;padding:0 18px;border-radius:17px;border:1px solid color-mix(in srgb,var(--ic0,#8AB4D8) 55%,#3A3944);background:color-mix(in srgb,var(--ic0,#8AB4D8) 16%,#1B1A21);color:color-mix(in srgb,var(--ic0,#8AB4D8) 55%,#fff);font-family:inherit;font-size:13.5px;font-weight:600;white-space:nowrap}
 .icaddb:active{transform:translateY(1px)}
 .icthadd:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
 
@@ -17584,12 +17584,12 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   function icAddDay(at){var a=new Date(at); return (a.getFullYear()!==new Date().getFullYear()?a.getFullYear()+". ":"")+dlabel(dkey(at))}
   function icAddsBox(x,d,mm){
     var w=document.createElement("div"); w.className="icadds";
-    (x.adds||[]).forEach(function(e){var it=document.createElement("div"); it.className="icadde"; var hd=document.createElement("div"); hd.className="icaddh"; hd.textContent="＋ 추가 기도 · "+icAddDay(e.at); it.appendChild(hd);
+    var ab=document.createElement("button"); ab.type="button"; ab.className="icaddb"; ab.textContent="＋ 추가 기도"; w.appendChild(ab);   // 단추와 추가 기도는 기도문 위, 최근 것이 맨 위 (2026-12-26 사용자 요청)
+    (x.adds||[]).slice().reverse().forEach(function(e){var it=document.createElement("div"); it.className="icadde"; var hd=document.createElement("div"); hd.className="icaddh"; hd.textContent="＋ 추가 기도 · "+icAddDay(e.at); it.appendChild(hd);
       if(!e.t.trim()||icAddEd[e.id]){var ta=document.createElement("textarea"); ta.className="icaddt"; ta.dataset.k=e.id; ta.maxLength=4000; ta.rows=3; ta.placeholder="덧붙일 기도를 적어 보세요"; ta.value=e.t; it.appendChild(ta)}
       else{var p=document.createElement("p"); p.className="icaddv"; p.dataset.k=e.id; p.textContent=icPnTx(x,e.t); p.title="두 번 누르면 고치기"; it.appendChild(p)}
       w.appendChild(it)});
-    var ab=document.createElement("button"); ab.type="button"; ab.className="icaddb"; ab.textContent="＋ 추가 기도"; w.appendChild(ab);
-    var bt=d.querySelector(".icbtns"), ref=mm&&mm.parentNode===d?mm.nextSibling:null;
+    var bt=d.querySelector(".icbtns"), ref=mm&&mm.parentNode===d?mm:null;
     if(ref)d.insertBefore(w,ref); else if(bt&&bt.parentNode===d&&!bt.classList.contains("ictopbtns"))d.insertBefore(w,bt); else d.appendChild(w);
   }
   function icAddSave(ta,now){
