@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261226-refwrap">
+<meta name="app-build" content="b20261226-icaddr">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6491,8 +6491,6 @@ body .prd .prdedb .prdedok{font-weight:700}
 .icaddv{margin:0;font-size:15.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:break-word;color:var(--ink);-webkit-user-select:text;user-select:text}
 .icaddt{box-sizing:border-box;width:100%;min-height:76px;padding:8px 10px;border:1px solid #4A4953;border-radius:10px;background:#18171C;color:var(--ink);font-family:inherit;font-size:15px;line-height:1.55;resize:none}
 .icaddt:focus{outline:none;border-color:color-mix(in srgb,var(--ic0,#8AB4D8) 70%,#4A4953)}
-.icaddb{display:block;margin:2px auto 12px;height:34px;padding:0 18px;border-radius:17px;border:1px solid color-mix(in srgb,var(--ic0,#8AB4D8) 55%,#3A3944);background:color-mix(in srgb,var(--ic0,#8AB4D8) 16%,#1B1A21);color:color-mix(in srgb,var(--ic0,#8AB4D8) 55%,#fff);font-family:inherit;font-size:13.5px;font-weight:600;white-space:nowrap}
-.icaddb:active{transform:translateY(1px)}
 .icthadd:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
 
 /* ✏️ 체크표 고른 날 바로잡기 줄 (2026-12-10 사용자 요청) */
@@ -17615,6 +17613,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     // 🖼 아래 아이콘 줄 맨 앞에도 '이미지로 저장' (2026-11-26 사용자 요청) — 위 .icshot과 같은 동작(클릭 처리기가 .icshot을 봄)
     var shB=BI("icshot icshotb","","이 기도문을 이미지로 저장"); shB.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 15.5l-5-5-9 9"/></svg>';
     var fb0=bt.querySelector("button:not(.icshotb)"); if(fb0)bt.insertBefore(shB,fb0)
+    var adB=BI("icaddb icaddr","","추가 기도 쓰기"); adB.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>'; bt.insertBefore(adB,shB);   // ＋ 추가 기도: 동그라미 단추 (2026-12-26 사용자 요청)
     // 📖 읽기 모드 — 설교 메모 읽기처럼 줄 칸으로 크게 (2026-12-11 사용자 요청), 👤 사진 — 기도할 사람 사진을 카드 뒤에 은은하게 (2026-12-11 사용자 요청)
     if(x.memo.trim()){var rdB=BI("icread","","읽기 모드로 크게 보기"); rdB.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5c3-1.2 6-1 9 1 3-2 6-2.2 9-1v13c-3-1.2-6-1-9 1-3-2-6-2.2-9-1z"/><path d="M12 6.5v13"/></svg>'; bt.insertBefore(rdB,shB.nextSibling)}
     if(x.memo.trim()||x.name){var cpB=BI("iccopy","","기도문 복사"); cpB.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></svg>'; var _rd=bt.querySelector(".icread"); bt.insertBefore(cpB,_rd?_rd.nextSibling:shB.nextSibling)}   // 📋 기도문 복사 (2026-12-17 사용자 요청)
@@ -17651,8 +17650,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   function icSecKey(x){var k=icSecOpen[x.id], ad=x.adds||[]; if(k==="m"||ad.some(function(e){return e.id===k}))return k; return ad.length?ad[ad.length-1].id:"m"}
   function icAddDay(at){var a=new Date(at); return (a.getFullYear()!==new Date().getFullYear()?a.getFullYear()+". ":"")+dlabel(dkey(at))}
   function icAddsBox(x,d,mm){
+    if(!(x.adds||[]).length)return;   // '＋ 추가 기도'는 위 동그라미 단추 줄로 옮김 (2026-12-26 사용자 요청) — 추가 기도는 기도문 위, 최근 것이 맨 위
     var w=document.createElement("div"); w.className="icadds";
-    var ab=document.createElement("button"); ab.type="button"; ab.className="icaddb"; ab.textContent="＋ 추가 기도"; w.appendChild(ab);   // 단추와 추가 기도는 기도문 위, 최근 것이 맨 위 (2026-12-26 사용자 요청)
     var AC=["#7FB8E6","#A78BDA","#6FBF95","#D8B26A","#E08FB0","#5FC9C0"];   // 추가 기도마다 은은한 바탕색을 돌려 씀 — 적은 차례로 정해 새로 더해도 색이 안 바뀜 (2026-12-26 사용자 요청)
     (x.adds||[]).map(function(e,i){return [e,i]}).reverse().forEach(function(ei){var e=ei[0], it=document.createElement("div"); it.className="icadde icsec"+(icSecKey(x)===e.id?" on":""); it.dataset.sk=e.id; it.style.setProperty("--ac",AC[ei[1]%AC.length]); var hd=document.createElement("div"); hd.className="icaddh"; hd.textContent="＋ 추가 기도 · "+icAddDay(e.at); it.appendChild(hd);
       var sc=document.createElement("div"); sc.className="icaddsc"; it.appendChild(sc);   // 날짜 줄은 위에 그대로, 긴 기도는 칸 안에서 굴림 (2026-12-26 사용자 요청)
@@ -17677,7 +17676,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         icSecOpen[sc0.dataset.id]=sec.dataset.sk; sc0.querySelectorAll(".icsec").forEach(function(s){s.classList.toggle("on",s===sec)}); var sx=sec.querySelector(".icaddsc,.icmsc"); if(sx)sx.scrollTop=0; slideSound(true,1);
         var bd=icv.querySelector(".icbody"), r=sec.getBoundingClientRect(), br=bd&&bd.getBoundingClientRect(); if(bd&&r.top<br.top+8)bd.scrollTop+=r.top-br.top-12; return}
       var ab=e.target.closest(".icaddb"); if(ab){var c=ab.closest(".icp"), o=icData(), x=o.items.find(function(y){return y.id===c.dataset.id}); if(!x)return;
-        var nk="a"+Date.now().toString(36)+Math.random().toString(36).slice(2,5); x.adds.push({id:nk,t:"",at:Date.now()}); icAddEd[nk]=1; icSecOpen[x.id]=nk; icTouch(x); icSave(o); icDraw();
+        var nk="a"+Date.now().toString(36)+Math.random().toString(36).slice(2,5); x.adds.push({id:nk,t:"",at:Date.now()}); icAddEd[nk]=1; icSecOpen[x.id]=nk; icOpen={}; icOpen[x.id]=1; icTouch(x); icSave(o); icDraw();
         var na=icv.querySelector('textarea.icaddt[data-k="'+nk+'"]'); if(na){grow(na); try{na.focus({preventScroll:true})}catch(err){} var bd=icv.querySelector(".icbody"), r=na.getBoundingClientRect(), br=bd&&bd.getBoundingClientRect(); if(bd&&r.bottom>br.bottom-40)bd.scrollTop+=r.bottom-br.bottom+120} return}
       var pv=e.target.closest(".icaddv"); if(!pv)return; var k=pv.dataset.k, now=Date.now();
       if(icAddTap.k===k&&now-icAddTap.t<350){icAddTap={k:"",t:0}; icAddEd[k]=1; icDraw(); var ta=icv.querySelector('textarea.icaddt[data-k="'+k+'"]'); if(ta){grow(ta); try{ta.focus({preventScroll:true}); ta.setSelectionRange(ta.value.length,ta.value.length)}catch(err){}}}
