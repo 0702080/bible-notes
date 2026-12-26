@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261226-icline2">
+<meta name="app-build" content="b20261226-refsplit">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -7125,17 +7125,32 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   }
   // 📋 붙여 넣은 본문 맨 위 "(말라기 2장 / 개역개정)" 같은 머리 줄에서 구절 찾기 → {ref:"말라기 2:1"(여러 절이면 "말라기 2:1-17"), hi:머리 줄 번호} (2026-11-18 사용자 요청)
   function refDetect(text){
-    var lines=String(text||"").split(/\r?\n/), hi=-1, bk=-1, ch=0;
-    for(var i=0;i<Math.min(lines.length,3);i++){
+    // 머리 줄은 맨 처음 글줄 하나만 봄 — 둘째·셋째 줄까지 보면 '본문 / 빈 줄 / 다음 구절 머리 줄'에서 앞 구절 본문을 지워, 여러 구절을 붙이면 마지막 것만 남았음 (2026-12-26 고침)
+    if(refSplit(text).length>=2)return null;   // 여러 구절을 한꺼번에 붙인 글은 그대로 둠 (추가할 때 구절마다 나눠 담음)
+    var lines=String(text||"").split(/\r?\n/), hi=-1, bk=-1, ch=0, hv=0, hz=0;
+    for(var i=0;i<lines.length;i++){
       var L=lines[i].trim().replace(/^[\(\[【〔<]+|[\)\]】〕>]+$/g,"").trim(); if(!L)continue;
-      var m=L.match(/^([가-힣]+(?:\s*[일이삼]서|\s*[전후]서|\s*[상하])?)\s*(\d+)\s*(?:장|편|:\s*\d+)?/);
-      if(m){var b=bookIndex(m[1].replace(/\s+/g,"")); if(b>=0){bk=b; ch=+m[2]; hi=i; break}}
-      if(/^\d/.test(L))break;
+      var m=L.match(/^([가-힣]+(?:\s*[일이삼]서|\s*[전후]서|\s*[상하])?)\s*(\d+)\s*(?:(?:장|편)\s*(?:(\d+)\s*(?:[~\-–]\s*(\d+))?\s*절)?|:\s*(\d+)(?:\s*[~\-–]\s*(\d+))?)?/);
+      if(m){var b=bookIndex(m[1].replace(/\s+/g,"")); if(b>=0){bk=b; ch=+m[2]; hi=i; hv=+(m[3]||m[5]||0); hz=+(m[4]||m[6]||0)}}
+      break;
     }
     if(bk<0||!ch)return null;
     var vs=[]; lines.slice(hi+1).forEach(function(l){var m=l.trim().match(/^(\d{1,3})(?:\s*[.:)]|\s)/); if(m)vs.push(+m[1])});
-    var a=vs.length?vs[0]:1, z=vs.length?vs[vs.length-1]:a;
+    var a=vs.length?vs[0]:(hv||1), z=vs.length?vs[vs.length-1]:(hz||a);
     return {ref:BOOKS[bk]+" "+ch+":"+a+(z>a?"-"+z:""), hi:hi};
+  }
+  // 📋 '요한일서 3장 17절 / 본문 / 빈 줄 / 요한일서 3장 18절 / 본문…'처럼 여러 구절을 한꺼번에 붙인 글 → [{ref,text}] (머리 줄이 두 개 넘을 때만) (2026-12-26 사용자 요청)
+  function refSplit(text){
+    var lines=String(text||"").split(/\r?\n/), heads=[];
+    lines.forEach(function(l,i){
+      var L=l.trim().replace(/^[\(\[【〔<]+|[\)\]】〕>]+$/g,"").trim(); if(!L||L.length>40)return;
+      var m=L.match(/^([가-힣]+(?:\s*[일이삼]서|\s*[전후]서|\s*[상하])?)\s*(\d+)\s*(?:(?:장|편)\s*(?:(\d+)\s*(?:[~\-–]\s*(\d+))?\s*절)?|:\s*(\d+)(?:\s*[~\-–]\s*(\d+))?)\s*(?:[\/(].*)?$/);
+      if(!m)return; var b=bookIndex(m[1].replace(/\s+/g,"")); if(b<0)return;
+      var v=+(m[3]||m[5]||0), z=+(m[4]||m[6]||0);
+      heads.push({i:i,ref:BOOKS[b]+" "+(+m[2])+(v?":"+v+(z>v?"-"+z:""):"")});
+    });
+    if(heads.length<2)return [];
+    return heads.map(function(h,k){var to=k+1<heads.length?heads[k+1].i:lines.length; return {ref:h.ref,text:lines.slice(h.i+1,to).join("\n").trim()}}).filter(function(x){return x.text});
   }
   document.addEventListener("focusin",function(e){var t=e.target; if(!t||!t.classList||!t.classList.contains("etext"))return; var eb=t.closest(".editbox"), er=eb&&eb.querySelector(".eref"); if(!er||er.value.trim())return; try{if(refDetect(etText(t)))setTimeout(function(){t.dispatchEvent(new Event("input",{bubbles:true}))},0)}catch(x){}});   // 이미 붙여 넣어 둔 카드도 고치기 칸을 열면 채움
   // 카드 말씀 고치기 칸: 구절이 비었거나 저절로 채운 값이면 구절을 채우고 머리 줄은 말씀에서 뺌
@@ -9778,8 +9793,9 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   // 📋 말씀 칸에 "(말라기 2장 / 개역개정)\n1. …"처럼 붙여 넣으면 구절 칸에 "말라기 2:1"(여러 절이면 "말라기 2:1-17")을 저절로 채움, 머리 줄은 말씀에서 뺌 (2026-11-18 사용자 요청)
   (function(){
     var mt=$("mText"), mr=$("mRef"), autoRef="";
+    var ph0=mr.placeholder;
     function detect(){
-      var v=mt.value; if(!v.trim())return; var d=refDetect(v); if(!d)return;
+      var v=mt.value; if(!v.trim())return; var sp=refSplit(v); mr.placeholder=sp.length>=2?"비워 두면 "+sp.length+"구절을 따로따로 담아요":ph0; var d=refDetect(v); if(!d)return;
       if(!mr.value.trim()||mr.value.trim()===autoRef){mr.value=d.ref; autoRef=d.ref}
       var lines=v.split(/\r?\n/), rest=lines.slice(d.hi+1).join("\n").replace(/^\s*\n+/,""); if(rest.trim()&&rest!==v){var pos=mt.selectionStart-(v.length-rest.length); mt.value=rest; try{if(pos>=0)mt.setSelectionRange(pos,pos)}catch(e){} mt.dispatchEvent(new Event("input",{bubbles:true}))}
     }
@@ -9790,6 +9806,9 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     e.preventDefault();
     var ref=$("mRef").value.trim(), text=$("mText").value.trim();
     if(!text){$("mText").focus();setStatus("말씀을 적어 주세요.");return}
+    var sp=ref?[]:refSplit(text);   // 여러 구절을 한꺼번에 붙였고 구절 칸이 비었으면 구절마다 카드 하나씩 (붙인 차례대로 위에서 아래로)
+    if(sp.length>=2){var okN=0; sp.slice().reverse().forEach(function(x){var q=parseRef(x.ref); if(addNote({ref:x.ref,text:x.text,book:q.book,chapter:q.chapter,verse:q.verse}))okN++});
+      if(okN){toast("📖 "+okN+"구절을 따로따로 담았어요"); $("mRef").value=""; $("mText").value=""; $("mRef").placeholder="요한복음 1:5"; closeSheet()} return}
     var p=parseRef(ref);
     if(p.book>=0&&p.chapter>0&&!p.verse){   // 장 전체: 절마다 한 줄로 정리하고, 장 읽기 본문으로도 저장
       var vs=parseChapterPaste(text);
