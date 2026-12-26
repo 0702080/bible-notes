@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261225-phrase1">
+<meta name="app-build" content="b20261226-icadds">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6468,6 +6468,15 @@ body .prd .prdedb .prdedok{font-weight:700}
 .icthe{margin-bottom:18px;padding-bottom:14px;border-bottom:1px dashed color-mix(in srgb,var(--ic0) 40%,transparent)}
 .icthed{margin:0 0 6px;font-size:12.5px;font-weight:700;color:color-mix(in srgb,var(--ic0) 60%,#fff);opacity:.85}
 .icthadd{display:block;margin:2px auto 16px;height:34px;padding:0 18px;border-radius:17px;border:1px solid color-mix(in srgb,var(--ic0) 55%,#3A3944);background:color-mix(in srgb,var(--ic0) 18%,#1B1A21);color:color-mix(in srgb,var(--ic0) 55%,#fff);font-size:13.5px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 rgba(0,0,0,.45),0 5px 9px rgba(0,0,0,.35)}
+/* ＋ 추가 기도 (2026-12-26) */
+.icadds{margin-top:14px}
+.icadde{margin:0 0 14px;padding-top:12px;border-top:1px dashed color-mix(in srgb,var(--ic0,#8AB4D8) 40%,transparent)}
+.icaddh{margin:0 0 6px;font-size:12.5px;font-weight:700;color:color-mix(in srgb,var(--ic0,#8AB4D8) 60%,#fff);opacity:.85}
+.icaddv{margin:0;font-size:15.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:break-word;color:var(--ink);-webkit-user-select:text;user-select:text}
+.icaddt{box-sizing:border-box;width:100%;min-height:76px;padding:8px 10px;border:1px solid #4A4953;border-radius:10px;background:#18171C;color:var(--ink);font-family:inherit;font-size:15px;line-height:1.55;resize:none}
+.icaddt:focus{outline:none;border-color:color-mix(in srgb,var(--ic0,#8AB4D8) 70%,#4A4953)}
+.icaddb{display:block;margin:4px auto 2px;height:34px;padding:0 18px;border-radius:17px;border:1px solid color-mix(in srgb,var(--ic0,#8AB4D8) 55%,#3A3944);background:color-mix(in srgb,var(--ic0,#8AB4D8) 16%,#1B1A21);color:color-mix(in srgb,var(--ic0,#8AB4D8) 55%,#fff);font-family:inherit;font-size:13.5px;font-weight:600;white-space:nowrap}
+.icaddb:active{transform:translateY(1px)}
 .icthadd:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
 
 /* ✏️ 체크표 고른 날 바로잡기 줄 (2026-12-10 사용자 요청) */
@@ -8265,7 +8274,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var rank=function(x){return x.ans||x.no?3:x.hold?2:pk[x.id]?0:1};
     o.items.slice().sort(function(a,b){return rank(a)-rank(b)||(b.u||b.at||0)-(a.u||a.at||0)}).forEach(function(x){
       if(out.length>=max)return;
-      var parts=[x.name,x.memo,x.th,x.an].concat((x.ths||[]).map(function(e){return e.t}));
+      var parts=[x.name,x.memo,x.th,x.an].concat((x.ths||[]).map(function(e){return e.t}),(x.adds||[]).map(function(e){return e.t}));
       for(var i=0;i<parts.length;i++){var t=String(parts[i]||""); if(t.trim()&&has(t)){out.push({id:x.id,name:x.name,text:t,kind:x.ans?"응답된 기도제목":x.no?"응답 안 된 기도제목":x.hold?"보류한 기도제목":pk[x.id]?"오늘의 기도":"지난 기도",ans:!!x.ans}); return}}
     });
     try{p1Data().items.slice().sort(function(a,b){return (b.u||b.at)-(a.u||a.at)}).forEach(function(x){
@@ -16968,7 +16977,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     o.per=Math.max(1,Math.min(10,+o.per||3));
     o.chk=icChkClean(o.chk);   // 📅 말씀기도 체크표 {기도 id: {날짜:[횟수, 고친 시각]}} (2026-12-19)
     o.items=o.items.filter(function(x){return x&&x.id&&String(x.name||"").trim()}).map(function(x){return {id:String(x.id),name:String(x.name).trim().slice(0,100),memo:(function(m){m=prayMig(m);return m.trim()?(x.tk?m.replace(/\r/g,"").trim():icHead(m).trim()):""})(x.memo).slice(0,8000),tk:x.tk?1:0,nid:String(x.nid||""),at:+x.at||Date.now(),u:+x.u||+x.at||0,
-      log:Array.isArray(x.log)?x.log.filter(function(d,i,a){return /^\d{4}-\d{2}-\d{2}$/.test(d)&&a.indexOf(d)===i}).sort().slice(-400):[],ans:+x.ans||0,no:+x.no||0,hold:+x.hold||0,an:String(x.an||"").slice(0,1000),th:String(x.th||"").slice(0,4000),ord:(x.ord==null||!isFinite(+x.ord))?null:+x.ord,fix:x.fix?1:0,pn:String(x.pn||"").slice(0,20),cnt:icCntClean(x.cnt),ths:Array.isArray(x.ths)?x.ths.filter(function(e){return e&&e.id}).slice(-200).map(function(e){return {id:String(e.id),t:String(e.t||"").slice(0,4000),at:+e.at||Date.now()}}):[],rest:x.rest?1:0,pinDay:/^\d{4}-\d{2}-\d{2}$/.test(x.pinDay||"")?x.pinDay:undefined,skipDay:/^\d{4}-\d{2}-\d{2}$/.test(x.skipDay||"")?x.skipDay:undefined}});
+      log:Array.isArray(x.log)?x.log.filter(function(d,i,a){return /^\d{4}-\d{2}-\d{2}$/.test(d)&&a.indexOf(d)===i}).sort().slice(-400):[],ans:+x.ans||0,no:+x.no||0,hold:+x.hold||0,an:String(x.an||"").slice(0,1000),th:String(x.th||"").slice(0,4000),ord:(x.ord==null||!isFinite(+x.ord))?null:+x.ord,fix:x.fix?1:0,pn:String(x.pn||"").slice(0,20),cnt:icCntClean(x.cnt),ths:Array.isArray(x.ths)?x.ths.filter(function(e){return e&&e.id}).slice(-200).map(function(e){return {id:String(e.id),t:String(e.t||"").slice(0,4000),at:+e.at||Date.now()}}):[],adds:Array.isArray(x.adds)?x.adds.filter(function(e){return e&&e.id}).slice(-200).map(function(e){return {id:String(e.id),t:String(e.t||"").slice(0,4000),at:+e.at||Date.now()}}):[],rest:x.rest?1:0,pinDay:/^\d{4}-\d{2}-\d{2}$/.test(x.pinDay||"")?x.pinDay:undefined,skipDay:/^\d{4}-\d{2}-\d{2}$/.test(x.skipDay||"")?x.skipDay:undefined}});
     return o;
   }
   function icSave(o){try{localStorage.setItem(IC_KEY,JSON.stringify(o))}catch(e){toast("저장 공간이 부족해요")} if(typeof sbMark==="function")sbMark("__icp")}
@@ -17106,6 +17115,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       icv.querySelector(".icclose").addEventListener("click",closeIntercede);
       icv.querySelector(".icswap").addEventListener("click",function(){closeIntercede(); openPrayRead()});   // 🙏 기도 ↔ 📜 기도 읽기 (2026-12-04 사용자 요청)
       icv.addEventListener("click",icClick);
+      icAddsWire();   // ＋ 추가 기도 (2026-12-26)
       // 고치는 칸 밖을 누르면 저장 단추를 안 눌러도 저장하고 닫음 (2026-10-25 사용자 요청)
       icv.addEventListener("click",function(e){
         var f=icv.querySelector(".icform"); if(!f||f.contains(e.target))return;
@@ -17159,7 +17169,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       var sw=null, icThxTap={id:"",t:0};
       icv.addEventListener("pointerdown",function(e){
         sw=null; if(e.pointerType==="mouse"&&e.button!==0)return;
-        var c=e.target.closest(".icp"); if(!c||e.target.closest(".icgrip,.icform,input,select,textarea.icfm,.ictopbtns,.icchk"))return;
+        var c=e.target.closest(".icp"); if(!c||e.target.closest(".icgrip,.icform,input,select,textarea.icfm,.ictopbtns,.icchk,textarea.icaddt"))return;
         sw={c:c,x:e.clientX,y:e.clientY,id:e.pointerId};
       });
       // 왼쪽으로 밀면 뒷면(감사 기도), 오른쪽으로 밀면 지우기 — 카드가 손가락을 따라가고 분홍 테두리가 뜨면 손 떼기 (2026-11-13 사용자 요청)
@@ -17213,7 +17223,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         if(e.target.closest(".ictrashh")){e.stopPropagation(); icTrashOpen=!icTrashOpen; icDraw(); return}
         var rsb=e.target.closest(".ictres"); if(rsb){e.stopPropagation(); icRestore(rsb.dataset.id); return}
         if(e.target.closest(".icundob")){e.stopPropagation(); var ub=icv.querySelector(".icundo"); if(ub&&ub.dataset.id)icRestore(ub.dataset.id); return}
-        if(e.target.closest("button:not(.icfold),input,textarea,select,.icform,.icgrip,.icthx"))return;   // 제목(접기 단추)도 한 번=접기·펼치기, 두 번=고치기 — 제목만 적은 기도도 두 번 눌러 고침 (2026-11-18 사용자 요청)
+        if(e.target.closest("button:not(.icfold),input,textarea,select,.icform,.icgrip,.icthx,.icadds"))return;   // 제목(접기 단추)도 한 번=접기·펼치기, 두 번=고치기 — 제목만 적은 기도도 두 번 눌러 고침 (2026-11-18 사용자 요청)
         if(Date.now()-icSwAt<450)return;   // 옆으로 민 손길은 펼치기·고치기로 세지 않음
         var c=e.target.closest(".icp"); if(!c)return; var id=c.dataset.id;
         if(icTap.id===id&&icTap.timer){clearTimeout(icTap.timer); icTap={id:"",timer:0};
@@ -17496,6 +17506,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     d.querySelector(".icname").textContent=icPnTx(x,x.name);
     d.querySelector(".icmeta").textContent=x.ans?"🙌 응답 "+dlabel(dkey(x.ans)):x.no?"🕊 응답 안 됨 "+dlabel(dkey(x.no)):x.hold?"⏸ 보류 "+dlabel(dkey(x.hold)):(x.log.length?x.log.length+(x.fix?"일 기도":"번 기도")+(last?" · 마지막 "+dlabel(last):""):"아직 기도 전");
     var mm=d.querySelector(".icmemo"); if(x.memo.trim()){mm.textContent=icMemoOf(x); icTypoMark(mm,x)} else mm.remove();
+    if(op)icAddsBox(x,d,mm);   // ＋ 추가 기도: 원래 기도문 아래에 날짜와 함께 쌓임 (2026-12-26 사용자 요청)
     var vn=x.nid&&notes.get(x.nid); if(vn){var v=d.querySelector(".icverse"); v.hidden=false; v.innerHTML='<b></b><span></span>'; v.querySelector("b").textContent="📖 "+vn.ref; v.querySelector("span").textContent=String(vn.text||"").replace(/\s+/g," ").slice(0,140)}
     var bt=d.querySelector(".icbtns");
     if(op)d.insertBefore(icChkBox(x,today),bt);   // 📅 펼친 카드만 만듦 — 130개 모두 만들어 펼치기가 느리던 것 (2026-12-12) 평생 기도 체크표 (2026-12-10 사용자 요청)
@@ -17567,6 +17578,39 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(icThx[x.id])d.classList.add("thx");
     return d;
   }
+  /* ＋ 추가 기도 (2026-12-26 사용자 요청: 적어 둔 기도에 기도를 더 덧붙이기) — x.adds [{id,t,at}], 원래 기도문은 그대로.
+     펼친 카드의 기도문 아래에 오래된 것부터 날짜와 함께, 맨 아래 '＋ 추가 기도' 단추. 적는 대로 저장, 두 번 누르면 고치기, 비우면 빠짐 */
+  var icAddEd={}, icAddT=0, icAddTap={k:"",t:0};
+  function icAddDay(at){var a=new Date(at); return (a.getFullYear()!==new Date().getFullYear()?a.getFullYear()+". ":"")+dlabel(dkey(at))}
+  function icAddsBox(x,d,mm){
+    var w=document.createElement("div"); w.className="icadds";
+    (x.adds||[]).forEach(function(e){var it=document.createElement("div"); it.className="icadde"; var hd=document.createElement("div"); hd.className="icaddh"; hd.textContent="＋ 추가 기도 · "+icAddDay(e.at); it.appendChild(hd);
+      if(!e.t.trim()||icAddEd[e.id]){var ta=document.createElement("textarea"); ta.className="icaddt"; ta.dataset.k=e.id; ta.maxLength=4000; ta.rows=3; ta.placeholder="덧붙일 기도를 적어 보세요"; ta.value=e.t; it.appendChild(ta)}
+      else{var p=document.createElement("p"); p.className="icaddv"; p.dataset.k=e.id; p.textContent=icPnTx(x,e.t); p.title="두 번 누르면 고치기"; it.appendChild(p)}
+      w.appendChild(it)});
+    var ab=document.createElement("button"); ab.type="button"; ab.className="icaddb"; ab.textContent="＋ 추가 기도"; w.appendChild(ab);
+    var bt=d.querySelector(".icbtns"), ref=mm&&mm.parentNode===d?mm.nextSibling:null;
+    if(ref)d.insertBefore(w,ref); else if(bt&&bt.parentNode===d&&!bt.classList.contains("ictopbtns"))d.insertBefore(w,bt); else d.appendChild(w);
+  }
+  function icAddSave(ta,now){
+    var c=ta.closest(".icp"); if(!c)return; var o=icData(), x=o.items.find(function(y){return y.id===c.dataset.id}); if(!x)return;
+    var k=ta.dataset.k, i=x.adds.findIndex(function(e){return e.id===k}); if(i<0)return; var v=ta.value.replace(/\s+$/,"");
+    if(!v.trim()){if(now){x.adds.splice(i,1); delete icAddEd[k]; icTouch(x); icSave(o)} return}
+    if(x.adds[i].t===v)return; x.adds[i].t=v; icTouch(x); icSave(o); if(now)toast("추가 기도를 저장했어요");
+  }
+  function icAddsWire(){
+    icv.addEventListener("input",function(e){var ta=e.target; if(!ta.classList||!ta.classList.contains("icaddt"))return; grow(ta); clearTimeout(icAddT); icAddT=setTimeout(function(){icAddSave(ta)},500)});
+    icv.addEventListener("focusout",function(e){var ta=e.target; if(!ta.classList||!ta.classList.contains("icaddt"))return; clearTimeout(icAddT); icAddSave(ta,true); if(ta.value.trim())delete icAddEd[ta.dataset.k];
+      setTimeout(function(){if(!icv.hidden&&!(document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains("icaddt")))icDraw()},0)});
+    icv.addEventListener("click",function(e){
+      var ab=e.target.closest(".icaddb"); if(ab){var c=ab.closest(".icp"), o=icData(), x=o.items.find(function(y){return y.id===c.dataset.id}); if(!x)return;
+        var nk="a"+Date.now().toString(36)+Math.random().toString(36).slice(2,5); x.adds.push({id:nk,t:"",at:Date.now()}); icAddEd[nk]=1; icTouch(x); icSave(o); icDraw();
+        var na=icv.querySelector('textarea.icaddt[data-k="'+nk+'"]'); if(na){grow(na); try{na.focus({preventScroll:true})}catch(err){} var bd=icv.querySelector(".icbody"), r=na.getBoundingClientRect(), br=bd&&bd.getBoundingClientRect(); if(bd&&r.bottom>br.bottom-40)bd.scrollTop+=r.bottom-br.bottom+120} return}
+      var pv=e.target.closest(".icaddv"); if(!pv)return; var k=pv.dataset.k, now=Date.now();
+      if(icAddTap.k===k&&now-icAddTap.t<350){icAddTap={k:"",t:0}; icAddEd[k]=1; icDraw(); var ta=icv.querySelector('textarea.icaddt[data-k="'+k+'"]'); if(ta){grow(ta); try{ta.focus({preventScroll:true}); ta.setSelectionRange(ta.value.length,ta.value.length)}catch(err){}}}
+      else icAddTap={k:k,t:now};
+    });
+  }
   function icFTense(f){var t=f.querySelector(".icfm"), b=f.querySelector(".icftense"); if(!t||!b)return; var c=icIsC(t.value); b.hidden=!icHasTop(t.value); b.classList.toggle("on",c); b.textContent=c?"✨ 고백":"🕯 구함"; b.title=c?"믿음의 고백 — 누르면 구하는 기도로":"구하는 기도 — 누르면 믿음의 고백으로"}
   function icForm(x){
     var f=document.createElement("div"); f.className="icform"+(x?" icinline":""); f.dataset.id=x?x.id:"";
@@ -17630,12 +17674,14 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     // 적는 중에 클라우드 맞춤 등으로 다시 그려도 적던 글이 사라지지 않게 칸 내용을 옮겨 둠 (2026-11-01)
     var kf=icv.querySelector(".icform"), keep=null;
     if(kf){keep={id:kf.dataset.id,v:{},foc:""}; [".icfn",".icfm",".icfv",".icfa"].forEach(function(s){var el=kf.querySelector(s); if(el){keep.v[s]=el.value; if(document.activeElement===el){keep.foc=s; try{keep.ss=el.selectionStart;keep.se=el.selectionEnd}catch(e){}}}}); keep.st=icv.querySelector(".icbody").scrollTop}
+    var ka=document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains("icaddt")?document.activeElement:null, kak=ka?{k:ka.dataset.k,v:ka.value,s:ka.selectionStart,e:ka.selectionEnd,st:icv.querySelector(".icbody").scrollTop}:null;   // ＋ 추가 기도 적는 중이면 다시 그려도 이어서
     var kt=document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains("ictht")?document.activeElement:null, ktk=null;
     if(kt){var kc=kt.closest(".icp"); ktk={id:kc&&kc.dataset.id,k:kt.dataset.k||"",v:kt.value,s:kt.selectionStart,e:kt.selectionEnd,st:icv.querySelector(".icbody").scrollTop}}
     icDrawInner();
     icv.querySelectorAll(".icbody>.icform").forEach(function(f){var k=0, e=f.previousElementSibling; while(e){if(e.tagName==="ARTICLE")k++; e=e.previousElementSibling} f.style.setProperty("--ic0",["var(--sky)","var(--green)","var(--violet)","var(--gold)","var(--pink)","var(--orange)"][k%6])});   // 고치는 칸도 그 카드 색 (2026-12-10)
     icv.querySelectorAll(".icp.thx textarea.ictht").forEach(grow);
     if(ktk){var nc=icv.querySelector('.icp[data-id="'+ktk.id+'"] textarea.ictht'+(ktk.k?'[data-k="'+ktk.k+'"]':':not(.icthm)')); if(nc){nc.value=ktk.v; grow(nc); icv.querySelector(".icbody").scrollTop=ktk.st; try{nc.focus({preventScroll:true}); nc.setSelectionRange(ktk.s,ktk.e)}catch(e){}}}
+    if(kak){var na=icv.querySelector('textarea.icaddt[data-k="'+kak.k+'"]'); if(na){na.value=kak.v; grow(na); icv.querySelector(".icbody").scrollTop=kak.st; try{na.focus({preventScroll:true}); na.setSelectionRange(kak.s,kak.e)}catch(e){}}}
     var inl=icv.querySelector(".icinline .icfm"); if(inl)grow(inl);
     var nf=keep&&icv.querySelector(".icform");
     if(nf&&nf.dataset.id===keep.id){Object.keys(keep.v).forEach(function(s){var el=nf.querySelector(s); if(el)el.value=keep.v[s]}); var ntf=nf.querySelector(".ntfind"); if(ntf&&ntf._sync)ntf._sync(); icv.querySelector(".icbody").scrollTop=keep.st;
@@ -17668,7 +17714,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(icFindOn&&icQ){   // 🔍 찾는 중: 오늘·지난·응답된·응답 안 된 기도 모두에서 (2026-12-12 사용자 요청)
       lzOn=false;
       var ws=icQ.toLowerCase().split(/\s+/).filter(Boolean);
-      var hits=o.items.filter(function(x){var t=[x.name,x.memo,x.th,x.an].concat((x.ths||[]).map(function(e){return e.t})).join("\n").toLowerCase(); return ws.every(function(w){return t.indexOf(w)>=0})}).sort(icOrd);
+      var hits=o.items.filter(function(x){var t=[x.name,x.memo,x.th,x.an].concat((x.ths||[]).map(function(e){return e.t}),(x.adds||[]).map(function(e){return e.t})).join("\n").toLowerCase(); return ws.every(function(w){return t.indexOf(w)>=0})}).sort(icOrd);
       var fh=document.createElement("div"); fh.className="ichead"; fh.innerHTML='<b>찾은 기도 '+hits.length+'</b>'+fbtn; body.appendChild(fh);
       if(!hits.length){var ne=document.createElement("p"); ne.className="icempty"; ne.textContent="'"+icQ+"'이(가) 들어간 기도가 없어요."; body.appendChild(ne)}
       var pk=icPick(o,today).map(function(x){return x.id});
@@ -17814,7 +17860,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(b.classList.contains("icans")&&x){if(x.ans){x.ans=0}else{x.ans=Date.now(); x.no=0; x.hold=0; toast("🙌 응답된 기도로 옮겼어요")} icTouch(x); icSave(o); icDraw(); return}
     if(b.classList.contains("icpnb")&&x){pnDlg({ref:icPnTx(x,x.name),text:"○○",pname:x.pn},function(v){var o2=icData(), y=o2.items.find(function(z){return z.id===x.id}); if(!y)return; y.pn=v; icTouch(y); icSave(o2); if(!icSwapCards([x.id]))icDraw()}); return}
     if(b.classList.contains("icread")&&x){icReader(x); return}
-    if(b.classList.contains("iccopy")&&x){var _m=icMemoOf(x), _t=(icPnTx(x,x.name)+(String(_m||"").trim()?"\n\n"+String(_m).replace(/\r/g,"").trim():""));
+    if(b.classList.contains("iccopy")&&x){var _m=icMemoOf(x), _t=(icPnTx(x,x.name)+(String(_m||"").trim()?"\n\n"+String(_m).replace(/\r/g,"").trim():""))+(x.adds||[]).filter(function(e){return e.t.trim()}).map(function(e){return "\n\n＋ 추가 기도 ("+icAddDay(e.at)+")\n"+icPnTx(x,e.t.trim())}).join("");
       var _ok=function(){b.classList.add("cpok"); setTimeout(function(){b.classList.remove("cpok")},1200)};
       var _fb=function(){var ta=document.createElement("textarea"); ta.value=_t; ta.setAttribute("readonly",""); ta.style.cssText="position:fixed;top:-1000px;opacity:0"; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy")}catch(e){} ta.remove(); _ok()};
       if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(_t).then(_ok,_fb); else _fb(); return}
