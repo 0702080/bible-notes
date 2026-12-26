@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261226-icsec">
+<meta name="app-build" content="b20261226-iczip">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -16539,27 +16539,55 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     try{if(cs&&!/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor))bg=cs.backgroundColor}catch(e){}
     try{if(cs)bd=cs.borderTopColor}catch(e){}
     try{if(typeof domCol==="function"){bg=domCol(bg); bd=domCol(bd); mcol=domCol(mcol); ncol=domCol(ncol)}}catch(e){}
-    var avail=PH-mar*2-pad*2-22, pages=[], i=0, first=true;   // 아래 22px = 쪽 번호 자리
-    while(first||i<ml.length){
-      var used=first?tl.length*tlh+16:0, cap=Math.max(1,Math.floor((avail-used)/lh)), end=Math.min(ml.length,i+cap);
-      if(end<ml.length){for(var k=end;k>i+Math.floor(cap*.85);k--){if(!ml[k-1]){end=k;break}}}
-      pages.push({first:first,from:i,to:end}); i=end; first=false;
-      while(i<ml.length&&!ml[i])i++;   // 쪽 맨 위 빈 줄은 건너뜀
+    var avail=PH-mar*2-pad*2-22, base=String(icPnTx(x,x.name)||"기도제목").slice(0,30).replace(/[\\/:*?"<>|\s]+/g,"_"), files=[];
+    // 한 칸(처음 기도 또는 추가 기도 하나)을 쪽으로 나눠 그림 — sub는 제목 아래 날짜 줄 (2026-12-26)
+    function mk(ml,sub,subCol,fname){
+      var pages=[], i=0, first=true, sh=sub?22:0;
+      while(first||i<ml.length){
+        var used=first?tl.length*tlh+sh+16:0, cap=Math.max(1,Math.floor((avail-used)/lh)), end=Math.min(ml.length,i+cap);
+        if(end<ml.length){for(var k=end;k>i+Math.floor(cap*.85);k--){if(!ml[k-1]){end=k;break}}}
+        pages.push({first:first,from:i,to:end}); i=end; first=false;
+        while(i<ml.length&&!ml[i])i++;   // 쪽 맨 위 빈 줄은 건너뜀
+      }
+      pages.forEach(function(pg,pi){
+        var c=document.createElement("canvas"); c.width=W*sc; c.height=PH*sc; var g=c.getContext("2d"); g.scale(sc,sc);
+        g.fillStyle="#15131A"; g.fillRect(0,0,W,PH);
+        var rr=function(){g.beginPath(); if(g.roundRect)g.roundRect(mar,mar,W-mar*2,PH-mar*2,18); else g.rect(mar,mar,W-mar*2,PH-mar*2)};
+        g.fillStyle=bg; rr(); g.fill(); g.strokeStyle=bd; g.lineWidth=1.5; rr(); g.stroke();
+        g.textBaseline="middle"; var y=mar+pad;
+        if(pg.first){g.fillStyle=ncol; g.font=fnt("700",18); tl.forEach(function(t,j){g.fillText(t,mar+pad,y+j*tlh+tlh/2)}); y+=tl.length*tlh;
+          if(sub){g.fillStyle=subCol; g.font=fnt("700",13.5); g.fillText(sub,mar+pad,y+sh/2+2); y+=sh} y+=16}
+        g.fillStyle=mcol; g.font=fnt("400",fs);
+        for(var j=pg.from;j<pg.to;j++){if(ml[j])g.fillText(ml[j],mar+pad,y+lh/2); y+=lh}
+        if(pages.length>1){g.globalAlpha=.55; g.font=fnt("400",12); g.textAlign="right"; g.fillText((pi+1)+" / "+pages.length,W-mar-pad,PH-mar-pad/2-4); g.textAlign="left"; g.globalAlpha=1}
+        files.push(srmPngFile(c,fname+(pages.length>1?"_"+(pi+1):"")+".png"));
+      });
     }
-    var base=String(icPnTx(x,x.name)||"기도제목").slice(0,30).replace(/[\\/:*?"<>|\s]+/g,"_"), files=[];
-    pages.forEach(function(pg,pi){
-      var c=document.createElement("canvas"); c.width=W*sc; c.height=PH*sc; var g=c.getContext("2d"); g.scale(sc,sc);
-      g.fillStyle="#15131A"; g.fillRect(0,0,W,PH);
-      var rr=function(){g.beginPath(); if(g.roundRect)g.roundRect(mar,mar,W-mar*2,PH-mar*2,18); else g.rect(mar,mar,W-mar*2,PH-mar*2)};
-      g.fillStyle=bg; rr(); g.fill(); g.strokeStyle=bd; g.lineWidth=1.5; rr(); g.stroke();
-      g.textBaseline="middle"; var y=mar+pad;
-      if(pg.first){g.fillStyle=ncol; g.font=fnt("700",18); tl.forEach(function(t,j){g.fillText(t,mar+pad,y+j*tlh+tlh/2)}); y+=tl.length*tlh+16}
-      g.fillStyle=mcol; g.font=fnt("400",fs);
-      for(var j=pg.from;j<pg.to;j++){if(ml[j])g.fillText(ml[j],mar+pad,y+lh/2); y+=lh}
-      if(pages.length>1){g.globalAlpha=.55; g.font=fnt("400",12); g.textAlign="right"; g.fillText((pi+1)+" / "+pages.length,W-mar-pad,PH-mar-pad/2-4); g.textAlign="left"; g.globalAlpha=1}
-      files.push(srmPngFile(c,base+(pages.length>1?"_"+(pi+1):"")+".png"));
-    });
-    srmShotsDownload(files);
+    var adds=(x.adds||[]).map(function(e,i){return [e,i]}).filter(function(ei){return ei[0].t.trim()});
+    if(!adds.length){mk(ml,"","",base); srmShotsDownload(files); return}
+    // ＋ 추가 기도가 있으면 칸마다 한 장씩(긴 칸은 여러 장) 만들어 압축 파일 하나로 (2026-12-26 사용자 요청) — 파일 이름은 날짜 차례대로 정렬되게 번호를 붙임
+    var AC=["#7FB8E6","#A78BDA","#6FBF95","#D8B26A","#E08FB0","#5FC9C0"], md=function(at){var d=new Date(at); return (d.getMonth()<9?"0":"")+(d.getMonth()+1)+(d.getDate()<10?"0":"")+d.getDate()}, n2=function(k){return (k<10?"0":"")+k}, no=1;
+    if(String(icMemoOf(x)||"").trim())mk(ml,"처음 기도 · "+icAddDay(x.at),"#C9CED9",base+"_"+n2(no++)+"_처음기도_"+md(x.at));
+    adds.forEach(function(ei){var e=ei[0]; mk(wrap(icPnTx(x,e.t),"400",fs),"＋ 추가 기도 · "+icAddDay(e.at),AC[ei[1]%AC.length],base+"_"+n2(no++)+"_추가기도_"+md(e.at))});
+    zipDownload(files,base+"_기도.zip").then(function(){toast("📦 "+files.length+"장을 압축 파일 하나로 내려받았어요 (갤러리 › Download)")},function(){srmShotsDownload(files)});
+  }
+  /* 📦 압축 파일(zip) 만들기 — 따로 받을 것 없이 저장만(압축 안 함), 한글 파일 이름(UTF-8) (2026-12-26) */
+  var ZIP_CRC=null;
+  function zipCrc(u){if(!ZIP_CRC){ZIP_CRC=new Uint32Array(256); for(var n=0;n<256;n++){var c=n; for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1; ZIP_CRC[n]=c>>>0}} var r=0xFFFFFFFF; for(var i=0;i<u.length;i++)r=ZIP_CRC[(r^u[i])&255]^(r>>>8); return (r^0xFFFFFFFF)>>>0}
+  function zipBlob(items){   // items: [{name, data:Uint8Array}]
+    var enc=new TextEncoder(), parts=[], cen=[], off=0, d=new Date(), dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(), tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+    items.forEach(function(it){var nm=enc.encode(it.name), u=it.data, crc=zipCrc(u), h=new DataView(new ArrayBuffer(30));
+      h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(8,0,true); h.setUint16(10,tm,true); h.setUint16(12,dt,true); h.setUint32(14,crc,true); h.setUint32(18,u.length,true); h.setUint32(22,u.length,true); h.setUint16(26,nm.length,true); h.setUint16(28,0,true);
+      parts.push(h.buffer,nm,u);
+      var c=new DataView(new ArrayBuffer(46)); c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true); c.setUint16(10,0,true); c.setUint16(12,tm,true); c.setUint16(14,dt,true); c.setUint32(16,crc,true); c.setUint32(20,u.length,true); c.setUint32(24,u.length,true); c.setUint16(28,nm.length,true); c.setUint16(30,0,true); c.setUint16(32,0,true); c.setUint16(34,0,true); c.setUint16(36,0,true); c.setUint32(38,0,true); c.setUint32(42,off,true);
+      cen.push(c.buffer,nm); off+=30+nm.length+u.length});
+    var csz=cen.reduce(function(a,b){return a+(b.byteLength!=null?b.byteLength:b.length)},0), e=new DataView(new ArrayBuffer(22));
+    e.setUint32(0,0x06054b50,true); e.setUint16(8,items.length,true); e.setUint16(10,items.length,true); e.setUint32(12,csz,true); e.setUint32(16,off,true);
+    return new Blob(parts.concat(cen,[e.buffer]),{type:"application/zip"});
+  }
+  function zipDownload(files,name){
+    return Promise.all(files.map(function(f){return f.arrayBuffer().then(function(b){return {name:f.name,data:new Uint8Array(b)}})})).then(function(items){
+      var a=document.createElement("a"); a.href=URL.createObjectURL(zipBlob(items)); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href); a.remove()},4000)});
   }
   function srmPngFile(c,name){
     var d=c.toDataURL("image/png"), bin=atob(d.slice(d.indexOf(",")+1)), u=new Uint8Array(bin.length);
