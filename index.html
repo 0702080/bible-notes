@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261226-refsplit">
+<meta name="app-build" content="b20261226-refwrap">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -7129,7 +7129,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(refSplit(text).length>=2)return null;   // 여러 구절을 한꺼번에 붙인 글은 그대로 둠 (추가할 때 구절마다 나눠 담음)
     var lines=String(text||"").split(/\r?\n/), hi=-1, bk=-1, ch=0, hv=0, hz=0;
     for(var i=0;i<lines.length;i++){
-      var L=lines[i].trim().replace(/^[\(\[【〔<]+|[\)\]】〕>]+$/g,"").trim(); if(!L)continue;
+      var L=lines[i].trim().replace(/^[\(\[【〔<《]+|[\)\]】〕>》]+$/g,"").trim(); if(!L)continue;
       var m=L.match(/^([가-힣]+(?:\s*[일이삼]서|\s*[전후]서|\s*[상하])?)\s*(\d+)\s*(?:(?:장|편)\s*(?:(\d+)\s*(?:[~\-–]\s*(\d+))?\s*절)?|:\s*(\d+)(?:\s*[~\-–]\s*(\d+))?)?/);
       if(m){var b=bookIndex(m[1].replace(/\s+/g,"")); if(b>=0){bk=b; ch=+m[2]; hi=i; hv=+(m[3]||m[5]||0); hz=+(m[4]||m[6]||0)}}
       break;
@@ -7140,16 +7140,31 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     return {ref:BOOKS[bk]+" "+ch+":"+a+(z>a?"-"+z:""), hi:hi};
   }
   // 📋 '요한일서 3장 17절 / 본문 / 빈 줄 / 요한일서 3장 18절 / 본문…'처럼 여러 구절을 한꺼번에 붙인 글 → [{ref,text}] (머리 줄이 두 개 넘을 때만) (2026-12-26 사용자 요청)
+  // 《》 말씀 본문 안의 장절 줄('요한일서 3장 17절', '요한복음 13장 34~35절', '요 3:16')을 《요한일서 3장 17절》처럼 감쌈 — 이미 《》면 그대로 (2026-12-26 사용자 요청)
+  function refWrap(text){
+    var t=String(text||""); if(t.indexOf("\n")<0&&t.length>40)return t;
+    return t.split("\n").map(function(l){
+      var L=l.trim(); if(!L||L.length>40||/^《.*》$/.test(L))return l;
+      var c=L.replace(/^[\(\[【〔<《]+|[\)\]】〕>》]+$/g,"").trim();
+      var m=c.match(/^([가-힣]+(?:\s*[일이삼]서|\s*[전후]서|\s*[상하])?)\s*(\d+)\s*(?:(?:장|편)\s*(?:(\d+)\s*(?:[~\-–]\s*(\d+))?\s*절)?|:\s*(\d+)(?:\s*[~\-–]\s*(\d+))?)\s*$/);
+      if(!m||bookIndex(m[1].replace(/\s+/g,""))<0)return l;
+      return "《"+c+"》";
+    }).join("\n");
+  }
+  var refWrapRan=false;
+  function refWrapAll(){   // 이미 담긴 카드도 한 번씩 맞춤 (앱을 열 때마다 한 번, 바뀐 카드만 저장)
+    var k=0; notes.forEach(function(n){var nt=refWrap(n.text); if(nt!==n.text){n.text=nt; scheduleSave(n.id,0); k++}}); if(k)render();
+  }
   function refSplit(text){
     var lines=String(text||"").split(/\r?\n/), heads=[];
     lines.forEach(function(l,i){
-      var L=l.trim().replace(/^[\(\[【〔<]+|[\)\]】〕>]+$/g,"").trim(); if(!L||L.length>40)return;
+      var L=l.trim().replace(/^[\(\[【〔<《]+|[\)\]】〕>》]+$/g,"").trim(); if(!L||L.length>40)return;
       var m=L.match(/^([가-힣]+(?:\s*[일이삼]서|\s*[전후]서|\s*[상하])?)\s*(\d+)\s*(?:(?:장|편)\s*(?:(\d+)\s*(?:[~\-–]\s*(\d+))?\s*절)?|:\s*(\d+)(?:\s*[~\-–]\s*(\d+))?)\s*(?:[\/(].*)?$/);
       if(!m)return; var b=bookIndex(m[1].replace(/\s+/g,"")); if(b<0)return;
       var v=+(m[3]||m[5]||0), z=+(m[4]||m[6]||0);
       heads.push({i:i,ref:BOOKS[b]+" "+(+m[2])+(v?":"+v+(z>v?"-"+z:""):"")});
     });
-    if(heads.length<2)return [];
+    if(heads.length<2)return [];   // (refWrap도 이 머리 줄 찾기를 씀)
     return heads.map(function(h,k){var to=k+1<heads.length?heads[k+1].i:lines.length; return {ref:h.ref,text:lines.slice(h.i+1,to).join("\n").trim()}}).filter(function(x){return x.text});
   }
   document.addEventListener("focusin",function(e){var t=e.target; if(!t||!t.classList||!t.classList.contains("etext"))return; var eb=t.closest(".editbox"), er=eb&&eb.querySelector(".eref"); if(!er||er.value.trim())return; try{if(refDetect(etText(t)))setTimeout(function(){t.dispatchEvent(new Event("input",{bubbles:true}))},0)}catch(x){}});   // 이미 붙여 넣어 둔 카드도 고치기 칸을 열면 채움
@@ -9598,6 +9613,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   }
   function render(){
     if(drag||actDrag)return;
+    if(!refWrapRan&&backend&&notes.size){refWrapRan=true; setTimeout(refWrapAll,2500)}   // 《》 장절 줄 (2026-12-26)
     parseQuery();
     if(findOpenId&&(!openIds.has(findOpenId)||String(filterText||"").trim())){findOpenId=null; document.body.classList.remove("findhide")}
     clampSched();
@@ -9636,7 +9652,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   function addNote(item){
     if(!backend){setStatus("노트를 불러온 뒤에 추가할 수 있어요.");return null}
     var minOrder=Infinity; notes.forEach(function(x){if(x.order!=null&&x.order<minOrder)minOrder=x.order});
-    var n=cleanNote({id:uid(),ref:item.ref,text:item.text,book:item.book,chapter:item.chapter,verse:item.verse,meds:[{id:mid(),text:"",at:Date.now()}],qs:[],order:isFinite(minOrder)?minOrder-1000:null,col:addToCol||"",topics:item.topics||[],tw:item.tw||{},createdAt:Date.now()});
+    var n=cleanNote({id:uid(),ref:item.ref,text:refWrap(item.text),book:item.book,chapter:item.chapter,verse:item.verse,meds:[{id:mid(),text:"",at:Date.now()}],qs:[],order:isFinite(minOrder)?minOrder-1000:null,col:addToCol||"",topics:item.topics||[],tw:item.tw||{},createdAt:Date.now()});
     notes.set(n.id,n); openIds.add(n.id); if(!addToCol&&!addToBefore&&!addToAfter)kbFreshSet(n.id,true); render();
     scheduleSave(n.id,0); lastAdded=n.id;
     if($("addSheet").hidden){var el=cards.get(n.id); if(el)el.scrollIntoView({block:"nearest",behavior:"smooth"})}
