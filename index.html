@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261227-sayclr1">
+<meta name="app-build" content="b20261227-ansfront1">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -17632,6 +17632,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(!x.ans&&noB){var noT=document.createElement("span"); noT.className="icnot"; noT.textContent="응답 안 됨"+(x.no?" ✓":""); noB.appendChild(noT); noB.classList.add("icnopill"); bt.insertBefore(noB,bt.querySelector("button"))}
     // 👤 OO가 있는 기도문만: 이름 넣기 알약을 줄 맨 앞에 (2026-12-23 사용자 요청)
     if(icPnHas(x)){var pnB=BI("icpnb"+(x.pn?" on":""),"",x.pn?"'"+x.pn+"' 이름으로 기도 중 — 누르면 바꾸기":"OO 자리에 이름 넣기"); pnB.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.6-6 7.5-6s6.7 2 7.5 6"/></svg><span class="icnot"></span>'; pnB.querySelector(".icnot").textContent=x.pn||"이름 넣기"; pnB.classList.add("icnopill"); bt.insertBefore(pnB,bt.querySelector("button"))}
+    // 🙌 응답 표시 단추를 아이콘 줄 맨 앞으로 (2026-12-27 사용자 요청: 줄 끝에 있어 찾기 어려움)
+    bt.insertBefore(ansB,bt.querySelector("button"));
     if(icPh[x.id])icPhotoOn(d,x.id);;
     // 뒷면: 응답 감사 기도 — 적은 게 있으면 읽는 글, 없으면 바로 적는 칸 (2026-11-06 사용자 요청)
     var bk=document.createElement("div"); bk.className="icthx";
@@ -28816,13 +28818,15 @@ var p=0; new MutationObserver(function(){if(p)return; p=1; requestAnimationFrame
 </script>
 <script>
 /* ↔ 기도 카드 아이콘 줄: 단추를 꾹(0.4초) 눌러 좌우로 끌면 자리 옮김, 차례는 이 기기에 기억 (2026-12-11 사용자 요청) */
-(function(){var KEY="bible-ic-btnord",KS=["icno","icshot","icread","iccopy","icphoto","icpray","icfix","icmv","ictense","icsrm","ichold","icans"];
+(function(){var KEY="bible-ic-btnord",KS=["icans","icno","icshot","icread","iccopy","icphoto","icpray","icfix","icmv","ictense","icsrm","ichold"];
   try{if(!localStorage.getItem("bible-ic-nofirst")){var o0=JSON.parse(localStorage.getItem(KEY)||"[]"); if(Array.isArray(o0)&&o0.length)localStorage.setItem(KEY,JSON.stringify(["icno"].concat(o0.filter(function(k){return k!=="icno"})))); localStorage.setItem("bible-ic-nofirst","1")}}catch(e){}   // 예전에 정한 차례에서도 '응답 안 됨'을 한 번 맨 앞으로 (2026-12-18)
+  try{if(!localStorage.getItem("bible-ic-ansfirst")){var o1=JSON.parse(localStorage.getItem(KEY)||"[]"); if(Array.isArray(o1)&&o1.length)localStorage.setItem(KEY,JSON.stringify(["icans"].concat(o1.filter(function(k){return k!=="icans"})))); localStorage.setItem("bible-ic-ansfirst","1")}}catch(e){}   // 예전에 정한 차례에서도 🙌 응답 표시를 한 번 맨 앞으로 (2026-12-27)
   function kOf(b){for(var i=0;i<KS.length;i++)if(b.classList&&b.classList.contains(KS[i]))return KS[i]; return ""}
   function ord(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}}
-  function apply(row){var o=ord(); if(!o.length)return; var bs=[].slice.call(row.children).filter(function(b){return kOf(b)}); if(bs.length<2)return;
+  function ansFront(row,o){if(o[0]!=="icans")return; var a=row.querySelector(".icans"), f=row.querySelector("button"); if(a&&f&&a!==f)row.insertBefore(a,f)}   // 🙌가 차례 맨 앞이면 ＋·이름 알약보다도 앞에 (2026-12-27)
+  function apply(row){var o=ord(); if(!o.length)return; var bs=[].slice.call(row.children).filter(function(b){return kOf(b)}); if(bs.length<2)return ansFront(row,o);
     var want=bs.slice().sort(function(a,b){var ia=o.indexOf(kOf(a)),ib=o.indexOf(kOf(b)); if(ia<0)ia=99+KS.indexOf(kOf(a)); if(ib<0)ib=99+KS.indexOf(kOf(b)); return ia-ib});
-    if(want.every(function(b,i){return b===bs[i]}))return; var anc=bs[bs.length-1].nextSibling; want.forEach(function(b){row.insertBefore(b,anc)})}
+    if(want.every(function(b,i){return b===bs[i]}))return ansFront(row,o); var anc=bs[bs.length-1].nextSibling; want.forEach(function(b){row.insertBefore(b,anc)}); ansFront(row,o)}
   function save(row){var cur=[].slice.call(row.children).map(kOf).filter(Boolean), o=ord().filter(function(k){return cur.indexOf(k)<0});
     // 이 카드에 없는 단추는 예전 자리 근처에 남김
     localStorage.setItem(KEY,JSON.stringify(cur.concat(o)))}
