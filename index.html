@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261227-icrow1">
+<meta name="app-build" content="b20261227-thxdiary1">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -15811,6 +15811,16 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var same=Object.keys(nx).every(function(k){return nx[k]===x[k]}); if(same)return;
     Object.keys(nx).forEach(function(k){x[k]=nx[k]}); x.u=Date.now(); srmSave(o);
   }
+  // 📔 메모를 영성일기에 복사 (2026-12-27 사용자 요청): 원래 메모는 그대로, 일기에는 따로 고칠 수 있는 새 글. 날짜=메모 날짜, 제목=제목, 오늘 말씀=본문 칸
+  function srmToDiary(id){
+    var x=srmData().items.find(function(y){return y.id===id}); if(!x)return;
+    var t=hlStrip(String(x.body||"")).replace(/\r/g,"").replace(/\s+$/,"").replace(/^\n+/,"").slice(0,20000), tp=x.title.trim();
+    if(!t.trim()){toast("복사할 메모 내용이 없어요");return}
+    var o=sayData(); if(o.items.some(function(y){return y.dy&&y.t===t&&String(y.topic||"")===tp})){toast("이미 영성일기에 있어요 📔");return}   // 똑같은 글이 두 번 들어가지 않게
+    var now=Date.now(), nid="s"+now.toString(36);
+    o.items.unshift({id:nid,t:t,who:x.ref.trim(),topic:tp,note:"",hv:0,at:now,gr:1,dy:1,dd:new Date(x.d+"T12:00:00").getTime()||now}); saveSay(o);
+    if(sayData().items.some(function(y){return y.id===nid}))toast("영성일기에 복사했어요 📔");   // 저장 공간이 모자라면 saveSay가 알림
+  }
   function srmClick(e){
     var cb=e.target.closest(".srmcatb"); if(cb){e.stopPropagation(); srmCat=srmCatK(cb.dataset.c); try{localStorage.setItem("bible-srm-cat",srmCat)}catch(err){} srmQ=""; srmDraw(); return}
     if(e.target.closest(".srmfbtn")){e.stopPropagation(); srmFindToggle(); return}
@@ -15837,6 +15847,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var yc=e.target.closest(".srmytc"); if(yc){e.stopPropagation(); srmYtOpen(yc.dataset.u); return}
     if(e.target.closest(".srmcgrip"))return;
     var cpr=e.target.closest(".srmcpray"); if(cpr){e.stopPropagation(); if(Date.now()-srmCardDragAt<400)return; srmEdit=cpr.dataset.id; srmRead=true; srmResp=true; srmRespEd=false; srmDraw(); var bx1=srm.querySelector(".srmbox"); if(bx1)bx1.scrollTop=0; srmSlide("l"); return}
+    var cdy=e.target.closest(".srmcdiary"); if(cdy){e.stopPropagation(); if(Date.now()-srmCardDragAt<400)return; srmToDiary(cdy.dataset.id); return}
     if(e.target.closest(".srmtrashh")){e.stopPropagation(); srmTrashOpen=!srmTrashOpen; srmDrawList(); return}
     var trs=e.target.closest(".srmtres"); if(trs){e.stopPropagation(); srmRestore(trs.dataset.id); return}
     if(e.target.closest(".srmundob")){e.stopPropagation(); var ub=srm.querySelector(".srmundo"); if(ub&&ub.dataset.id)srmRestore(ub.dataset.id); return}
@@ -16913,6 +16924,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       // 📖 열기 동그라미 — 🙏 왼쪽, 누르면 그 메모를 바로 엶(카드 누르기와 같음) (2026-12-11 사용자 요청)
       var oq=document.createElement("span"); oq.className="srmcopen"; oq.setAttribute("role","button"); oq.dataset.id=x.id; oq.title="열기"; oq.setAttribute("aria-label","열기");
       oq.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5c2.6-.9 5.6-.7 9 1.2 3.4-1.9 6.4-2.1 9-1.2v13c-2.6-.9-5.6-.7-9 1.2-3.4-1.9-6.4-2.1-9-1.2z"/><path d="M12 6.7v13"/></svg>'; c.appendChild(oq);
+      // 📔 고마운 사람들 메모를 영성일기에 복사 — 📖 왼쪽 (2026-12-27 사용자 요청)
+      if(srmCatOf(x)==="t"){c.classList.add("srmhasdy"); var dq=document.createElement("span"); dq.className="srmcdiary"; dq.setAttribute("role","button"); dq.dataset.id=x.id; dq.title="영성일기에 복사"; dq.setAttribute("aria-label",dq.title); dq.textContent="📔"; c.appendChild(dq)}
       if(x.ref){var r=document.createElement("span"); r.className="srmref"; r.textContent="📖 "+x.ref; c.appendChild(r)}
       if(x.body.trim()){var p=document.createElement("span"); p.className="srmprev"; var pt=hlStrip(x.body).trim();
         if(q){var fi=-1; srmWords().forEach(function(w){var m=matchAll(pt,w,true); if(m.length&&(fi<0||m[0][0]<fi))fi=m[0][0]}); if(fi>24){var st=pt.lastIndexOf("\n",fi); st=st>=fi-40?st+1:fi-20; pt="…"+pt.slice(st)}}   // 찾은 낱말이 뒤에 있으면 그 근처부터 보이게
@@ -28527,6 +28540,10 @@ body .icv .icform.icfbelow>.icfbtn>span:last-child{display:flex;gap:6px}
 .srmlist>.srmcard{padding-right:88px!important}
 .srmcopen{position:absolute;right:51px;top:50%;transform:translateY(-50%);width:26px;height:26px;display:grid;place-items:center;border:1px solid #4A4953;border-radius:50%;background:#2A2933 linear-gradient(180deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.05) 45%,rgba(0,0,0,.08) 55%,rgba(0,0,0,.26) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 2px 0 rgba(0,0,0,.45),0 4px 7px rgba(0,0,0,.35);color:var(--gold);cursor:pointer}
 .srmcopen svg{width:14px;height:14px}
+/* 📔 고마운 사람들 카드: 영성일기에 복사 (2026-12-27 사용자 요청) */
+.srmcdiary{position:absolute;right:87px;top:50%;transform:translateY(-50%);width:26px;height:26px;display:grid;place-items:center;border:1px solid #4A4953;border-radius:50%;background:#2A2933 linear-gradient(180deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.05) 45%,rgba(0,0,0,.08) 55%,rgba(0,0,0,.26) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 2px 0 rgba(0,0,0,.45),0 4px 7px rgba(0,0,0,.35);font-size:11px;cursor:pointer}
+.srmcdiary:active{transform:translateY(calc(-50% + 2px));box-shadow:inset 0 2px 4px rgba(0,0,0,.4)}
+.srmlist>.srmcard.srmhasdy{padding-right:124px!important}
 .srmcopen:active{transform:translateY(calc(-50% + 2px));box-shadow:inset 0 2px 4px rgba(0,0,0,.4)}
 
 /* ⇆ 창 바꾸기 손잡이·판 (2026-12-11 사용자 요청) */
