@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261227-thanks1">
+<meta name="app-build" content="b20261227-thanks2">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -16947,7 +16947,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       var eb=document.createElement("button"); eb.type="button"; eb.className="srmapedit"; eb.textContent="✏️ 고치기"; apl.appendChild(eb); w.appendChild(apl);
       var T=0, lt=0;
       function show(){var cur=(srmData().items.find(function(y){return y.id===x.id})||x).apply||""; [].slice.call(w.querySelectorAll(".srmrapb,.srmapta,.srmapgrip")).forEach(function(e){e.remove()}); eb.hidden=false;
-        var apb=document.createElement("div"); apb.className="rapply srmrapb"+(cur.trim()?"":" rempty"); apb.textContent=cur.trim()||"＋ 나의 적용을 적어 보세요"; w.appendChild(apb)}
+        var apb=document.createElement("div"); apb.className="rapply srmrapb"+(cur.trim()?"":" rempty"); apb.textContent=cur.trim()||(srmCatOf(x)==="t"?"＋ 보답할 일을 적어 보세요":"＋ 나의 적용을 적어 보세요"); w.appendChild(apb)}
       function save(val){var o=srmData(), y=o.items.find(function(z){return z.id===x.id}); if(!y||y.apply===val)return; y.apply=val; y.u=Date.now(); srmSave(o)}
       function edit(){var cur=(srmData().items.find(function(y){return y.id===x.id})||x).apply||""; var old=w.querySelector(".srmrapb"); if(old)old.remove(); eb.hidden=true;
         var t=document.createElement("textarea"); t.className="srmapta"; t.value=cur; t.placeholder="이번 주에 이렇게 살아 보겠습니다"; t.setAttribute("aria-label","나의 적용"); w.appendChild(t);
