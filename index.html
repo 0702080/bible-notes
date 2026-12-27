@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261226-sgx2">
+<meta name="app-build" content="b20261227-sayclr1">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -5715,6 +5715,8 @@ body .icv .icform .iccancel:active,body .icv .icform .icdel:active,body .icv .ic
 /* 한 마디·짧은 말씀·은혜·장면 고치는 칸 아래 🗑·취소·저장도 입체 (2026-11-19 사용자 요청) */
 body .saycancel{background:#2A2933 linear-gradient(180deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.05) 45%,rgba(0,0,0,.08) 55%,rgba(0,0,0,.26) 100%)!important;border:1px solid #45434F!important;color:#C9C3D6;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -2px 0 rgba(0,0,0,.28),0 3px 0 rgba(0,0,0,.42),0 4px 8px rgba(0,0,0,.36)!important;transition:transform .08s,box-shadow .08s}
 body .saydelx{background:color-mix(in srgb,var(--pink) 16%,#2A2026) linear-gradient(180deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.05) 45%,rgba(0,0,0,.08) 55%,rgba(0,0,0,.26) 100%)!important;border:1px solid color-mix(in srgb,var(--pink) 50%,#3A2A30)!important}
+body .sayclr{padding:0 12px!important;font-size:17px!important;color:var(--sky)!important;background:color-mix(in srgb,var(--sky) 14%,#20262E) linear-gradient(180deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.05) 45%,rgba(0,0,0,.08) 55%,rgba(0,0,0,.26) 100%)!important;border:1px solid color-mix(in srgb,var(--sky) 45%,#2A3038)!important}   /* ⌫ 내용 지우기 (2026-12-27) */
+body .sayclr.on{color:var(--gold)!important;background:color-mix(in srgb,var(--gold) 18%,#2A2618) linear-gradient(180deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.05) 45%,rgba(0,0,0,.08) 55%,rgba(0,0,0,.26) 100%)!important;border-color:color-mix(in srgb,var(--gold) 50%,#3A3220)!important}
 body .saydelx.sure{background:color-mix(in srgb,var(--pink) 34%,#2A2026) linear-gradient(180deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.05) 45%,rgba(0,0,0,.08) 55%,rgba(0,0,0,.26) 100%)!important}
 body .saysave{background:var(--gold) linear-gradient(180deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.05) 45%,rgba(0,0,0,.08) 55%,rgba(0,0,0,.26) 100%)!important;border:1px solid color-mix(in srgb,var(--gold) 75%,#000)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -2px 0 rgba(0,0,0,.28),0 3px 0 rgba(0,0,0,.42),0 4px 8px rgba(0,0,0,.36)!important;transition:transform .08s,box-shadow .08s}   /* 입체 모양은 취소와 똑같이, 색만 금빛 (2026-11-19 사용자 요청) */
 body .saycancel:active,body .saysave:active,body .saycancel.prs,body .saysave.prs{transform:translateY(3px);box-shadow:inset 0 2px 4px rgba(0,0,0,.4)!important}
@@ -20651,6 +20653,26 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       var sv=document.createElement("button"); sv.type="button"; sv.className="saysave"; sv.dataset.act="save"; sv.textContent="저장";
       var cn=document.createElement("button"); cn.type="button"; cn.className="saycancel"; cn.dataset.act="cancel"; cn.textContent="취소";
       if(sayEdit!=="new"){var dx=document.createElement("button"); dx.type="button"; dx.className="saycancel saydelx"; dx.dataset.act="del"; dx.dataset.id=sayEdit; dx.textContent="🗑"; dx.title="이 한 마디 지우기"; dx.setAttribute("aria-label","지우기"); row2.appendChild(dx); row2.classList.add("hasdel")}
+      // ⌫ 내용 한꺼번에 지우기 (2026-12-27 사용자 요청): 글·말한 분·주제·붙일 말씀을 한 번에 비움 — 카드는 그대로(🗑은 카드 지우기). 저장 전에는 ↩로 되돌리거나 취소로 원래대로
+      (function(){
+        var cb=document.createElement("button"); cb.type="button"; cb.className="saycancel sayclr"; cb.textContent="⌫"; cb.title="내용 모두 지우기"; cb.setAttribute("aria-label","내용 모두 지우기");
+        var snap=null, quiet=false;
+        function vals(){var g=function(c){var e=form.querySelector(c);return e?e.value:""}; return {t:ta.value,who:g(".saywho"),topic:g(".saytopic"),note:g(".saynote")}}
+        function put(v){quiet=true;
+          ta.value=v.t; if(form._lnReset)form._lnReset(v.t);
+          [[".saywho",v.who],[".saytopic",v.topic]].forEach(function(p){var e=form.querySelector(p[0]); if(e)e.value=p[1]});
+          var se=form.querySelector(".saynote"); if(se&&se.value!==v.note){se.value=v.note; se.dispatchEvent(new Event("change",{bubbles:true}))} var nf=form.querySelector(".ntfind"); if(nf&&nf._sync)nf._sync();
+          ta.dispatchEvent(new Event("input",{bubbles:true})); quiet=false}
+        function lab(){cb.textContent=snap?"↩":"⌫"; cb.title=snap?"지운 내용 되돌리기":"내용 모두 지우기"; cb.setAttribute("aria-label",cb.title); cb.classList.toggle("on",!!snap)}
+        cb.addEventListener("pointerdown",function(e){e.preventDefault()});   // 적던 칸에서 나가지 않게
+        cb.addEventListener("click",function(e){e.preventDefault(); e.stopPropagation();
+          if(snap){put(snap); snap=null; lab(); toast("지운 내용을 되돌렸어요"); return}
+          var v=vals(); if(!(v.t.trim()||v.who.trim()||v.topic.trim()||v.note)){toast("지울 내용이 없어요"); return}
+          snap=v; put({t:"",who:"",topic:"",note:""}); lab(); toast("내용을 모두 지웠어요 · ↩나 취소를 누르면 되돌아가요");
+          setTimeout(function(){var f1=form.querySelector("textarea.sayle")||ta; try{f1.focus({preventScroll:true})}catch(_){}},30)});
+        form.addEventListener("input",function(){if(!quiet&&snap){snap=null; lab()}});   // 새로 적기 시작하면 되돌리기는 끝
+        row2.insertBefore(cb,row2.querySelector(".saydelx")||null); row2.classList.add("hasdel");
+      })();
       row2.appendChild(cn); row2.appendChild(sv); form.appendChild(row2);
     }
     if(keep&&keep.focus){var nt=form.querySelector(".sayt"); if(nt){try{nt.focus({preventScroll:true}); nt.setSelectionRange(keep.ss,keep.se)}catch(e){}}}
@@ -20895,6 +20917,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     }
     function mk(v){var r=document.createElement("textarea"); r.className="sayle"; r.rows=1; r.value=v; r.setAttribute("aria-label","한 줄"); return r}
     String(ta.value).split("\n").forEach(function(l){box.appendChild(mk(l))});
+    form._lnReset=function(v){box.innerHTML=""; String(v).split("\n").forEach(function(l){box.appendChild(mk(l))}); BASE=null; requestAnimationFrame(hang)};   // ⌫ 내용 지우기·↩ 되돌리기에서 줄 칸을 새로 (2026-12-27)
     requestAnimationFrame(hang); setTimeout(hang,120);
     function at(r,pos){try{r.focus({preventScroll:false}); r.setSelectionRange(pos,pos)}catch(e){}}
     box.addEventListener("input",function(e){
@@ -21281,12 +21304,12 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   /* 💾 한 마디·짧은 말씀·은혜·장면 고치기의 저장·취소: 키보드가 올라와 있어도 한 번 누르면 바로 저장하고 목록으로 —
      예전엔 누르는 순간 글 칸에서 나가며 키보드가 내려가고 칸이 다시 그려져 누름이 빗나갔음 (2026-12-04 사용자 요청) */
   (function(){var tb=null,tx=0,ty=0;
-    function btnOf(e){var t=e.target; return t&&t.closest?t.closest(".saysheet .sayform .saysave,.saysheet .sayform .saycancel"):null}
+    function btnOf(e){var t=e.target; return t&&t.closest?t.closest(".saysheet .sayform .saysave,.saysheet .sayform .saycancel:not(.sayclr)"):null}
     document.addEventListener("mousedown",function(e){if(btnOf(e))e.preventDefault()},true);
     document.addEventListener("touchstart",function(e){var b=btnOf(e); tb=b; if(!b)return; var p=e.touches[0]; tx=p.clientX; ty=p.clientY; e.preventDefault(); b.classList.add("prs")},{capture:true,passive:false});
     document.addEventListener("touchend",function(e){var b=tb; tb=null; if(!b)return; b.classList.remove("prs"); var p=e.changedTouches[0]; if(Math.abs(p.clientX-tx)>14||Math.abs(p.clientY-ty)>14)return; e.preventDefault();
       try{if(navigator.vibrate)navigator.vibrate(12)}catch(err){}
-      var ae=document.activeElement; var sv=b.classList.contains("saysave"); if(ae&&ae.blur&&ae!==document.body)ae.blur(); if(!b.isConnected)b=document.querySelector(".saysheet .sayform "+(sv?".saysave":".saycancel")); if(b)b.click()},{capture:true,passive:false});
+      var ae=document.activeElement; var sv=b.classList.contains("saysave"); if(ae&&ae.blur&&ae!==document.body)ae.blur(); if(!b.isConnected)b=document.querySelector(".saysheet .sayform "+(sv?".saysave":b.classList.contains("saydelx")?".saydelx":".saycancel:not(.saycpy):not(.saydelx):not(.sayclr)")); if(b)b.click()},{capture:true,passive:false});
   })();
   function sayClick(e){
     var fb=e.target.closest&&e.target.closest('[data-act="front"]'); if(fb){var fc=fb.closest(".saycard"); if(fc){delete sayBack[fc.dataset.id]; sayUseEd=""; drawSay()} return}
@@ -28243,10 +28266,10 @@ body .icv .qbarbtns .prswap.icswap svg{width:17px;height:17px;filter:none}
     return b}
   function hookSay(gp,ta){   /* 📖 짧은 말씀·한 마디 고치기: 🗑은 줄 왼쪽, 취소·저장은 📋 왼쪽 (2026-12-04 사용자 요청) */
     var f=ta.closest(".sayform"); if(!f||gp.querySelector(".icpx"))return;
-    var ok=f.querySelector(".saysave"), can=f.querySelector(".saycancel:not(.saycpy):not(.saydelx)"), del=f.querySelector(".saydelx"); if(!ok||!can)return;
+    var ok=f.querySelector(".saysave"), can=f.querySelector(".saycancel:not(.saycpy):not(.saydelx):not(.sayclr)"), del=f.querySelector(".saydelx"); if(!ok||!can)return;
     gp.classList.add("icbtnbar","saybtnbar"); if(!del)gp.classList.add("icnodel");
     if(del){var L=document.createElement("span"); L.className="icpxl"; var d=mk("icpxdel saypxdel",del); d._say=".saydelx"; L.appendChild(d); gp.appendChild(L)}
-    var R=document.createElement("span"); R.className="icpxr"; var c=mk("icpxcan",can), o=mk("icpxok saypxok",ok); c._say=".saycancel:not(.saycpy):not(.saydelx)"; o._say=".saysave"; R.appendChild(c); R.appendChild(o); gp.appendChild(R);
+    var R=document.createElement("span"); R.className="icpxr"; var c=mk("icpxcan",can), o=mk("icpxok saypxok",ok); c._say=".saycancel:not(.saycpy):not(.saydelx):not(.sayclr)"; o._say=".saysave"; R.appendChild(c); R.appendChild(o); gp.appendChild(R);
     f.classList.add("saybarbtn"); gp._icf=f; gp._cls="saybarbtn";
     if(window.__cpyPlace)setTimeout(window.__cpyPlace,0);
   }
@@ -28270,7 +28293,7 @@ body .icv .qbarbtns .prswap.icswap svg{width:17px;height:17px;filter:none}
 </script>
 <style>
 .icform.icbarbtn>.icfbtn{display:none!important}
-.sayform.saybarbtn .saysave,.sayform.saybarbtn .saycancel:not(.saycpy),.sayform.saybarbtn .saydelx{display:none!important}
+.sayform.saybarbtn .saysave,.sayform.saybarbtn .saycancel:not(.saycpy):not(.sayclr),.sayform.saybarbtn .saydelx{display:none!important}
 .tagripbar.saybtnbar .saypxdel{min-width:30px;padding:0 9px!important;background:color-mix(in srgb,var(--pink) 18%,#2A2026) linear-gradient(180deg,rgba(255,255,255,.2),rgba(0,0,0,.26))!important;border:1px solid color-mix(in srgb,var(--pink) 45%,#3A2A32)!important;color:var(--pink)!important}
 .tagripbar.saybtnbar .saypxdel.sure{background:color-mix(in srgb,var(--pink) 70%,#2A2026)!important;color:#2A0F1A!important}
 .tagripbar.saybtnbar .saypxok{background:var(--gold) linear-gradient(180deg,rgba(255,255,255,.28),rgba(0,0,0,.2))!important;border:1px solid color-mix(in srgb,var(--gold) 70%,#000)!important;color:#2A1E08!important}
