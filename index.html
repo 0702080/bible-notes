@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20261227-thanks2">
+<meta name="app-build" content="b20261227-thanks3">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -3432,6 +3432,8 @@ textarea.tagrip{resize:none!important;border-bottom-left-radius:0!important;bord
 .srmcats .srmcatb[aria-pressed="true"]{background:#3A3446 linear-gradient(180deg,rgba(255,255,255,.2),rgba(0,0,0,.2));color:var(--gold);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 0 rgba(0,0,0,.45)}
 .srmbform>.srmrow:first-child,.srmbform>.srmytrow{display:none}   /* 성경 본문: 날짜·설교자·유튜브 칸 숨김 */
 .srmbv>.srmrow:first-child{display:none}
+/* 💛 고마운 사람들 고치기는 단순하게: 말씀·카드 잇기·유튜브·녹음 줄·여러 줄·선택·색 줄 숨김 (2026-12-27 사용자 요청) */
+.srmform.srmtform>.srmrefrow,.srmform.srmtform>.srmytrow,.srmform.srmtform>.srmrecrow,.srmform.srmtform>.srmhl:not(.srmhlfloat),.srmform.srmtform .hlmb,.srmform.srmtform .srmonebtn{display:none!important}
 .srmq{flex:1;min-width:0;height:40px;padding:0 14px;border:1px solid #2A2930;border-radius:20px;background:var(--sheet);color:var(--ink);font:inherit;font-size:14px}
 .srmq:focus{outline:none;border-color:var(--sky)}
 .srmlist{display:flex;flex-direction:column;gap:10px}
@@ -16000,7 +16002,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       var fsum=document.createElement("button"); fsum.type="button"; fsum.className="srmfsum"; fsum.setAttribute("aria-label","위 칸 펼치기"); f.insertBefore(fsum,f.firstChild);
       fsum.innerHTML='<b></b><span></span><i aria-hidden="true"></i>'; fsum.querySelector("b").textContent=x.title||srmL(x).t; fsum.querySelector("span").textContent=[x.who,x.d].filter(Boolean).join(" · ");
       f.querySelector(".srmdate").value=x.d; f.querySelector(".srmwho").value=x.who; f.querySelector(".srmtitle").value=x.title;
-      if(srmCatOf(x)==="t"){var tph=function(c,p,l){var e=f.querySelector(c); e.placeholder=p; e.setAttribute("aria-label",l||p)};
+      if(srmCatOf(x)==="t"){f.classList.add("srmtform"); f.querySelector(".srmrefin").parentNode.classList.add("srmrefrow"); var tph=function(c,p,l){var e=f.querySelector(c); e.placeholder=p; e.setAttribute("aria-label",l||p)};
         tph(".srmwho","이름 (예: 김집사님)","이름"); tph(".srmtitle","무엇이 고마웠나요?"); tph(".srmrefin","떠오르는 말씀 (선택)"); tph(".srmyt","▶ 유튜브 링크 붙여넣기 (선택)","유튜브 링크");
         foot.querySelector(".srmlab.ap").firstChild.nodeValue=srmL(x).ap; var tap=foot.querySelector(".srmapply"); tap.placeholder=srmL(x).apph; tap.setAttribute("aria-label",srmL(x).ap)}
       if(srmCatOf(x)==="b"){f.classList.add("srmbform"); f.querySelector(".srmtitle").placeholder="장 이름 (예: 요한복음 1장)"; var lb=f.querySelector(".srmlab"); if(lb&&lb.firstChild&&lb.firstChild.nodeType===3)lb.firstChild.nodeValue="📖 본문 "; var hn=f.querySelector(".srmhint"); if(hn)hn.textContent="· 장 전체를 붙여넣으면 절마다 한 줄씩 나뉘어요"}
