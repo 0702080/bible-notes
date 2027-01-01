@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20270101-chmed">
+<meta name="app-build" content="b20270101-medall">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6752,6 +6752,12 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .bvfsz .bvdel.arm{background:linear-gradient(180deg,#B8507A,#8A3358);border-color:#E58AB0;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 3px 0 #4A1A30,0 5px 9px rgba(0,0,0,.4)}
 .bvfsz .bvdel span{font-size:12px}
 .bvfsz .bvdel{box-sizing:border-box;height:34px}
+/* ✍️ 이 장의 묵상 단추 (2027-01-01): ☑ 왼쪽 같은 34px 동그라미, 묵상이 있으면 금빛 + 오른쪽 위 개수 */
+.bvfsz .bvmlb{position:relative;box-sizing:border-box;width:34px;height:34px;min-width:34px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#C9B8FF}
+.bvfsz .bvmlb.has{color:#FFD54A;border-color:#8A7440}
+.bvfsz .bvmlb i{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#FFD54A;color:#1A1622;font-style:normal;font-size:10.5px;font-weight:800;line-height:16px;text-align:center}
+.bvfsz .bvmlb i:empty{display:none}
+.bview .bvcard .bvh{padding-right:124px}   /* 단추 셋(✍️·☑·🗑)과 제목이 안 겹치게 */
 .bvfsz .bvdel:not(.arm){width:34px;min-width:34px;padding:0;border-radius:50%}
 .bvfsz .bvdel.arm{border-radius:17px}
 .bvlist[hidden],.bvbody[hidden],.bvpaste[hidden]{display:none!important}
@@ -23484,18 +23490,20 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var cd=document.createElement("div"); cd.className="bvcard"; box.appendChild(cd);   // 🙏 기도 카드 같은 둥근 카드 (2026-12-17)
     var h=document.createElement("h2"); h.className="bvh"; h.textContent=bvName(k); cd.appendChild(h);
     /* 가-·가+는 윗줄에서 빼서 카드 제목 줄 오른쪽에 (2026-12-17 사용자 요청) */
-    var fz=document.createElement("div"); fz.className="bvfsz"; fz.innerHTML='<button type="button" class="bvmsb" aria-label="여러 절 고르기" title="여러 절 고르기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5l1.8 1.8L8.5 5M3.5 16l1.8 1.8 3.2-3.3M12.5 7H20.5M12.5 16.5H20.5"/></svg></button><button type="button" class="bvdel" aria-label="이 장 지우기"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12.5h8L17 7"/></svg></button>';
+    var fz=document.createElement("div"); fz.className="bvfsz"; fz.innerHTML='<button type="button" class="bvmlb" aria-label="이 장의 묵상" title="이 장의 묵상"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1-4L16 5l3 3L9 18z"/><path d="M14 7l3 3"/></svg><i></i></button><button type="button" class="bvmsb" aria-label="여러 절 고르기" title="여러 절 고르기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5l1.8 1.8L8.5 5M3.5 16l1.8 1.8 3.2-3.3M12.5 7H20.5M12.5 16.5H20.5"/></svg></button><button type="button" class="bvdel" aria-label="이 장 지우기"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12.5h8L17 7"/></svg></button>';
     /* 🗑 이 장 지우기: 한 번 누르면 분홍 '지울까요?'(3초), 또 누르면 지우고 성경 목록으로 (2026-12-17 사용자 요청) */
     (function(db){var tt=0;db.onclick=function(e){e.stopPropagation();
       if(!db.classList.contains("arm")){db.classList.add("arm");db.insertAdjacentHTML("beforeend",'<span>지울까요?</span>');clearTimeout(tt);tt=setTimeout(function(){db.classList.remove("arm");var sp=db.querySelector("span");if(sp)sp.remove()},3000);return}
       clearTimeout(tt);delMyChapter(k);toast(bvName(k)+"을 지웠어요");bvList()}})(fz.querySelector(".bvdel"));
     fz.querySelector(".bvmsb").onclick=function(e){e.stopPropagation();if(BV._ms)bvMsEnd();else bvMsStart()};
+    fz.querySelector(".bvmlb").onclick=function(e){e.stopPropagation(); if(BV._ms)bvMsEnd(); bvMedOpen(k,"0","")};   /* ✍️ 이 장의 묵상 모아 보기 — 장 묵상 + 한 절·여러 절 묵상, ＋는 장 묵상 (2027-01-01 사용자 요청: 해당 장에서 볼 수 있으면) */
     cd.appendChild(fz);
     var sb=document.createElement("div"); sb.className="bvsub"; sb.textContent=o.v.length+"절 · 개역개정"; cd.appendChild(sb);
     var hr=document.createElement("div"); hr.className="bvhr"; cd.appendChild(hr);
     var vsb=document.createElement("div"); vsb.className="bvvs"; cd.appendChild(vsb);   /* 📌 카드 머리(제목·단추)와 아래 테두리는 늘 보이고 말씀만 이 칸 안에서 굴러감 (2026-12-17 사용자 요청) */
-    var mds=bvMedIds();
-    o.v.forEach(function(x){var p=document.createElement("p"); p.className="bvv"; var n=document.createElement("span"); n.className="bvnum"; n.textContent=x.v; var t=document.createElement("span"); t.className="bvt"; t.textContent=String(x.t).replace(/^[^가-힣ㄱ-ㅎA-Za-z0-9"'“‘(\[「『〈《]+/,""); p.appendChild(n); p.appendChild(t); p.dataset.v=x.v; if(bvMk(k)[0]===String(x.v))p.classList.add("bvmint"); if(mds["bm-"+k+"-"+x.v])p.classList.add("bvhasm"); vsb.appendChild(p)});
+    var mds=bvMedCov(k);   // 노란 점: 한 절·여러 절 묵상이 있는 절 (2027-01-01)
+    o.v.forEach(function(x){var p=document.createElement("p"); p.className="bvv"; var n=document.createElement("span"); n.className="bvnum"; n.textContent=x.v; var t=document.createElement("span"); t.className="bvt"; t.textContent=String(x.t).replace(/^[^가-힣ㄱ-ㅎA-Za-z0-9"'“‘(\[「『〈《]+/,""); p.appendChild(n); p.appendChild(t); p.dataset.v=x.v; if(bvMk(k)[0]===String(x.v))p.classList.add("bvmint"); if(mds[+x.v])p.classList.add("bvhasm"); vsb.appendChild(p)});
+    (function(){var n=0; Object.keys(bvMedIds()).forEach(function(id){var m=BM_RE.exec(id); if(m&&m[1]===k)n++}); var mb=fz.querySelector(".bvmlb"); mb.classList.toggle("has",n>0); mb.querySelector("i").textContent=n?String(n):""})();
     /* 👆 절을 누르면 밝은 민트색, 다시 누르면 풂 — 장마다 이 기기에 기억 (2026-12-17 사용자 요청) */
     /* ✏️ 절을 꾹(0.55초) 누르면 그 장 고치기(구절 위치·번호·글)로, 커서는 그 절 줄 (2026-12-17 사용자 요청) */
     var lpT=0,lpX=0,lpY=0,lpEat=0;
@@ -24015,7 +24023,19 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   function bvMedIds(){var o={}; sayData().items.forEach(function(x){if(x&&x.bm&&String(x.t||"").trim())o[x.id]=1}); return o}
   function bvMedBase(){return "bm-"+bvmK+"-"+bmSpId(bvmV)}
   function bvMedId(){return bvmCur||bvMedBase()}
-  function bvMedAll(){var b=bvMedBase(); return sayData().items.filter(function(x){return x&&String(x.t||"").trim()&&(x.id===b||x.id.indexOf(b+"-x")===0)}).sort(function(a,c){return (+c.dd||+c.at||0)-(+a.dd||+a.at||0)})}
+  /* 👀 묵상 화면에는 그 절들과 겹치는 이 장의 묵상을 모두 (2027-01-01 사용자 요청: ✍️ 묵상을 누르면 새로 적는 칸만, 전에 적은 것이 안 보임)
+     절·절 묶음: 고른 절이 하나라도 들어 있는 한 절·여러 절 묵상 / 장 묵상("0"): 이 장의 장 묵상 + 모든 절 묵상. 고치기·지우기는 그 묵상 id 그대로, ＋는 지금 묶음(bvMedBase)으로 */
+  function bvMedKey(id){var m=BM_RE.exec(String(id||"")); return m?m[1]+"|"+m[2]:""}
+  function bvMedAll(){
+    var b=bvMedBase(), vs=bvmV==="0"?null:bmSpVs(bvmV);
+    return sayData().items.filter(function(x){if(!x||!String(x.t||"").trim())return false; if(x.id===b||x.id.indexOf(b+"-x")===0)return true;
+      var m=x.bm&&BM_RE.exec(x.id); if(!m||m[1]!==bvmK)return false; if(!vs)return true; if(m[2]==="0")return false;
+      return bmSpVs(m[2]).some(function(v){return vs.indexOf(v)>=0})}).sort(function(a,c){return (+c.dd||+c.at||0)-(+a.dd||+a.at||0)});
+  }
+  function bvMedCov(k){var o={}; Object.keys(bvMedIds()).forEach(function(id){var m=BM_RE.exec(id); if(m&&m[1]===k&&m[2]!=="0")bmSpVs(m[2]).forEach(function(v){o[v]=1})}); return o}   // 묵상이 있는 절(여러 절 묵상의 절까지) — 노란 점
+  function bvMedDots(){if(!BV||BV.hidden)return; var k=BV.dataset.key, cv=bvMedCov(k), n=0; Object.keys(bvMedIds()).forEach(function(id){var m=BM_RE.exec(id); if(m&&m[1]===k)n++});
+    BV.querySelectorAll(".bvbody .bvv").forEach(function(p){p.classList.toggle("bvhasm",!!cv[+p.dataset.v])});
+    var mb=BV.querySelector(".bvfsz .bvmlb"); if(mb){mb.classList.toggle("has",n>0); var c=mb.querySelector("i"); if(c)c.textContent=n?String(n):""}}
   function bvMedGet(){var id=bvMedId(); return sayData().items.filter(function(x){return x.id===id})[0]||null}
   function bvMedPut(t){
     t=String(t||"").replace(/\r/g,"").replace(/\s+$/,"").slice(0,20000); var o=sayData(), id=bvMedId(), x=o.items.filter(function(y){return y.id===id})[0], now=Date.now();
@@ -24034,7 +24054,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(!edit){
       all.forEach(function(x){
         var c=document.createElement("div"); c.className="bvmr"; c.dataset.id=x.id; var q=document.createElement("div"); q.className="sayq saylines sayplain"; q._hang=1; q._vgut=1; c.appendChild(q);
-        var d=new Date(+x.dd||+x.at), h=document.createElement("div"); h.className="bvmd"; h.textContent="✍️ 나의 묵상 · "+(d.getMonth()+1)+"월 "+d.getDate()+"일"; c.insertBefore(h,q); b.appendChild(c);
+        var d=new Date(+x.dd||+x.at), h=document.createElement("div"); h.className="bvmd"; h.textContent="✍️ 나의 묵상 · "+(d.getMonth()+1)+"월 "+d.getDate()+"일"+(bvMedKey(x.id)!==bvMedKey(bvMedBase())&&x.who?" · "+x.who:""); c.insertBefore(h,q); b.appendChild(c);   /* 다른 절·장 묵상이면 구절 이름도 */
         lineRowsSet(q,String(x.t).split("\n"),function(ln){var r=document.createElement("div"); r.className="sayln"; var t=document.createElement("span"); t.className="saylt"; hlFill(t,ln); r.appendChild(t); return r},".saylt")});
       return;
     }
@@ -24092,7 +24112,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       BVM.querySelector(".bvx").onclick=closeBvMed;
       BVM.querySelector(".bvmed-e").onclick=function(){bvMedEdit()};
       BVM.querySelector(".bvmed-n").onclick=function(){var b0=bvMedBase(), ex=sayData().items.some(function(y){return y.id===b0}); bvMedEdit(null,ex?b0+"-x"+Date.now().toString(36):b0); BVM.querySelector(".bvms").scrollTop=0};   /* ＋ 새로 쓰기 (2026-12-20 사용자 요청) */
-      BVM.querySelector(".bvmed-c").onclick=function(){var a=bvMedAll(); if(a.length)copyText((BVM.querySelector(".bvmq").dataset.t?BVM.querySelector(".bvmq").dataset.t+"\n— ":"")+a[0].who+"\n\n"+a.map(function(x){return hlStrip(x.t)}).join("\n\n"))};
+      BVM.querySelector(".bvmed-c").onclick=function(){var a=bvMedAll(); if(a.length)copyText((BVM.querySelector(".bvmq").dataset.t?BVM.querySelector(".bvmq").dataset.t+"\n— ":"")+a[0].who+"\n\n"+a.map(function(x){return (bvMedKey(x.id)!==bvMedKey(bvMedBase())&&x.who?"["+x.who+"]\n":"")+hlStrip(x.t)}).join("\n\n"))};
       document.addEventListener("keydown",function(e){if(e.key==="Escape"&&BVM&&!BVM.hidden){e.stopPropagation();closeBvMed()}},true);
       /* 👆👆 읽는 글을 두 번 누르면 그 줄 고치기 */
       var b=BVM.querySelector(".bvmb"), dt={t:0,x:0,y:0}, ts=null, ta0=0;
@@ -24115,7 +24135,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(!BVM||BVM.hidden)return; bvMedFlush(); var a=document.activeElement; if(a&&BVM.contains(a))a.blur();
     bvDoorEnd(); BVM.hidden=true; BVM.querySelector(".bvmb").textContent=""; sayMode=bvmMode0; bvmCur="";
     if(BV&&!BV.hidden&&bvmV==="0"){var lb=BV.querySelector('.bvlist .bvlch[data-k="'+bvmK+'"]'); if(lb){var hm=bvMedAll().length>0; lb.classList.toggle("bvlhm",hm); lb.setAttribute("aria-label",bvName(bvmK)+(hm?" · 장 묵상 있음":""))}}   // ✍️ 장 묵상 점 바로 맞춤
-    if(BV&&!BV.hidden){document.body.style.overflow="hidden"; if(BV.dataset.key===bvmK){var p=BV.querySelector('.bvbody .bvv[data-v="'+bvmV+'"]'); if(p)p.classList.toggle("bvhasm",bvMedAll().length>0)}} else document.body.style.overflow="";
+    if(BV&&!BV.hidden){document.body.style.overflow="hidden"; if(BV.dataset.key===bvmK)bvMedDots()} else document.body.style.overflow="";
     if(prd&&!prd.hidden){document.body.style.overflow="hidden"; var pb=prd.querySelector(".prdbody"), pt=pb.scrollTop; drawPrayRead(); pb.scrollTop=pt}   // 말씀기도 창에서 연 것이면 고친 글로
   }
   /* 달력·찾기에서 열기: 그 장을 펴고 그 절의 묵상 화면으로 */
