@@ -17775,7 +17775,26 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(!x){var fb0=f.querySelector(".icfbtn"), fm0=f.querySelector(".icfm"); if(fb0&&fm0){fm0.insertAdjacentElement("afterend",fb0); f.classList.add("icfbelow")}}   /* 새로 쓰기: 취소·올려드림을 기도문 칸 바로 아래 붙은 줄로 — 짧은 말씀 고치기처럼 (2026-12-05 사용자 요청) */
     var fv=f.querySelector(".icfv"); fv.hidden=true; fv.parentNode.insertBefore(noteFinder(fv,{inline:true,max:8,ph:"📖 붙들 말씀 찾기 (책·장절·낱말)"}),fv.nextSibling);   // 긴 목록 대신 찾아서 고르기 (2026-11-07 사용자 요청)
     icTtl(f.querySelector(".icfm"));
+    if(x)(function(){   // ⌫ 글만 비우기 (2027-01-01 사용자 요청): 카드는 그대로 두고 기도문 칸 글만 한꺼번에 비움 — 지우기(카드 지우기, 왼쪽 주황)와 달리 오른쪽 취소 옆 하늘색. 저장 전이라 ↩나 취소로 원래대로
+      var cn=f.querySelector(".icfbtn .iccancel"), fm=f.querySelector(".icfm"); if(!cn||!fm)return;
+      var cb=document.createElement("button"); cb.type="button"; cb.className="icclr"; cn.parentNode.insertBefore(cb,cn); icClrLab(f);
+      cb.addEventListener("pointerdown",function(e){e.preventDefault()});   // 적던 칸에서 나가지 않게
+      cb.addEventListener("click",function(e){e.preventDefault(); e.stopPropagation(); icClrTap(f)});
+      fm.addEventListener("input",function(){if(!icClrQuiet&&f._clrSnap){f._clrSnap=null; icClrLab(f)}});   // 새로 적기 시작하면 되돌리기는 끝 (취소는 그대로 됨)
+    })();
     return f;
+  }
+  var icClrQuiet=false;
+  function icClrLab(f){var on=!!f._clrSnap, t=on?"↩":"⌫", tl=on?"비운 글 되돌리기":"글만 모두 비우기 (카드는 그대로)";
+    f.querySelectorAll(".icclr,.icpxclr").forEach(function(b){b.textContent=t; b.title=tl; b.setAttribute("aria-label",tl); b.classList.toggle("on",on)})}
+  function icClrTap(f){
+    var fm=f.querySelector(".icfm"); if(!fm)return;
+    function put(v){icClrQuiet=true; fm.value=v; fm.dispatchEvent(new Event("input",{bubbles:true})); icClrQuiet=false; icFTense(f)}
+    if(f._clrSnap){var v0=f._clrSnap; f._clrSnap=null; put(v0); icClrLab(f); buzz(8); toast("비운 글을 되돌렸어요"); return}
+    var v=fm.value, pv=icParse(v); if(!pv.t&&!String(pv.b||"").trim()){toast("비울 글이 없어요"); return}
+    f._clrSnap=v; f._clred=1; put("\n\n"+(icIsC(v)?IC_HEADC:IC_HEAD)+"\n\n"); icClrLab(f); buzz(10);   // 새로 쓰기처럼 맨 위 고정 문구만 남김
+    toast("글만 비웠어요 · ↩나 취소를 누르면 되돌아가요");
+    setTimeout(function(){try{fm.focus({preventScroll:true}); fm.setSelectionRange(0,0); fm.scrollTop=0}catch(_){}},30);
   }
   /* ✏️ 고치기·쓰기 칸 맨 위 제목(첫 문단)을 읽기 카드 제목처럼 진하게·같은 색으로 (2026-12-10 사용자 요청)
      글 칸 글자는 투명하게 두고(커서·고르기는 그대로) 같은 자리·글꼴의 겹친 칸에 글을 그림 — 굵기는 폭이 안 바뀌게 text-stroke */
@@ -17820,7 +17839,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   function icDraw(){
     // 적는 중에 클라우드 맞춤 등으로 다시 그려도 적던 글이 사라지지 않게 칸 내용을 옮겨 둠 (2026-11-01)
     var kf=icv.querySelector(".icform"), keep=null;
-    if(kf){keep={id:kf.dataset.id,v:{},foc:""}; [".icfn",".icfm",".icfv",".icfa"].forEach(function(s){var el=kf.querySelector(s); if(el){keep.v[s]=el.value; if(document.activeElement===el){keep.foc=s; try{keep.ss=el.selectionStart;keep.se=el.selectionEnd}catch(e){}}}}); keep.st=icv.querySelector(".icbody").scrollTop}
+    if(kf){keep={id:kf.dataset.id,v:{},foc:""}; [".icfn",".icfm",".icfv",".icfa"].forEach(function(s){var el=kf.querySelector(s); if(el){keep.v[s]=el.value; if(document.activeElement===el){keep.foc=s; try{keep.ss=el.selectionStart;keep.se=el.selectionEnd}catch(e){}}}}); keep.st=icv.querySelector(".icbody").scrollTop; keep.clr=kf._clrSnap; keep.clred=kf._clred}
     var ka=document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains("icaddt")?document.activeElement:null, kak=ka?{k:ka.dataset.k,v:ka.value,s:ka.selectionStart,e:ka.selectionEnd,st:icv.querySelector(".icbody").scrollTop}:null;   // ＋ 추가 기도 적는 중이면 다시 그려도 이어서
     var kt=document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains("ictht")?document.activeElement:null, ktk=null;
     if(kt){var kc=kt.closest(".icp"); ktk={id:kc&&kc.dataset.id,k:kt.dataset.k||"",v:kt.value,s:kt.selectionStart,e:kt.selectionEnd,st:icv.querySelector(".icbody").scrollTop}}
@@ -17831,7 +17850,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(kak){var na=icv.querySelector('textarea.icaddt[data-k="'+kak.k+'"]'); if(na){na.value=kak.v; grow(na); icv.querySelector(".icbody").scrollTop=kak.st; try{na.focus({preventScroll:true}); na.setSelectionRange(kak.s,kak.e)}catch(e){}}}
     var inl=icv.querySelector(".icinline .icfm"); if(inl)grow(inl);
     var nf=keep&&icv.querySelector(".icform");
-    if(nf&&nf.dataset.id===keep.id){Object.keys(keep.v).forEach(function(s){var el=nf.querySelector(s); if(el)el.value=keep.v[s]}); var ntf=nf.querySelector(".ntfind"); if(ntf&&ntf._sync)ntf._sync(); icv.querySelector(".icbody").scrollTop=keep.st;
+    if(nf&&nf.dataset.id===keep.id){Object.keys(keep.v).forEach(function(s){var el=nf.querySelector(s); if(el)el.value=keep.v[s]}); if(keep.clred){nf._clred=1; nf._clrSnap=keep.clr||null; icClrLab(nf)} var ntf=nf.querySelector(".ntfind"); if(ntf&&ntf._sync)ntf._sync(); icv.querySelector(".icbody").scrollTop=keep.st;
       if(keep.foc){var fe=nf.querySelector(keep.foc); if(fe){try{fe.focus({preventScroll:true}); if(keep.ss!=null)fe.setSelectionRange(keep.ss,keep.se)}catch(e){}}}}
   }
   function icDrawInner(){
@@ -17955,6 +17974,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var fm=f.querySelector(".icfm"), fv0=String(fm.value||"").replace(/\r/g,""), kept0=icTopKept(fv0.trim());
     var tsp=icParse(fv0); kept0=!tsp.own;   // 맨 위 문구 다음 첫 문단(한두 줄)이 제목, 나머지가 기도문 (2026-12-09 사용자 요청)
     var nm=tsp.t, hd0=tsp.hd, memo=kept0?tsp.b:"", nid=f.querySelector(".icfv").value, fa=f.querySelector(".icfa");
+    if(x&&f._clred&&!nm){toast("글을 비운 채라 저장하지 않았어요"); return false}   // ⌫로 비운 뒤 새 제목 없이 나가면 원래 기도 그대로 (2027-01-01)
     if(x){
       if(!nm)nm=x.name;   // 제목을 비우고 나가면 원래 제목 그대로
       var icRaw=kept0?"":tsp.b, icOwn=kept0?0:1;   // 맨 위 문구를 고쳤거나 지웠으면 그대로 둠 (2026-12-02 사용자 요청)
@@ -28426,7 +28446,7 @@ body .icv .qbarbtns .prswap.icswap svg{width:17px;height:17px;filter:none}
     var del=bt.querySelector(".icdel"), can=bt.querySelector(".iccancel"), ok=bt.querySelector(".icok"); if(!can||!ok)return;
     gp.classList.add("icbtnbar"); if(!del)gp.classList.add("icnodel");
     if(del){var L=document.createElement("span"); L.className="icpxl"; L.appendChild(mk("icpxdel",del)); gp.appendChild(L)}
-    var R=document.createElement("span"); R.className="icpxr"; R.appendChild(mk("icpxcan",can)); R.appendChild(mk("icpxok",ok)); gp.appendChild(R);
+    var R=document.createElement("span"); R.className="icpxr"; var clr=bt.querySelector(".icclr"); if(clr){var mc=mk("icpxclr",clr); mc.title=clr.title; mc.setAttribute("aria-label",clr.title); mc.classList.toggle("on",clr.classList.contains("on")); R.appendChild(mc); gp.classList.add("hasclr")} R.appendChild(mk("icpxcan",can)); R.appendChild(mk("icpxok",ok)); gp.appendChild(R);   /* ⌫ 글만 비우기도 줄 안 취소 왼쪽에 (2027-01-01) */
     f.classList.add("icbarbtn"); gp._icf=f;
     if(window.__cpyPlace)setTimeout(window.__cpyPlace,0);
   }
@@ -28456,6 +28476,12 @@ body .icv .qbarbtns .prswap.icswap svg{width:17px;height:17px;filter:none}
 .tagripbar .icpxdel{background:color-mix(in srgb,var(--orange) 16%,#2A2420) linear-gradient(180deg,rgba(255,255,255,.2),rgba(0,0,0,.26))!important;border:1px solid color-mix(in srgb,var(--orange) 50%,#3A2E26)!important;color:var(--orange)!important}
 .tagripbar .icpxcan{background:#2A2933 linear-gradient(180deg,rgba(255,255,255,.2),rgba(0,0,0,.26))!important;border:1px solid #45434F!important;color:#C9C3D6!important}
 .tagripbar .icpxok{background:var(--sky) linear-gradient(180deg,rgba(255,255,255,.2),rgba(0,0,0,.26))!important;border:1px solid color-mix(in srgb,var(--sky) 70%,#000)!important;color:#0E1F2B!important}
+/* ⌫ 기도 고치기 글만 비우기 (2027-01-01 사용자 요청): 하늘색 ⌫, 누르면 금빛 ↩(되돌리기) — 주황 지우기(카드 지우기)와 다른 색·다른 쪽 */
+.tagripbar .icpxclr{min-width:32px;padding:0 9px!important;font-size:16px!important;background:color-mix(in srgb,var(--sky) 14%,#20262E) linear-gradient(180deg,rgba(255,255,255,.2),rgba(0,0,0,.26))!important;border:1px solid color-mix(in srgb,var(--sky) 45%,#2A3038)!important;color:var(--sky)!important}
+.tagripbar .icpxclr.on,body .icv .icform .icclr.on{background:color-mix(in srgb,var(--gold) 18%,#2A2618) linear-gradient(180deg,rgba(255,255,255,.2),rgba(0,0,0,.26))!important;border-color:color-mix(in srgb,var(--gold) 50%,#3A3220)!important;color:var(--gold)!important}
+.tagripbar.icbtnbar.hasclr i{width:30px!important;margin-left:80px}
+body .icv .icform .icclr{padding:0 12px;font-size:17px;color:var(--sky);background:color-mix(in srgb,var(--sky) 14%,#20262E) linear-gradient(180deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.05) 45%,rgba(0,0,0,.08) 55%,rgba(0,0,0,.26) 100%)!important;border:1px solid color-mix(in srgb,var(--sky) 45%,#2A3038)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -2px 0 rgba(0,0,0,.28),0 3px 0 rgba(0,0,0,.42),0 4px 8px rgba(0,0,0,.36)!important}
+body .icv .icform .icclr:active{transform:translateY(3px);box-shadow:inset 0 2px 4px rgba(0,0,0,.4)!important}
 .tagripbar .icpx:active,.tagripbar .icpx.prs{transform:translateY(3px);box-shadow:inset 0 2px 4px rgba(0,0,0,.4)!important}
 
 /* ⤒ 한 마디·짧은 말씀·은혜·장면 카드 맨 위로 (2026-12-05 사용자 요청) */
