@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20270101-msmed">
+<meta name="app-build" content="b20270101-chmed">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6841,6 +6841,10 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .bvlist .bvlbn .bvlfold:active{transform:scale(.95)}
 .bvlist .bvlbn .bvlfold[hidden]{display:none}   /* 원 조금 작게 31→27px (2026-12-24 사용자 요청) */
 .bvlist .bvlbook[data-g] .bvlch:active{transform:scale(.94);box-shadow:inset 0 2px 5px rgba(0,0,0,.22)}
+/* ✍️ 장 묵상이 있는 장 번호: 오른쪽 위 작은 금빛 점, 꾹 누를 때 글 고르기·메뉴 안 뜨게 (2027-01-01 사용자 요청) */
+.bvlist .bvlch{position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.bvlist .bvlch.bvlhm::after{content:"";position:absolute;top:0;right:0;width:7px;height:7px;border-radius:50%;background:#F2C14E;box-shadow:0 0 0 1.5px rgba(20,18,26,.55)}
+.bvlist .bvlch.bvlpress,.bvlist .bvlbook[data-g] .bvlch.bvlpress{transform:scale(1.12);transition:transform .15s}
 .bvlist .bvlbook[data-g] .bvlch.on{background:radial-gradient(circle at 35% 28%,#B5A6DE 0%,#7A68B8 40%,#5A4996 80%,#463878 100%);border-color:rgba(255,255,255,.35);box-shadow:inset 0 -3px 5px rgba(0,0,0,.28),inset 0 2px 2px rgba(255,255,255,.45);color:#fff}
 .bvempty{color:#8A8698}
 .bvphint{color:#A9A4B8}
@@ -9156,7 +9160,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     groups.sort(function(a,b){return b.t-a.t});
     groups.forEach(function(g){
       if(g.bm){
-        var bs=document.createElement("section"); bs.className="prdsec"; if(/^\d+$/.test(g.v))bs.dataset.vk="bmv:"+g.gk;   /* 여러 절 묶음은 말씀 두 번 눌러 고치기 없음 */
+        var bs=document.createElement("section"); bs.className="prdsec"; if(/^[1-9]\d*$/.test(g.v))bs.dataset.vk="bmv:"+g.gk;   /* 여러 절 묶음은 말씀 두 번 눌러 고치기 없음 */
         bs.innerHTML='<div class="prdword"><div class="prdhd"><b class="prdref"></b><button type="button" class="prdgo">열기·고치기</button></div><p class="prdverse"></p></div>';
         bs.querySelector(".prdref").textContent=g.who; var bv=bs.querySelector(".prdverse");
         if(prdEd.nid==="bmv"&&prdEd.pid===g.gk){var vta=document.createElement("textarea"); vta.className="prdved prded"; vta.setAttribute("aria-label","말씀 고치기"); var vc0=mch[g.k], vv0=vc0&&vc0.v.filter(function(y){return String(y.v)===g.v})[0]; vta.value=vv0?String(vv0.t):g.w; bv.replaceWith(vta);
@@ -23847,6 +23851,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     order.sort(function(a,b){var sa=a<39?0:1, sb=b<39?0:1; if(sa!==sb)return sa-sb; var ia=bord.indexOf(a),ib=bord.indexOf(b); if(ia<0)ia=1000+a; if(ib<0)ib=1000+b; return ia-ib});   // 구약 먼저·신약 나중으로 늘 묶음 — 새로 담은 구약 책이 신약 뒤에 붙어 "구약"이 두 번 나오던 것 (2026-12-24 사용자 요청)
     var last=""; try{last=localStorage.getItem("bible-bv-last")||""}catch(e){}
     var wrap=document.createElement("div"); wrap.className="bvlgroups"; l.appendChild(wrap);
+    var chm=bvChMedKeys();   // ✍️ 장 묵상이 있는 장 (2027-01-01)
     var sec=-1;
     order.forEach(function(b){
       var t=b<39?0:1;
@@ -23857,7 +23862,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       fb.onclick=function(e){e.stopPropagation(); bvTickNow(); var o=!c.classList.contains("bvlopen"); c.classList.toggle("bvlopen",o); bvlOpenSave(+c.dataset.b,o); bvlFold(wrap)};
       if(bvlOpenSet().indexOf(b)>=0)c.classList.add("bvlopen");
       var row=document.createElement("div"); row.className="bvlchs";
-      groups[b].forEach(function(k){var x=document.createElement("button");x.type="button";x.className="bvlch"+(k===last?" on":"");x.textContent=k.split("-")[1];x.setAttribute("aria-label",bvName(k));x.onclick=function(){bvTickNow();bvShow(k)};row.appendChild(x)});
+      groups[b].forEach(function(k){var x=document.createElement("button");x.type="button";x.className="bvlch"+(k===last?" on":"")+(chm[k]?" bvlhm":"");x.dataset.k=k;x.textContent=k.split("-")[1];x.setAttribute("aria-label",bvName(k)+(chm[k]?" · 장 묵상 있음":""));x.onclick=function(){bvTickNow();bvShow(k)};row.appendChild(x)});
       c.appendChild(row); wrap.appendChild(c);
     });
     /* 👆 카드 빈 곳을 누르면 그 카드를 고름(라벤더), 고른 카드를 한 번 더 누르면 그 책의 장(마지막 본 장, 없으면 첫 장)을 엶 (2026-12-17 사용자 요청) */
@@ -23871,9 +23876,30 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       wrap.querySelectorAll(".bvlbook").forEach(function(c){var ok=!v||c.dataset.n.indexOf(v)>=0||c.dataset.c.indexOf(v)>=0;c.hidden=!ok;if(ok)vs[c.dataset.sec]=1});
       wrap.querySelectorAll(".bvlsec").forEach(function(h){h.hidden=!vs[h.dataset.sec]}); bvlFold(wrap); });
     if(!ks.length){var p=document.createElement("p");p.className="bvempty";p.textContent="아직 담은 장이 없어요.";wrap.appendChild(p)}
-    bvlDrag(wrap); bvlFold(wrap); requestAnimationFrame(function(){bvlFold(wrap)});
+    bvlDrag(wrap); bvlChMed(wrap); bvlFold(wrap); requestAnimationFrame(function(){bvlFold(wrap)});
     if(!bvlFold.rs){bvlFold.rs=1; window.addEventListener("resize",function(){var w=BV&&BV.querySelector(".bvlgroups"); if(w&&w.isConnected)bvlFold(w)})}
     var on=wrap.querySelector(".bvlbook.on"); if(on&&on.scrollIntoView)on.scrollIntoView({block:"center"});
+  }
+  /* ✍️ 장 묵상 (2027-01-01 사용자 요청: 창세기 4장 길게 눌러서 이 장을 묵상·깨달음·이해 등을 적을 수 있게)
+     성경 목록에서 장 번호를 꾹(0.5초) 누르면 그 장 전체 묵상 — 절 묵상과 같은 화면(bvMedOpen)·같은 저장(bible-sayings, bm:1·gr:1), 절 자리는 "0": id bm-장키-0, 더 쓴 것 bm-장키-0-x…, who "창세기 4장" */
+  function bvChMedKeys(){var o={}; Object.keys(bvMedIds()).forEach(function(id){var m=/^bm-([0-9a-z]+-\d+)-0(?:-x[0-9a-z]+)?$/i.exec(id); if(m)o[m[1]]=1}); return o}
+  function bvlChMed(wrap){
+    var T=0, sx=0, sy=0, eat=0;
+    function pt(e){return e.touches?e.touches[0]:e}
+    function down(e){
+      if(e.button>0||(e.touches&&e.touches.length>1)){clearTimeout(T);T=0;return} var b=e.target.closest&&e.target.closest(".bvlch"); if(!b||!b.dataset.k)return;
+      var p=pt(e); sx=p.clientX; sy=p.clientY; clearTimeout(T);
+      T=setTimeout(function(){T=0; eat=Date.now(); try{buzz(30)}catch(_){} try{window.getSelection().removeAllRanges()}catch(_){}
+        b.classList.add("bvlpress"); setTimeout(function(){b.classList.remove("bvlpress")},220);
+        bvMedOpen(b.dataset.k,"0","",b.getBoundingClientRect())},500);
+    }
+    function move(e){if(!T)return; var p=pt(e); if(Math.abs(p.clientX-sx)>10||Math.abs(p.clientY-sy)>10){clearTimeout(T);T=0}}
+    function up(){clearTimeout(T);T=0}
+    wrap.addEventListener("touchstart",down,{passive:true}); wrap.addEventListener("touchmove",move,{passive:true});
+    wrap.addEventListener("touchend",up); wrap.addEventListener("touchcancel",up);
+    wrap.addEventListener("mousedown",down); wrap.addEventListener("mousemove",move); wrap.addEventListener("mouseup",up); wrap.addEventListener("mouseleave",up);
+    wrap.addEventListener("scroll",up,{passive:true,capture:true});
+    wrap.addEventListener("click",function(e){if(Date.now()-eat<800&&e.target.closest(".bvlch")){e.stopPropagation();e.preventDefault()}},true);   // 꾹 누른 뒤 손을 떼도 그 장이 열리지 않게
   }
   /* ▾ 성경 목록: 장 번호가 한 줄을 넘는 책은 한 줄만 보이게 접고(카드 안에서 위아래로 밀면 줄씩 넘어감), 펼치면 4줄까지 보이고 넘치면 카드 안에서 굴림 (2026-12-24 사용자 요청) — 모두 읽은 뒤 한꺼번에 씀 */
   function bvlOpenSet(){try{return JSON.parse(localStorage.getItem("bible-bv-open")||"[]")}catch(e){return []}}
@@ -23895,7 +23921,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     function y(e){return e.touches?e.touches[0].clientY:e.clientY}
     function x(e){return e.touches?e.touches[0].clientX:e.clientX}
     function down(e){
-      if(e.button>0)return; var c=e.target.closest&&e.target.closest(".bvlbook"); if(!c||D)return;
+      if(e.button>0)return; if(e.target.closest&&e.target.closest(".bvlch"))return;   // 장 번호 꾹 누르기는 장 묵상 (2027-01-01) — 카드 끌기는 책 이름·빈 곳을 꾹
+      var c=e.target.closest&&e.target.closest(".bvlbook"); if(!c||D)return;
       sx=x(e); sy=y(e); clearTimeout(T);
       T=setTimeout(function(){D={c:c,y:sy,off:0}; c.classList.add("bvldrag"); try{buzz(30)}catch(_){} try{window.getSelection().removeAllRanges()}catch(_){}},350);
     }
@@ -23995,7 +24022,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if((x?x.t:"")===t)return;
     if(!t.trim()){if(!x)return; o.items=o.items.filter(function(y){return y!==x}); o.del=o.del||{}; o.del[id]=Math.max(now,+x.at||0)}
     else if(x){x.t=t; x.at=Math.max(now,(+x.at||0)+1)}
-    else{o.items.unshift({id:id,t:t,who:bvName(bvmK).replace(/\s*(장|편)$/,"")+":"+bvmV,topic:"",note:"",bm:1,gr:1,dd:now,at:Math.max(now,((o.del&&+o.del[id])||0)+1)}); if(o.del)delete o.del[id]}
+    else{o.items.unshift({id:id,t:t,who:bvmV==="0"?bvName(bvmK):bvName(bvmK).replace(/\s*(장|편)$/,"")+":"+bvmV,topic:"",note:"",bm:1,gr:1,dd:now,at:Math.max(now,((o.del&&+o.del[id])||0)+1)}); if(o.del)delete o.del[id]}
     saveSay(o);
   }
   function bvMedFlush(){clearTimeout(bvmT); var ta=BVM&&!BVM.hidden&&BVM.querySelector(".sayt"); if(ta)bvMedPut(ta.value)}
@@ -24014,7 +24041,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     bvmOrig=x?x.t:"";
     var f=document.createElement("div"); f.className="sayform"; f.innerHTML='<textarea class="sayt" aria-label="나의 묵상"></textarea><div class="bvmbt"><button type="button" class="saydelx"'+(x?"":" hidden")+'>🗑</button><button type="button" class="saycancel">취소</button><button type="button" class="saysave">저장</button></div>';
     var ta=f.querySelector(".sayt"); ta.value=bvmOrig; b.appendChild(f); sayLineEditor(f,ta);
-    var r0=f.querySelector(".sayle"); if(!x&&r0)r0.placeholder=all.length?"새로 받은 묵상·기도를 적어 보세요":"이 말씀에서 받은 묵상을 적어 보세요";
+    var r0=f.querySelector(".sayle"); if(!x&&r0)r0.placeholder=bvmV==="0"?(all.length?"새로 받은 묵상·깨달음을 적어 보세요":"이 장에서 받은 묵상·깨달음·이해를 적어 보세요"):all.length?"새로 받은 묵상·기도를 적어 보세요":"이 말씀에서 받은 묵상을 적어 보세요";
     ta.addEventListener("input",function(){var r=f.querySelector(".sayle"); if(r&&r.placeholder&&ta.value)r.placeholder=""; clearTimeout(bvmT); bvmT=setTimeout(bvMedFlush,600)});
     var dl=f.querySelector(".saydelx"), dt=0;
     function act(bt){
@@ -24065,7 +24092,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       BVM.querySelector(".bvx").onclick=closeBvMed;
       BVM.querySelector(".bvmed-e").onclick=function(){bvMedEdit()};
       BVM.querySelector(".bvmed-n").onclick=function(){var b0=bvMedBase(), ex=sayData().items.some(function(y){return y.id===b0}); bvMedEdit(null,ex?b0+"-x"+Date.now().toString(36):b0); BVM.querySelector(".bvms").scrollTop=0};   /* ＋ 새로 쓰기 (2026-12-20 사용자 요청) */
-      BVM.querySelector(".bvmed-c").onclick=function(){var a=bvMedAll(); if(a.length)copyText(BVM.querySelector(".bvmq").dataset.t+"\n— "+a[0].who+"\n\n"+a.map(function(x){return hlStrip(x.t)}).join("\n\n"))};
+      BVM.querySelector(".bvmed-c").onclick=function(){var a=bvMedAll(); if(a.length)copyText((BVM.querySelector(".bvmq").dataset.t?BVM.querySelector(".bvmq").dataset.t+"\n— ":"")+a[0].who+"\n\n"+a.map(function(x){return hlStrip(x.t)}).join("\n\n"))};
       document.addEventListener("keydown",function(e){if(e.key==="Escape"&&BVM&&!BVM.hidden){e.stopPropagation();closeBvMed()}},true);
       /* 👆👆 읽는 글을 두 번 누르면 그 줄 고치기 */
       var b=BVM.querySelector(".bvmb"), dt={t:0,x:0,y:0}, ts=null, ta0=0;
@@ -24078,7 +24105,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var door=from&&BVM.hidden&&!bvCalm()?bvDoor(from):null;
     if(BVM.hidden)bvmMode0=sayMode; sayMode="d";   // 줄 칸 편집기가 한 마디 전용 동작(붙여넣은 글에서 말한 분 가르기)을 안 하게
     bvmK=k; bvmV=String(v); BVM.hidden=false; document.body.style.overflow="hidden";
-    BVM.querySelector(".bvmt").textContent=bvName(k).replace(/\s*(장|편)$/,"")+":"+v;
+    BVM.querySelector(".bvmt").textContent=String(v)==="0"?bvName(k)+" 묵상":bvName(k).replace(/\s*(장|편)$/,"")+":"+v;   // ✍️ 장 묵상은 '창세기 4장 묵상'
+    BVM.setAttribute("aria-label",String(v)==="0"?"장 묵상":"말씀 묵상");
     var q=BVM.querySelector(".bvmq"); q.textContent=txt||""; q.dataset.t=txt||""; q.hidden=!txt; BVM.querySelector(".bvms").scrollTop=0;
     bvmCur=""; var has=bvMedAll().length>0; if(has)bvMedDraw(false); else bvMedEdit(null,"");
     if(door)bvDoorGo(door);
@@ -24086,13 +24114,14 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   function closeBvMed(){
     if(!BVM||BVM.hidden)return; bvMedFlush(); var a=document.activeElement; if(a&&BVM.contains(a))a.blur();
     bvDoorEnd(); BVM.hidden=true; BVM.querySelector(".bvmb").textContent=""; sayMode=bvmMode0; bvmCur="";
+    if(BV&&!BV.hidden&&bvmV==="0"){var lb=BV.querySelector('.bvlist .bvlch[data-k="'+bvmK+'"]'); if(lb){var hm=bvMedAll().length>0; lb.classList.toggle("bvlhm",hm); lb.setAttribute("aria-label",bvName(bvmK)+(hm?" · 장 묵상 있음":""))}}   // ✍️ 장 묵상 점 바로 맞춤
     if(BV&&!BV.hidden){document.body.style.overflow="hidden"; if(BV.dataset.key===bvmK){var p=BV.querySelector('.bvbody .bvv[data-v="'+bvmV+'"]'); if(p)p.classList.toggle("bvhasm",bvMedAll().length>0)}} else document.body.style.overflow="";
     if(prd&&!prd.hidden){document.body.style.overflow="hidden"; var pb=prd.querySelector(".prdbody"), pt=pb.scrollTop; drawPrayRead(); pb.scrollTop=pt}   // 말씀기도 창에서 연 것이면 고친 글로
   }
   /* 달력·찾기에서 열기: 그 장을 펴고 그 절의 묵상 화면으로 */
   function openBvMed(id){
     var m=BM_RE.exec(id); if(!m)return; var c=myChapters()[m[1]];
-    if(c){try{localStorage.setItem("bible-bv-last",m[1])}catch(e){} bvMk(m[1],[String(bmSpVs(m[2])[0])]); openBibleView()}
+    if(c){try{localStorage.setItem("bible-bv-last",m[1])}catch(e){} if(m[2]!=="0")bvMk(m[1],[String(bmSpVs(m[2])[0])]); openBibleView()}   // ✍️ 장 묵상(0)은 고른 절을 건드리지 않음
     bvMedOpen(m[1],bmSpShow(m[2]),bmSpText(m[1],m[2]));
   }
   /* 🤏↔ 고른 절을 두 손가락으로 벌리기: 벌리는 만큼 그 절이 커지고, 충분히 벌리고 손을 떼면 열림 */
