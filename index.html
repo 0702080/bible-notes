@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20270101-retgold">
+<meta name="app-build" content="b20270101-rettoday">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6088,13 +6088,14 @@ body .icform .tagripbar i{background:rgba(201,168,255,.75)!important}   /* 왼�
 .calc{position:relative}
 .calc.calret{box-shadow:inset 0 0 0 2px #F2B84D,0 0 8px rgba(242,184,77,.35);border-radius:10px;background:linear-gradient(180deg,rgba(242,184,77,.34),rgba(214,140,48,.20))}   /* 기도원 간 날: 금빛 테두리·따뜻한 금빛 바탕 (2027-01-01 사용자 요청: 배경색·테두리를 다른 걸로) */
 .calc.calret .calno{color:#FFE3A6}
-.calc.calret.caltoday .calno{background:#A45EE5;color:#fff}
+.calc.calret.caltoday .calno{background:#A45EE5;color:#fff;box-shadow:0 0 0 2.5px #FFC95E,0 0 8px rgba(255,201,94,.7)}   /* 오늘이 기도원 간 날이면 보라 동그라미에 금빛 고리 (2027-01-01 사용자 요청: 오늘 칸이 구분 안 됨) */
 .calc.calret.calsel{box-shadow:inset 0 0 0 3px #FFC95E,0 0 10px rgba(242,184,77,.5);background:linear-gradient(180deg,rgba(242,184,77,.48),rgba(214,140,48,.30))}
 .calc .calretm{position:absolute;top:2px;right:2px;font-size:10px;line-height:1;font-style:normal;pointer-events:none}
 .calgrid.caldots .calc .calretm{font-size:10px}
 .calbar .calttl .calretn{display:inline-block;margin-left:10px;padding:2px 9px;border-radius:12px;font-size:13px;font-weight:700;letter-spacing:0;vertical-align:4px;color:#CDEBFF;background:rgba(111,195,247,.18);box-shadow:inset 0 0 0 1px rgba(111,195,247,.45)}
 .calit.calitret .calitx{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .calretb{display:block;margin:10px auto 0;height:38px;padding:0 18px;border-radius:19px;border:1px solid #3E6A88!important;background:#1F3344!important;color:#CDEBFF;font:inherit;font-size:13.5px}
+.calretb.calrettop{margin:0 0 10px;width:100%;height:42px;font-size:14.5px;font-weight:700;border:1.5px solid #F2B84D!important;background:linear-gradient(180deg,rgba(242,184,77,.30),rgba(214,140,48,.18))!important;color:#FFE3A6}
 .calretb.calretback{margin:2px 0 10px;height:34px;font-size:13px}
 .calretf{margin:2px 0 12px;padding:12px;border-radius:14px;background:#22303E;box-shadow:inset 0 0 0 1px rgba(111,195,247,.5)}
 .calrfh{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
@@ -27670,17 +27671,17 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         bb.addEventListener("click",function(){try{localStorage.setItem("bible-cal-sort",o[0])}catch(e){} buzz(8); calDay(); ls.scrollTop=0}); sg.appendChild(bb)});
       dh.appendChild(sg)}
     ls.textContent="";
+    if(!L.some(function(x){return x.k==="ret"})){var ra=document.createElement("button"); ra.type="button"; ra.className="calretb calretadd calrettop"; ra.textContent="⛰️ 이 날 기도원 다녀왔어요"; ls.appendChild(ra)}   /* 목록 맨 위에 — 아래 끝에 있으면 못 찾음 (2027-01-01 사용자 요청) */
     if(!L.length){var em=document.createElement("div"); em.className="calempty"; em.textContent="담은 것이 없어요."; ls.appendChild(em)}
     var LL=L, KO=Object.keys(CALT);
     if(byK&&L.length>1){var KT={}; L.forEach(function(x){KT[x.k]=Math.max(KT[x.k]||0,x.at||0)});   // 묶음도 가장 최근 것이 있는 묶음부터 (2026-11-27 사용자 요청)
-      LL=L.slice().sort(function(a,b){return (KT[b.k]-KT[a.k])||KO.indexOf(a.k)-KO.indexOf(b.k)||(b.at||0)-(a.at||0)})}
+      LL=L.slice().sort(function(a,b){return ((b.k==="ret")-(a.k==="ret"))||(KT[b.k]-KT[a.k])||KO.indexOf(a.k)-KO.indexOf(b.k)||(b.at||0)-(a.at||0)})}
     var lastK=null, cnt={}; L.forEach(function(x){cnt[x.k]=(cnt[x.k]||0)+1});
     LL.forEach(function(x){
       if(byK&&L.length>1&&x.k!==lastK){lastK=x.k; var gh=document.createElement("div"); gh.className="calgh"; gh.style.setProperty("--cc",CALT[x.k][2]); var gsv=x.k==="scene"&&document.querySelector("#openSceneBtn .scnico"); if(gsv){gh.appendChild(gsv.cloneNode(true)); gh.appendChild(document.createTextNode(" "+CALT[x.k][1]+"  "+cnt[x.k]))} else gh.textContent=CALT[x.k][0]+" "+CALT[x.k][1]+"  "+cnt[x.k]; ls.appendChild(gh)}   /* 종류별 머리도 장면은 해·산 그림 (2026-11-26 사용자 요청) */var t=CALT[x.k], r=document.createElement("div"); r.className="calit"+(x.ret?" calitret":""); r.style.setProperty("--cc",t[2]); r._go=x.go; if(x.ret)r._ret=x.ret;
       var a=document.createElement("span"); a.className="calik"; var sv=x.k==="scene"&&document.querySelector("#openSceneBtn .scnico"); if(sv){a.appendChild(sv.cloneNode(true)); a.appendChild(document.createTextNode(" "+t[1]))} else a.textContent=t[0]+" "+t[1];   /* 장면은 이모지 대신 앱의 해·산 그림 (2026-11-18 사용자 요청) */ var tx=document.createElement("span"); tx.className="calitx"; tx.textContent=x.txt||x.chip;
       r.appendChild(a); r.appendChild(tx); if(x.ky){var eb=document.createElement("button"); eb.type="button"; eb.className="caledit"; eb.setAttribute("aria-label","제목 고치기"); eb.title="제목 고치기"; eb.textContent="✏️"; (function(rr,xx){eb.addEventListener("click",function(e){e.stopPropagation(); calEditTitle(rr,xx)})})(r,x); r.appendChild(eb)} /* 오른쪽 시각 표시는 뺌 (2026-12-04 사용자 요청) */ ls.appendChild(r)});
     var rn=retData().items.length, has=L.some(function(x){return x.k==="ret"});   /* ⛰️ 기도원 기록 단추 (2027-01-01) */
-    if(!has){var ra=document.createElement("button"); ra.type="button"; ra.className="calretb calretadd"; ra.textContent="⛰️ 이 날 기도원 다녀왔어요"; ls.appendChild(ra)}
     if(rn){var rl=document.createElement("button"); rl.type="button"; rl.className="calretb calretlist"; rl.textContent="📋 기도원 일지 모두 보기 · "+rn+"번"; ls.appendChild(rl)}
     var dl=document.createElement("button"); dl.type="button"; dl.className="caldl"; dl.textContent="🌙 이 날 하루 돌아보기"; ls.appendChild(dl);
   }
