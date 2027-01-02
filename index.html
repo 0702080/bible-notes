@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20270102-prdpinpill">
+<meta name="app-build" content="b20270102-prdcap">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6621,6 +6621,10 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .prd .prdckms b{color:#F2C94C;font-size:14px}
 .prd .prdckmini i{font-style:normal;font-size:12px;color:#C9B99C}
 @media (max-width:380px){.prd .prdckms{gap:6px;font-size:11.5px}}
+/* 🙏 말씀기도 창도 위·아래 끝에서 잘린 카드에 같은 색·테두리의 둥근 머리(.prdcap)를 얹고 그 높이만큼 글은 마스크로 가림 (prdCapSync, 2027-01-02 사용자 요청) */
+.prd .prdcap{position:absolute;z-index:3;box-sizing:border-box;pointer-events:none}
+.prd .prdcap[hidden]{display:none}
+.prd .prdbody.prdcapon{-webkit-mask-image:linear-gradient(transparent 0,transparent var(--prdcaph,0px),#000 var(--prdcaph,0px),#000 calc(100% - var(--prdcapb,0px)),transparent calc(100% - var(--prdcapb,0px)));mask-image:linear-gradient(transparent 0,transparent var(--prdcaph,0px),#000 var(--prdcaph,0px),#000 calc(100% - var(--prdcapb,0px)),transparent calc(100% - var(--prdcapb,0px)))}
 </style>
 <style id="bvstyle">
 /* 📖 성경 보기 — 성경 앱처럼 흰 종이·넓은 자간·절 번호 (2026-12-16) */
@@ -8976,11 +8980,11 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     return changed;
   }
   var prd=null, prdNote=null, prdFilter="all", p1Edit="";
-  function prdTlShow(){   // 기도 응답 연표를 기도 읽기 안 탭으로: 연표 창을 만들어 그 몸통(.ccbody)만 이리로 옮겨 옴
+  function prdTlShow(){setTimeout(prdCapSoon,0);    // 기도 응답 연표를 기도 읽기 안 탭으로: 연표 창을 만들어 그 몸통(.ccbody)만 이리로 옮겨 옴
     openAnswers(); var cb=ans._cb||ans.querySelector(".ccbody"); ans._cb=cb; cb.classList.add("prdtlbody");
     prd.querySelector(".prdbody").appendChild(cb); ans.hidden=true; prd.classList.add("prdtl"); document.body.style.overflow="hidden";
   }
-  function prdTlHide(){if(typeof ans!=="undefined"&&ans&&ans._cb){ans._cb.classList.remove("prdtlbody"); ans.appendChild(ans._cb); ans._cb=null} if(prd)prd.classList.remove("prdtl")}
+  function prdTlHide(){setTimeout(prdCapSoon,0); if(typeof ans!=="undefined"&&ans&&ans._cb){ans._cb.classList.remove("prdtlbody"); ans.appendChild(ans._cb); ans._cb=null} if(prd)prd.classList.remove("prdtl")}
   function openPrayRead(nid){
     prdNote=nid; prdFilter="all"; prdTlHide(); prdQ=""; if(prd){prd._newPid=""} if(prd){var _sr=prd.querySelector(".prdsrch"); if(_sr){_sr.hidden=true; prd.querySelector(".prdq").value=""; prd.querySelector(".prdfind").classList.remove("on")}}
     if(!prd){
@@ -8990,6 +8994,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         '<form class="p1add" autocomplete="off"><input class="p1in" type="text" maxlength="500" enterkeyhint="done" placeholder="✏️ 한 줄 기도 적기" aria-label="한 줄 기도"><button type="submit" class="p1go" aria-label="한 줄 기도 추가" title="추가">＋</button></form>'+
         '<div class="prdlist"></div></div>';
       document.body.appendChild(prd); prdCkInit(prd.querySelector(".prdlist"));
+      prd.querySelector(".prdbody").addEventListener("scroll",prdCapSoon,{passive:true}); window.addEventListener("resize",prdCapSoon);   // 카드 윗머리·아랫머리 (2027-01-02)
+      if(window.ResizeObserver)new ResizeObserver(prdCapSoon).observe(prd.querySelector(".prdbody"));
       prd.querySelector(".prdlist").addEventListener("click",function(e){var b=e.target.closest(".prdpinb"); if(!b)return; e.stopImmediatePropagation(); e.preventDefault();   // 📌 고정·풀기
         var id=b.dataset.pin; if(!id)return; if(b.classList.contains("on")){delete prdPin[id]; (b.dataset.pinx||"").split(",").forEach(function(k){if(k)delete prdPin[k]}); toast("📌 고정을 풀었어요")} else {prdPin[id]=Date.now(); toast("📌 맨 위에 고정했어요")}
         try{localStorage.setItem(PRD_PIN,JSON.stringify(prdPin))}catch(err){} buzz([10,30,10]); drawPrayRead()},true);
@@ -9113,7 +9119,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     }
     drawPrayRead();
     prd.hidden=false; document.body.style.overflow="hidden"; $("fab").hidden=true;
-    prd.querySelector(".prdbody").scrollTop=0;
+    prd.querySelector(".prdbody").scrollTop=0; prdCapSoon();
   }
   // 기도 읽기 접기: 기도가 많이 쌓여도 말씀별로 접어 두고 필요한 것만 펼쳐 봄 (2026-10-21 사용자 요청)
   var PRD_FOLD="bible-prd-fold", prdFold={};
@@ -9141,7 +9147,41 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var m=BM_RE.exec(id); if(!m)return;
     bvMedOpen(m[1],bmSpShow(m[2]),bmSpText(m[1],m[2]));
   }
-  function closePrayRead(){if(!prd)return; if(prd._newPid){if(prdEd.pid===prd._newPid)prdEdSave(); else prdNewDrop()} prdTlHide(); prdFilter="all"; prd.hidden=true; document.body.style.overflow=""; $("fab").hidden=reorderMode}
+  function closePrayRead(){if(!prd)return; if(prd._newPid){if(prdEd.pid===prd._newPid)prdEdSave(); else prdNewDrop()} prdTlHide(); prdFilter="all"; prd.hidden=true; prdCapSync(); document.body.style.overflow=""; $("fab").hidden=reorderMode}
+  /* 🙏 말씀기도 창 카드 윗머리·아랫머리 (2027-01-02 사용자 요청: 상하단 스크롤 때 가로 선·둥근 모서리가 나오고 내용만 스크롤되게) — 🙏 기도 화면 icCapSync와 같은 방식.
+     카드 = 말씀 묶음(.prdsec:not(.p1sec))·한 줄 기도 카드(.p1sec>.prdit). 위 고정 줄 아래·화면 아래 끝에서 잘린 카드 자리에 같은 테두리·둥근 모서리·바탕의 머리(.prdcap)를 얹고,
+     그 높이만큼 .prdbody 위·아래를 마스크로 가려 글이 머리 밑으로 들어가듯 보임. 말씀 묶음은 바탕이 투명이라 그 줄에 걸친 안쪽 칸(말씀·기도문)의 바탕색을 씀 */
+  var prdCapEl=null, prdCapElB=null, prdCapRaf=0;
+  function prdCapSoon(){if(prdCapRaf)return; prdCapRaf=requestAnimationFrame(function(){prdCapRaf=0; prdCapSync()})}
+  function prdCapSync(){
+    if(!prd)return; var bd=prd.querySelector(".prdbody"); if(!bd)return;
+    function mk(){var e=document.createElement("div"); e.className="prdcap"; e.hidden=true; e.setAttribute("aria-hidden","true"); prd.appendChild(e); return e}
+    if(!prdCapEl)prdCapEl=mk(); if(!prdCapElB){prdCapElB=mk(); prdCapElB.classList.add("prdcapb")}
+    function off(){prdCapEl.hidden=true; prdCapElB.hidden=true; bd.classList.remove("prdcapon")}
+    if(prd.hidden||prd.classList.contains("prdtl"))return off();
+    var br=bd.getBoundingClientRect(), top=br.top, bot=br.bottom, T=null, B=null, cs=bd.querySelectorAll(".prdlist>.prdsec:not(.p1sec),.prdlist>.p1sec>.prdit");
+    function cap(c){var bw=parseFloat(c.borderTopWidth)||0, rad=parseFloat(c.borderTopLeftRadius)||0; if(!(bw>0&&rad>0)||c.visibility!=="visible")return 0; return Math.max(10,Math.min(18,rad+bw))}
+    function clear(v){return !v||v==="transparent"||/rgba\([^)]*,\s*0\)$/.test(v)}
+    function bgAt(el,c,y){if(!clear(c.backgroundColor))return c.backgroundColor; var k=el.children;
+      for(var j=0;j<k.length;j++){var rr=k[j].getBoundingClientRect(); if(rr.top<=y&&rr.bottom>=y){var kb=getComputedStyle(k[j]).backgroundColor; if(!clear(kb))return kb}}
+      return "#141418"}
+    for(var i=0;i<cs.length;i++){var r=cs[i].getBoundingClientRect(); if(r.bottom<=top||r.height<1)continue; if(r.top>=bot)break;
+      if(!T&&bd.scrollTop>0&&r.top<top-0.5){var c=getComputedStyle(cs[i]), h=cap(c); if(h&&r.bottom>top+h*2.2)T={el:cs[i],r:r,c:c,h:h}}
+      if(r.bottom>bot+0.5){var c2=getComputedStyle(cs[i]), h2=cap(c2); if(h2&&r.top<bot-h2*2.2)B={el:cs[i],r:r,c:c2,h:h2}; break}}
+    var vr=prd.getBoundingClientRect();
+    function put(el,o,isTop){var st=el.style, c=o.c;
+      st.top=((isTop?top:bot-o.h)-vr.top)+"px"; st.left=(o.r.left-vr.left)+"px"; st.width=o.r.width+"px"; st.height=o.h+"px";
+      st.borderTop=isTop?c.borderTopWidth+" "+c.borderTopStyle+" "+c.borderTopColor:"0";
+      st.borderBottom=isTop?"0":c.borderBottomWidth+" "+c.borderBottomStyle+" "+c.borderBottomColor;
+      st.borderLeft=c.borderLeftWidth+" "+c.borderLeftStyle+" "+c.borderLeftColor;
+      st.borderRight=c.borderRightWidth+" "+c.borderRightStyle+" "+c.borderRightColor;
+      st.borderRadius=isTop?c.borderTopLeftRadius+" "+c.borderTopRightRadius+" 0 0":"0 0 "+c.borderBottomRightRadius+" "+c.borderBottomLeftRadius;
+      st.backgroundColor=bgAt(o.el,c,isTop?top+o.h+1:bot-o.h-1); st.backgroundImage="none"; el.hidden=false}
+    if(T)put(prdCapEl,T,1); else prdCapEl.hidden=true;
+    if(B)put(prdCapElB,B,0); else prdCapElB.hidden=true;
+    if(!T&&!B)return bd.classList.remove("prdcapon");
+    bd.style.setProperty("--prdcaph",(T?T.h:0)+"px"); bd.style.setProperty("--prdcapb",(B?B.h:0)+"px"); bd.classList.add("prdcapon");
+  }
   var prdEd={nid:"",pid:""}, prdTap={k:"",t:0}, prdTF=new Set(), prdThx={nid:"",pid:""};   // prdThx: 뒷면(응답 감사 기도)을 연 기도 (2026-11-12)   // prdTF: 접어 둔 기도문
   try{JSON.parse(localStorage.getItem("bible-prd-tfold")||"[]").forEach(function(x){prdTF.add(String(x))})}catch(e){}
   function prdEdOpen(nid,pid){
@@ -9283,7 +9323,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       list.appendChild(sec);
     });
     prd.querySelector(".prdcnt").textContent=total?("응답 "+ansN+" / "+total):"";
-    prdFoldSync(); prdCkWatch(); pbd.scrollTop=pst;
+    prdFoldSync(); prdCkWatch(); pbd.scrollTop=pst; prdCapSoon();
     if(prdQ&&list.children.length&&typeof srmMarkIn==="function")try{srmMarkIn(list,prdQ.split(/\s+/).filter(Boolean))}catch(e){}
     if(!list.children.length&&prdQ){list.innerHTML='<p class="pempty prdempty">\''+prdQ.replace(/[<&]/g,"")+'\' 이(가) 들어간 기도가 없어요.</p>'; return}
     if(!list.children.length)list.innerHTML='<p class="pempty prdempty">'+(total?"이 보기에 해당하는 기도가 없어요.":"아직 적은 기도가 없어요. 위 칸에 한 줄 기도를 적거나, 말씀 카드의 기도 탭에서 + 기도로 적어 보세요.")+'</p>';
