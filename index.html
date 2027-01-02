@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20270102-prdnobar">
+<meta name="app-build" content="b20270102-icckfold">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -6629,6 +6629,18 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
 .prd .prdsec:not(.p1sec) .prdit.prdcard{box-shadow:none!important}
 .prd .prdsec:not(.p1sec)::before{display:none!important}
 .prd .prdsec:not(.p1sec) .prdword::before{display:block!important;content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--pc)!important;z-index:2}
+/* 📅 🙏 기도 화면 달력도 ▴로 접기 — 말씀기도 창과 같은 모양 (2027-01-02 사용자 요청) */
+.icv .icchk .icckh .prdckup{flex:0 0 auto;width:28px;height:28px;border-radius:50%;padding:0;margin-left:4px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(180deg,#4A4858 0%,#34323F 55%,#2A2834 100%);color:#E6E2F0;font-size:12px;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #16151B;cursor:pointer}
+.icv .icchk .icckh .prdckup:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 0 #16151B}
+.icv .icchk.icckfold{margin:10px 0 6px}
+.icv .prdckmini{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;box-sizing:border-box;padding:0 14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.045);color:#E6E2F0;font-family:inherit;font-size:13px;text-align:left;cursor:pointer}
+.icv .prdckmini:active{background:rgba(255,255,255,.09)}
+.icv .prdckml{color:#F4E8D0;font-weight:600;white-space:nowrap}
+.icv .prdckms{margin-left:auto;display:flex;gap:10px;font-size:12.5px;color:#C9B99C}
+.icv .prdckms em{font-style:normal;white-space:nowrap}
+.icv .prdckms b{color:#F2C94C;font-size:14px}
+.icv .prdckmini i{font-style:normal;font-size:12px;color:#C9B99C}
+@media (max-width:380px){.icv .prdckms{gap:6px;font-size:11.5px}}
 </style>
 <style id="bvstyle">
 /* 📖 성경 보기 — 성경 앱처럼 흰 종이·넓은 자간·절 번호 (2026-12-16) */
@@ -17284,7 +17296,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   var prdCkSeen=new Set(), prdCkIO=null, prdCkH=0;
   function prdCkData(){try{var o=JSON.parse(localStorage.getItem(IC_KEY)||"null"); return o&&o.chk||{}}catch(e){return {}}}
   /* 📅 말씀기도 창 달력 접기·펼치기 (2027-01-02 사용자 요청: 달력 접는 기능) — 달력 윗줄 오른쪽 ▴로 접으면 '📅 1월 · 오늘 N번 · 누적 N번 ▾' 한 줄만, 누르면 다시 펼침. 기도마다 따로, 이 기기 bible-prd-ckfold에 기억 */
-  var PRD_CKF="bible-prd-ckfold", prdCkF=new Set();
+  var PRD_CKF="bible-prd-ckfold", prdCkF=new Set(), IC_CKF="bible-ic-ckfold", icCkF=new Set();   // 🙏 기도 화면 달력 접기도 같은 모양, 이 기기 bible-ic-ckfold (2027-01-02)
+  try{JSON.parse(localStorage.getItem(IC_CKF)||"[]").forEach(function(x){icCkF.add(String(x))})}catch(e){}
   try{JSON.parse(localStorage.getItem(PRD_CKF)||"[]").forEach(function(x){prdCkF.add(String(x))})}catch(e){}
   function prdCkFSave(){try{localStorage.setItem(PRD_CKF,JSON.stringify(Array.from(prdCkF)))}catch(e){}}
   function prdCkMini(x,today){var t=new Date(), tn=icCntOf(x,today), all=icCumTo(x,"9999-12-31");
@@ -17810,7 +17823,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       mm.parentNode.insertBefore(mw,mm); mw.appendChild(mh); mw.appendChild(mm); mm.classList.add("icmsc")}   // 처음 기도문도 같은 둥근 칸에 날짜와 함께, 긴 글은 칸 안에서 굴림 (2026-12-26 사용자 요청)   // 추가 기도가 있으면 처음 기도문도 같은 둥근 칸에 날짜와 함께 (2026-12-26 사용자 요청)   // ＋ 추가 기도: 원래 기도문 아래에 날짜와 함께 쌓임 (2026-12-26 사용자 요청)
     var vn=x.nid&&notes.get(x.nid); if(vn){var v=d.querySelector(".icverse"); v.hidden=false; v.innerHTML='<b></b><span></span>'; v.querySelector("b").textContent="📖 "+vn.ref; v.querySelector("span").textContent=String(vn.text||"").replace(/\s+/g," ").slice(0,140)}
     var bt=d.querySelector(".icbtns");
-    if(op)d.insertBefore(icChkBox(x,today),bt);   // 📅 펼친 카드만 만듦 — 130개 모두 만들어 펼치기가 느리던 것 (2026-12-12) 평생 기도 체크표 (2026-12-10 사용자 요청)
+    if(op){if(icCkF.has(x.id)){var ckm=document.createElement("div"); ckm.className="icchk icckfold"; ckm.appendChild(prdCkMini(x,today)); d.insertBefore(ckm,bt)}   // 📅 달력 접기 (2027-01-02 사용자 요청: 말씀기도처럼 기도 달력도 접게)
+      else{var ckw=icChkBox(x,today), cku=document.createElement("button"); cku.type="button"; cku.className="prdckfb prdckup"; cku.setAttribute("aria-label","달력 접기"); cku.title="달력 접기"; cku.textContent="▴"; ckw.querySelector(".icckh").appendChild(cku); d.insertBefore(ckw,bt)}}   // 📅 펼친 카드만 만듦 — 130개 모두 만들어 펼치기가 느리던 것 (2026-12-12) 평생 기도 체크표 (2026-12-10 사용자 요청)
     bt.classList.add("ictopbtns"); var tp0=d.querySelector(".ictop"); if(tp0)d.insertBefore(bt,tp0.nextSibling);   // 아이콘 줄은 제목 바로 아래 카드 위쪽에 — 긴 기도문 끝까지 내려가지 않게 (2026-12-10 사용자 요청)
     var dt=document.createElement("span"); dt.className="icdate"; var ad=new Date(x.at);   // 기도를 적은 날 (2026-10-24 사용자 요청)
     var adt=(ad.getFullYear()!==new Date().getFullYear()?ad.getFullYear()+". ":"")+dlabel(dkey(x.at))+" 적음";
@@ -18171,6 +18185,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     if(b.classList.contains("icshot")&&x){try{icShot(x,card); b.classList.add("ok"); setTimeout(function(){b.classList.remove("ok")},1200)}catch(err){toast("그림을 만들지 못했어요")} return}   // 🖼 기도제목 카드 그림 저장 (2026-11-19 사용자 요청)
     if(b.classList.contains("icfold"))return;   // 접기·펼치기는 카드 누르기(한 번/두 번 셈)에서
     if(b.classList.contains("icpm")){o.per=Math.max(1,Math.min(10,(o.per||3)+(+b.dataset.d))); o.perSet=1; icSave(o); buzz(6); icDraw(); return}   // 하루 몇 명 (2026-10-24 다듬음)
+    if(b.classList.contains("prdckfb")&&x){if(icCkF.has(id))icCkF.delete(id); else {icCkF.add(id); icChkSel[id]=""} try{localStorage.setItem(IC_CKF,JSON.stringify(Array.from(icCkF)))}catch(err){} buzz(8); icDraw(); return}   // 📅 달력 접기·펼치기
     if(b.classList.contains("icckn")&&x){var cm=icChkMon[id]||today.slice(0,7), dt=new Date(+cm.slice(0,4),+cm.slice(5,7)-1+(+b.dataset.m),1); icChkMon[id]=dt.getFullYear()+"-"+(dt.getMonth()<9?"0":"")+(dt.getMonth()+1); icDraw(); return}
     if(b.classList.contains("icck")&&x){if(Date.now()-icCkLP<700)return; var dk=b.dataset.d; if(!dk||dk>today)return;   // 📅 빈 칸 = 체크(+1), 체크한 칸 = 고르기 → 아래 줄에서 −·＋·지우기 (2026-12-10 사용자 요청)
       if(!icCntOf(x,dk)){icCntAdd(id,dk,1); icBump={id:id,d:dk}; icChkSel[id]=dk; buzz([12,40,18])} else {icChkSel[id]=icChkSel[id]===dk?"":dk; buzz(8)}
