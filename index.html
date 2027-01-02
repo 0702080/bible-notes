@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20270102-prcum">
+<meta name="app-build" content="b20270102-iccap">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -17287,6 +17287,8 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
           icFindOn=!icFindOn; sr.hidden=!icFindOn; if(icFindOn){qi.focus()} else {qi.value=""; icQ=""} icDraw()},true);
       })();   // 🔍 오늘의 기도 오른쪽 끝 찾기 단추 (2026-12-12 사용자 요청)
       document.body.appendChild(icv);
+      icv.querySelector(".icbody").addEventListener("scroll",icCapSoon,{passive:true}); window.addEventListener("resize",icCapSoon);   // 카드 윗머리 (2027-01-02)
+      if(window.ResizeObserver)new ResizeObserver(icCapSoon).observe(icv.querySelector(".icbody"));
       icv.querySelector(".icclose").addEventListener("click",closeIntercede);
       icv.querySelector(".icswap").addEventListener("click",function(){closeIntercede(); openPrayRead()});   // 🙏 기도 ↔ 📜 기도 읽기 (2026-12-04 사용자 요청)
       icv.addEventListener("click",icClick);
@@ -17581,7 +17583,30 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     }catch(e){icSyncSay("☁️ PC 기도를 받지 못했어요"+(typeof e==="number"&&e?" ("+e+")":""),"다시",1)}
     finally{icPullB=false}
   }
-  function closeIntercede(){if(!icv||icv.hidden)return; var cf=icv.querySelector(".icform"); if(cf){icCommit(cf); icEdit=""} icv.hidden=true; document.body.style.overflow=""; $("fab").hidden=reorderMode; if(dl&&!dl.hidden)drawDaily()}
+  /* 🙏 기도 화면 카드 윗머리: 위로 굴려 카드가 위 고정 줄 아래에서 잘리면, 잘린 자리에 그 카드의 위쪽 선·둥근 모서리를 그려 줌 (2027-01-02 사용자 요청)
+     .iccap은 .icbody 바깥(.icv 안)에 있고, 그 높이만큼 .icbody 맨 위를 마스크로 가려 글이 윗머리 밑으로 들어가는 것처럼 보이게 함 */
+  var icCapEl=null, icCapRaf=0;
+  function icCapSoon(){if(icCapRaf)return; icCapRaf=requestAnimationFrame(function(){icCapRaf=0; icCapSync()})}
+  function icCapSync(){
+    if(!icv)return; var bd=icv.querySelector(".icbody"); if(!bd)return;
+    if(!icCapEl){icCapEl=document.createElement("div"); icCapEl.className="iccap"; icCapEl.hidden=true; icCapEl.setAttribute("aria-hidden","true"); icv.appendChild(icCapEl)}
+    function off(){icCapEl.hidden=true; bd.classList.remove("iccapon")}
+    if(icv.hidden||!bd.scrollTop)return off();
+    var br=bd.getBoundingClientRect(), top=br.top, hit=null, cs=null, h=0, kids=bd.children;
+    for(var i=0;i<kids.length;i++){var r=kids[i].getBoundingClientRect(); if(r.top>=top-0.5)break; if(r.bottom<=top)continue;
+      var c=getComputedStyle(kids[i]), bw=parseFloat(c.borderTopWidth)||0, rad=parseFloat(c.borderTopLeftRadius)||0;
+      if(bw>0&&rad>0&&c.position!=="sticky"){var hh=Math.max(10,Math.min(18,rad+bw)); if(r.bottom>top+hh*2.2){hit=r; cs=c; h=hh}} break}
+    if(!hit)return off();
+    var vr=icv.getBoundingClientRect(), st=icCapEl.style;
+    st.top=(top-vr.top)+"px"; st.left=(hit.left-vr.left)+"px"; st.width=hit.width+"px"; st.height=h+"px";
+    st.borderTop=cs.borderTopWidth+" "+cs.borderTopStyle+" "+cs.borderTopColor;
+    st.borderLeft=cs.borderLeftWidth+" "+cs.borderLeftStyle+" "+cs.borderLeftColor;
+    st.borderRight=cs.borderRightWidth+" "+cs.borderRightStyle+" "+cs.borderRightColor;
+    st.borderRadius=cs.borderTopLeftRadius+" "+cs.borderTopRightRadius+" 0 0";
+    st.backgroundColor=cs.backgroundColor; st.backgroundImage="none";
+    bd.style.setProperty("--iccaph",h+"px"); bd.classList.add("iccapon"); icCapEl.hidden=false;
+  }
+  function closeIntercede(){if(!icv||icv.hidden)return; var cf=icv.querySelector(".icform"); if(cf){icCommit(cf); icEdit=""} icv.hidden=true; icCapSync(); document.body.style.overflow=""; $("fab").hidden=reorderMode; if(dl&&!dl.hidden)drawDaily()}
   function icNoteOpts(sel){
     var arr=sorted().filter(function(n){return n.ref});
     return '<option value="">붙들 말씀 (선택)</option>'+arr.map(function(n){return '<option value="'+n.id+'"'+(n.id===sel?" selected":"")+'>'+String(n.ref).replace(/[<&"]/g,"")+'</option>'}).join("");
@@ -17892,6 +17917,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var nf=keep&&icv.querySelector(".icform");
     if(nf&&nf.dataset.id===keep.id){Object.keys(keep.v).forEach(function(s){var el=nf.querySelector(s); if(el)el.value=keep.v[s]}); if(keep.clred){nf._clred=1; nf._clrSnap=keep.clr||null; icClrLab(nf)} var ntf=nf.querySelector(".ntfind"); if(ntf&&ntf._sync)ntf._sync(); icv.querySelector(".icbody").scrollTop=keep.st;
       if(keep.foc){var fe=nf.querySelector(keep.foc); if(fe){try{fe.focus({preventScroll:true}); if(keep.ss!=null)fe.setSelectionRange(keep.ss,keep.se)}catch(e){}}}}
+    icCapSoon();   // 카드 윗머리 다시 맞춤 (2027-01-02)
   }
   function icDrawInner(){
     var o=icData(), today=dkey(Date.now()), body=icv.querySelector(".icbody");
@@ -28851,6 +28877,11 @@ body .prd>.dlbar .prdfind svg,body .prd>.dlbar .prdswap svg{width:17px;height:17
 /* 🔍 오늘의 기도 찾기 단추를 카드 접기 단추(.icchev)와 세로 한 줄로 (2026-12-17 사용자 요청) */
 .icv .ichead .icfindb{margin-right:15px!important;width:24.2px!important;height:24.2px!important}
 .icv .ichead .icfindb svg{width:12px!important;height:12px!important}   /* 크기도 접기 단추와 같게 (2026-12-17 사용자 요청) */
+/* 🙏 기도 화면을 위로 굴려 카드 중간을 볼 때도 카드 위쪽 선·둥근 모서리가 보이게 (2027-01-02 사용자 요청)
+   위 고정 줄 아래에서 잘린 카드 자리에 그 카드와 같은 색·테두리의 둥근 윗머리(.iccap)를 얹고, 그 높이만큼 글은 마스크로 가림(icCapSync) */
+.icv .iccap{position:absolute;z-index:3;box-sizing:border-box;border-bottom:0!important;pointer-events:none}
+.icv .iccap[hidden]{display:none}
+.icv .icbody.iccapon{-webkit-mask-image:linear-gradient(transparent 0,transparent var(--iccaph,14px),#000 var(--iccaph,14px));mask-image:linear-gradient(transparent 0,transparent var(--iccaph,14px),#000 var(--iccaph,14px))}
 </style>
 <script>
 /* 🎙 설교 받아 적으며 녹음: 🙏 기도 쓰기·고치기 칸 🕯 옆 '● 녹음' → 누르는 동안 소리를 받아 두고, '■ 끝내기'를 누르면 이 휴대폰에 파일로 내려받음(다운로드 폴더). 녹음 조각은 5초마다 이 기기 IndexedDB에도 남겨 앱이 꺼져도 다음에 열면 '저장 안 된 녹음'으로 저장 (2026-12-09 사용자 요청) */
