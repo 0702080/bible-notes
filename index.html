@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20270102-iccap">
+<meta name="app-build" content="b20270102-iccapb">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -17585,26 +17585,32 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
   }
   /* 🙏 기도 화면 카드 윗머리: 위로 굴려 카드가 위 고정 줄 아래에서 잘리면, 잘린 자리에 그 카드의 위쪽 선·둥근 모서리를 그려 줌 (2027-01-02 사용자 요청)
      .iccap은 .icbody 바깥(.icv 안)에 있고, 그 높이만큼 .icbody 맨 위를 마스크로 가려 글이 윗머리 밑으로 들어가는 것처럼 보이게 함 */
-  var icCapEl=null, icCapRaf=0;
+  var icCapEl=null, icCapElB=null, icCapRaf=0;   // 윗머리·아랫머리 (아래쪽도 같게: 2027-01-02 사용자 요청)
   function icCapSoon(){if(icCapRaf)return; icCapRaf=requestAnimationFrame(function(){icCapRaf=0; icCapSync()})}
   function icCapSync(){
     if(!icv)return; var bd=icv.querySelector(".icbody"); if(!bd)return;
-    if(!icCapEl){icCapEl=document.createElement("div"); icCapEl.className="iccap"; icCapEl.hidden=true; icCapEl.setAttribute("aria-hidden","true"); icv.appendChild(icCapEl)}
-    function off(){icCapEl.hidden=true; bd.classList.remove("iccapon")}
-    if(icv.hidden||!bd.scrollTop)return off();
-    var br=bd.getBoundingClientRect(), top=br.top, hit=null, cs=null, h=0, kids=bd.children;
-    for(var i=0;i<kids.length;i++){var r=kids[i].getBoundingClientRect(); if(r.top>=top-0.5)break; if(r.bottom<=top)continue;
-      var c=getComputedStyle(kids[i]), bw=parseFloat(c.borderTopWidth)||0, rad=parseFloat(c.borderTopLeftRadius)||0;
-      if(bw>0&&rad>0&&c.position!=="sticky"){var hh=Math.max(10,Math.min(18,rad+bw)); if(r.bottom>top+hh*2.2){hit=r; cs=c; h=hh}} break}
-    if(!hit)return off();
-    var vr=icv.getBoundingClientRect(), st=icCapEl.style;
-    st.top=(top-vr.top)+"px"; st.left=(hit.left-vr.left)+"px"; st.width=hit.width+"px"; st.height=h+"px";
-    st.borderTop=cs.borderTopWidth+" "+cs.borderTopStyle+" "+cs.borderTopColor;
-    st.borderLeft=cs.borderLeftWidth+" "+cs.borderLeftStyle+" "+cs.borderLeftColor;
-    st.borderRight=cs.borderRightWidth+" "+cs.borderRightStyle+" "+cs.borderRightColor;
-    st.borderRadius=cs.borderTopLeftRadius+" "+cs.borderTopRightRadius+" 0 0";
-    st.backgroundColor=cs.backgroundColor; st.backgroundImage="none";
-    bd.style.setProperty("--iccaph",h+"px"); bd.classList.add("iccapon"); icCapEl.hidden=false;
+    function mk(){var e=document.createElement("div"); e.className="iccap"; e.hidden=true; e.setAttribute("aria-hidden","true"); icv.appendChild(e); return e}
+    if(!icCapEl)icCapEl=mk(); if(!icCapElB){icCapElB=mk(); icCapElB.classList.add("iccapb")}
+    function off(){icCapEl.hidden=true; icCapElB.hidden=true; bd.classList.remove("iccapon")}
+    if(icv.hidden)return off();
+    var br=bd.getBoundingClientRect(), top=br.top, bot=br.bottom, kids=bd.children, T=null, B=null;
+    function cap(r,c){var bw=parseFloat(c.borderTopWidth)||0, rad=parseFloat(c.borderTopLeftRadius)||0; if(!(bw>0&&rad>0)||c.position==="sticky"||c.visibility!=="visible")return 0; return Math.max(10,Math.min(18,rad+bw))}
+    for(var i=0;i<kids.length;i++){var r=kids[i].getBoundingClientRect(); if(r.bottom<=top||r.height<1)continue; if(r.top>=bot)break;
+      if(!T&&bd.scrollTop>0&&r.top<top-0.5){var c=getComputedStyle(kids[i]), h=cap(r,c); if(h&&r.bottom>top+h*2.2)T={r:r,c:c,h:h}}
+      if(r.bottom>bot+0.5){var c2=getComputedStyle(kids[i]), h2=cap(r,c2); if(h2&&r.top<bot-h2*2.2)B={r:r,c:c2,h:h2}; break}}
+    var vr=icv.getBoundingClientRect();
+    function put(el,o,isTop){var st=el.style, c=o.c;
+      st.top=((isTop?top:bot-o.h)-vr.top)+"px"; st.left=(o.r.left-vr.left)+"px"; st.width=o.r.width+"px"; st.height=o.h+"px";
+      st.borderTop=isTop?c.borderTopWidth+" "+c.borderTopStyle+" "+c.borderTopColor:"0";
+      st.borderBottom=isTop?"0":c.borderBottomWidth+" "+c.borderBottomStyle+" "+c.borderBottomColor;
+      st.borderLeft=c.borderLeftWidth+" "+c.borderLeftStyle+" "+c.borderLeftColor;
+      st.borderRight=c.borderRightWidth+" "+c.borderRightStyle+" "+c.borderRightColor;
+      st.borderRadius=isTop?c.borderTopLeftRadius+" "+c.borderTopRightRadius+" 0 0":"0 0 "+c.borderBottomRightRadius+" "+c.borderBottomLeftRadius;
+      st.backgroundColor=c.backgroundColor; st.backgroundImage="none"; el.hidden=false}
+    if(T)put(icCapEl,T,1); else icCapEl.hidden=true;
+    if(B)put(icCapElB,B,0); else icCapElB.hidden=true;
+    if(!T&&!B)return bd.classList.remove("iccapon");
+    bd.style.setProperty("--iccaph",(T?T.h:0)+"px"); bd.style.setProperty("--iccapb",(B?B.h:0)+"px"); bd.classList.add("iccapon");
   }
   function closeIntercede(){if(!icv||icv.hidden)return; var cf=icv.querySelector(".icform"); if(cf){icCommit(cf); icEdit=""} icv.hidden=true; icCapSync(); document.body.style.overflow=""; $("fab").hidden=reorderMode; if(dl&&!dl.hidden)drawDaily()}
   function icNoteOpts(sel){
@@ -28879,9 +28885,9 @@ body .prd>.dlbar .prdfind svg,body .prd>.dlbar .prdswap svg{width:17px;height:17
 .icv .ichead .icfindb svg{width:12px!important;height:12px!important}   /* 크기도 접기 단추와 같게 (2026-12-17 사용자 요청) */
 /* 🙏 기도 화면을 위로 굴려 카드 중간을 볼 때도 카드 위쪽 선·둥근 모서리가 보이게 (2027-01-02 사용자 요청)
    위 고정 줄 아래에서 잘린 카드 자리에 그 카드와 같은 색·테두리의 둥근 윗머리(.iccap)를 얹고, 그 높이만큼 글은 마스크로 가림(icCapSync) */
-.icv .iccap{position:absolute;z-index:3;box-sizing:border-box;border-bottom:0!important;pointer-events:none}
+.icv .iccap{position:absolute;z-index:3;box-sizing:border-box;pointer-events:none}
 .icv .iccap[hidden]{display:none}
-.icv .icbody.iccapon{-webkit-mask-image:linear-gradient(transparent 0,transparent var(--iccaph,14px),#000 var(--iccaph,14px));mask-image:linear-gradient(transparent 0,transparent var(--iccaph,14px),#000 var(--iccaph,14px))}
+.icv .icbody.iccapon{-webkit-mask-image:linear-gradient(transparent 0,transparent var(--iccaph,0px),#000 var(--iccaph,0px),#000 calc(100% - var(--iccapb,0px)),transparent calc(100% - var(--iccapb,0px)));mask-image:linear-gradient(transparent 0,transparent var(--iccaph,0px),#000 var(--iccaph,0px),#000 calc(100% - var(--iccapb,0px)),transparent calc(100% - var(--iccapb,0px)))}
 </style>
 <script>
 /* 🎙 설교 받아 적으며 녹음: 🙏 기도 쓰기·고치기 칸 🕯 옆 '● 녹음' → 누르는 동안 소리를 받아 두고, '■ 끝내기'를 누르면 이 휴대폰에 파일로 내려받음(다운로드 폴더). 녹음 조각은 5초마다 이 기기 IndexedDB에도 남겨 앱이 꺼져도 다음에 열면 '저장 안 된 녹음'으로 저장 (2026-12-09 사용자 요청) */
