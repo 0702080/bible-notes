@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20270102-retgreen">
+<meta name="app-build" content="b20270102-prcum">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -17194,6 +17194,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     var i=x.log.indexOf(d); if(n>0&&i<0){x.log.push(d);x.log.sort()} else if(!n&&i>=0)x.log.splice(i,1);
     icTouch(x); icSave(o); return n;
   }
+  function icCumTo(x,d){var t=0, c=x.cnt||{}; Object.keys(c).forEach(function(k){if(k<=d)t+=+c[k][0]||0}); (x.log||[]).forEach(function(k){if(k<=d&&!c[k])t++}); return t}   // 그날까지 누적 기도 횟수
   var icChkMon={}, icBump=null, icChkSel={};
   /* 📅 🙏 말씀기도 창(말씀 카드 기도·성경 보기에서 쓴 기도) 기도문 아래 체크표 (2026-12-19 사용자 요청)
      모양은 🙏 기도 카드와 같은 icChkBox, 횟수는 bible-intercede의 chk에 기도 id별로(나만 보는 클라우드 줄 __icp로 맞춤).
@@ -17255,8 +17256,9 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       '<span class="icckst"><em>오늘 <b>'+tn+'</b>번</em>'+(st?'<em>🔥 <b>'+st+'</b>일째</em>':'')+'</span></div>'+
       '<div class="icckg"><span class="icckw">일</span><span class="icckw">월</span><span class="icckw">화</span><span class="icckw">수</span><span class="icckw">목</span><span class="icckw">금</span><span class="icckw">토</span>'+cells+'</div>'+
       (function(){var sd=icChkSel[x.id]; if(!sd||sd.slice(0,7)!==mk)return ""; var sn=icCntOf(x,sd);   // ✏️ 고른 날 바로잡기 (2026-12-10 사용자 요청)
-        return '<div class="icckfix"><b>'+(+sd.slice(5,7))+'월 '+(+sd.slice(8,10))+'일 · <em>'+sn+'</em>번</b><button type="button" class="icckfx" data-k="-1" aria-label="한 번 빼기"'+(sn?'':' disabled')+'>−</button><button type="button" class="icckfx" data-k="1" aria-label="한 번 더하기">＋</button><button type="button" class="icckfx icckclr" data-k="0" aria-label="이 날 지우기" title="이 날 지우기"'+(sn?'':' disabled')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l1 12.2h9L17.5 7M10.2 10.5v5.5M13.8 10.5v5.5"/></svg></button><button type="button" class="icckfx icckx" data-k="x" aria-label="닫기"></button></div>'})()+
-      '<p class="icckf"><em>이 달 <b>'+mDays+'</b>일 · <b>'+mTot+'</b>번 · 모두 <b>'+all+'</b>번</em></p>';
+        var cu=icCumTo(x,sd);   // 🔢 그날까지 누적 몇 번째 기도인지 크게 (2027-01-02 사용자 요청: 날짜보다 누적 횟수가 중요)
+        return '<div class="icckfix"><b class="icckcum"><span class="icckcn">누적 <em>'+cu+'</em>'+(sn?'번째':'번')+'</span><span class="icckcd">'+(+sd.slice(5,7))+'월 '+(+sd.slice(8,10))+'일 · 이 날 '+sn+'번</span></b><button type="button" class="icckfx" data-k="-1" aria-label="한 번 빼기"'+(sn?'':' disabled')+'>−</button><button type="button" class="icckfx" data-k="1" aria-label="한 번 더하기">＋</button><button type="button" class="icckfx icckclr" data-k="0" aria-label="이 날 지우기" title="이 날 지우기"'+(sn?'':' disabled')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l1 12.2h9L17.5 7M10.2 10.5v5.5M13.8 10.5v5.5"/></svg></button><button type="button" class="icckfx icckx" data-k="x" aria-label="닫기"></button></div>'})()+
+      '<p class="icckf"><em class="icckall">누적 <b>'+all+'</b>번</em><em>이 달 <b>'+mDays+'</b>일 · <b>'+mTot+'</b>번</em></p>';
     return w;
   }
   function icToggle(id,day){
@@ -28647,6 +28649,13 @@ body .icv .icform.icfbelow>.icfbtn>span:last-child{display:flex;gap:6px}
 .icckfix .icckclr{color:#FF9FB8!important;border-color:rgba(255,143,184,.45)!important}
 .icckfix .icckclr svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .icckfix .icckfx:disabled{opacity:.35}
+/* 🔢 고른 날 누적 몇 번째 기도 — 크게, 날짜는 작게 (2027-01-02 사용자 요청) */
+.icckfix>b.icckcum{display:flex;flex-direction:column;gap:1px;min-width:0;white-space:normal}
+.icckcum .icckcn{font-size:15px;font-weight:700;color:#F4E8D0;white-space:nowrap;line-height:1.15}
+.icckcum .icckcn em{font-style:normal;color:#FFD43B;font-size:26px;font-weight:800;margin:0 1px;letter-spacing:-.5px}
+.icckcum .icckcd{font-size:11.5px;font-weight:500;color:#C9B99C;white-space:nowrap}
+.icckf .icckall{font-size:13.5px;color:#F4E8D0}
+.icckf .icckall b{color:#FFD43B;font-size:17px}
 
 /* 📖 기도문 읽기 모드·👤 사진 (2026-12-11 사용자 요청) */
 .icv .icp.open.hasph{isolation:isolate}
