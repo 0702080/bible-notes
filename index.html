@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<meta name="app-build" content="b20270102-icswstack">
+<meta name="app-build" content="b20270102-shotord">
 <script>
 /* 🙏 기도문 맨 위 문구 바꿈 (2026-12-09 사용자 요청): 예전 세 줄 → "빛이신 예수여 / 내 안에 있는 모든 어둠을 쫓아버려 주옵소서." — 글마다 prayMig, 이 기기 저장값은 처음 한 번 통째로 바꿈 */
 window.PRAY_OLD=["빛이신 예수여\n내 안에 오시옵소서\n내 안에 있는 모든 어둠을 몰아내소서","빛이신 예수여\n내 안에 계셔 주시니\n내 안에 있는 모든 어둠이 떠난 줄 믿습니다"]; window.PRAY_NEW=["빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주옵소서.","빛이신 예수여\n내 안에 있는 모든 어둠을 쫓아버려 주신 줄 믿습니다."];
@@ -16793,7 +16793,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
         for(var j=pg.from;j<pg.to;j++){if(ml[j])g.fillText(ml[j],mar+pad,y+lh/2); y+=lh}
         if(pages.length>1){g.globalAlpha=.55; g.fillStyle=mcol; g.font=fnt("400",12); g.textAlign="right"; g.fillText((pi+1)+" / "+pages.length,W-mar-pad,PH-mar-pad/2-4); g.textAlign="left"; g.globalAlpha=1}
         if(sub){var fy=PH-mar-pad/2-4; g.globalAlpha=.85; g.fillStyle=subCol; g.beginPath(); g.arc(mar+pad+3.5,fy,3.5,0,Math.PI*2); g.fill(); g.globalAlpha=.55; g.fillStyle=mcol; g.font=fnt("400",12); g.fillText(sub,mar+pad+12,fy); g.globalAlpha=1}
-        files.push(srmPngFile(c,fname+(pages.length>1?"_"+(pi+1):"")+".png"));
+        files.push(srmPngFile(c,fname+(pages.length>1?"_"+(pi<9?"0":"")+(pi+1):"")+".png"));   // 쪽 번호 01, 02 — 이름 차례 = 쪽 차례 (2027-01-02)
       });
     }
     var adds=(x.adds||[]).map(function(e,i){return [e,i]}).filter(function(ei){return ei[0].t.trim()});
@@ -16809,9 +16809,11 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
     for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
     return new File([u],name,{type:"image/png"});
   }
+  var SHOT_GAP=1200;
   function srmShotsDownload(files){
-    files.forEach(function(f,i){setTimeout(function(){var a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href); a.remove()},4000)},i*400)});
-    toast(files.length+"장 그림을 내려받았어요 📷 (갤러리 › Download)");
+    /* 🔢 1번부터 차례대로, 한 장씩 1.2초 간격 (2027-01-02 사용자 요청: 카톡에서 고를 때 순서가 제대로 뜨게) — 갤러리는 저장 시각을 초 단위로 적어 같은 초에 받은 것은 순서가 섞였음 → 마지막 장이 가장 최근 */
+    files.forEach(function(f,i){setTimeout(function(){var a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href); a.remove()},4000)},i*SHOT_GAP)});
+    toast(files.length>1?files.length+"장을 1번부터 차례대로 내려받아요 📷 (갤러리 › Download)":"그림을 내려받았어요 📷 (갤러리 › Download)");
   }
   // 그림 모아 보기: 한 장씩 '이 쪽 저장'(누를 때마다 내려받기) 또는 그림을 꾹 눌러 '이미지 저장' — Brave처럼 여러 장 공유가 안 되는 곳 (2026-11-11 사용자 요청)
   window.addEventListener("popstate",function(e){if(window.__sgalPop){window.__sgalPop=false; e.stopImmediatePropagation()}},true);   // 그림 모아 보기를 닫으며 되돌린 기록은 다른 창이 받지 않게
@@ -16829,7 +16831,7 @@ body .hymnsheet .hymrtop button.hymrpin svg{width:16px;height:16px}
       var b=e.target.closest("button"); if(!b)return;
       if(b.classList.contains("sgx")){shut(); return}   // ✕ 닫기: 저장하지 않고 닫음 (2026-12-26 사용자 요청)
       if(b.classList.contains("sgone")){dl(+b.dataset.i); b.textContent="✓ "+(+b.dataset.i+1)+"번째 저장함"; return}
-      if(b.classList.contains("sgall")){files.forEach(function(f,i){setTimeout(function(){dl(i)},i*600)}); toast(files.length+"장 저장했어요 📷 (갤러리 › Download)"); setTimeout(shut,files.length*600+300)}
+      if(b.classList.contains("sgall")){files.forEach(function(f,i){setTimeout(function(){dl(i)},i*SHOT_GAP)}); toast(files.length>1?files.length+"장을 1번부터 차례대로 저장해요 📷 (갤러리 › Download)":"저장했어요 📷 (갤러리 › Download)"); setTimeout(shut,files.length*SHOT_GAP+300)}   // 🔢 1.2초 간격으로 차례대로 (2027-01-02)
     });
     var shut=function(){if(!g.isConnected)return; g.remove(); setTimeout(function(){urls.forEach(function(u){URL.revokeObjectURL(u)})},3000)};
     /* 🤏 두 손가락으로 오므리면 저장하지 않고 닫고 좀전 화면으로 (2026-12-16 사용자 요청: 잘 안 닫혔음)
